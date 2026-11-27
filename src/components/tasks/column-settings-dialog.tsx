@@ -48,7 +48,7 @@ function ColumnSettingsSession({ column, instructions, completion = false, open,
       if (returnFocus instanceof HTMLElement && returnFocus.isConnected) { event.preventDefault(); returnFocus.focus(); }
     }}>
       <DialogHeader><DialogTitle>Column settings</DialogTitle></DialogHeader>
-      <p id={`${id}-help`} className="text-sm text-muted-foreground">Click a value to edit it. Leave the field to save. Instructions apply when a run starts.</p>
+      <p id={`${id}-help`} className="text-sm text-muted-foreground">Click a value to edit it. Leave a field to save it. Instructions apply when a run starts.</p>
       <div className="space-y-4">
         <div className="space-y-2"><Label htmlFor={`${id}-name`}>Column name</Label>
           <EditableSetting id={`${id}-name`} label="Column name" value={name} maxLength={80} disabled={busy} onSave={value => save(value, draft, isCompletion)} />
@@ -56,7 +56,7 @@ function ColumnSettingsSession({ column, instructions, completion = false, open,
         <div className="space-y-2">
           <div className="flex items-center gap-2"><Label htmlFor={`${id}-instructions`}>Custom instructions</Label>
             <FieldHelp id={`${id}-instructions-help`} label="Custom instructions">Optional. These instructions supplement the assigned agent’s instructions. They do not grant approval or change workflow rules.</FieldHelp></div>
-          <EditableSetting id={`${id}-instructions`} label="Custom instructions" multiline required={false} value={draft} maxLength={20000} disabled={busy} describedBy={`${id}-instructions-help`} onSave={value => save(name, value, isCompletion)} />
+          <EditableSetting id={`${id}-instructions`} label="Custom instructions" richText multiline required={false} value={draft} maxLength={20000} disabled={busy} describedBy={`${id}-instructions-help`} onSave={value => save(name, value, isCompletion)} />
         </div>
         <div className="flex items-center gap-2">
           <Switch id={`${id}-completion`} checked={isCompletion} disabled={busy} aria-describedby={`${id}-completion-help`} onCheckedChange={async value => {

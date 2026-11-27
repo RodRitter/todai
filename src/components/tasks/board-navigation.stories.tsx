@@ -5,14 +5,20 @@ import { BoardNavigation } from "./board-navigation";
 const meta = {
   title: "Tasks/Board navigation", component: BoardNavigation, tags: ["autodocs"],
   args: { active: true, initialBoards: [
-    { id: "one", name: "Product", columns: ["Backlog", "Build"] },
-    { id: "two", name: "Research and long-running investigations with a long board name", columns: ["Ideas", "Investigating"] },
+    { id: "one", name: "Product", taskCount: 0, columns: ["Backlog", "Build"] },
+    { id: "two", name: "Research and long-running investigations with a long board name", taskCount: 1234, columns: ["Ideas", "Investigating"] },
   ] },
   decorators: [(Story) => <div className="w-60"><Story /></div>],
 } satisfies Meta<typeof BoardNavigation>;
 export default meta;
 type Story = StoryObj<typeof meta>;
-export const Boards: Story = {};
+export const Boards: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("link", { name: "Product" })).toHaveAccessibleDescription("0 tasks");
+    await expect(canvas.getByText("1234")).toBeInTheDocument();
+  },
+};
 export const Dark: Story = { globals: { theme: "dark" } };
 export const Reorder: Story = {
   args: { reorder: async (ids) => ids.map((id) => meta.args.initialBoards.find((board) => board.id === id)!) },

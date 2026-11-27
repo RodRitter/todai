@@ -1,7 +1,7 @@
 "use client";
 
 import { WorkspaceLink as Link } from "@/components/workspace-selection";
-import { useRef, useState, type FormEvent } from "react";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -17,7 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Switch } from "@/components/ui/switch";
-import { Textarea } from "@/components/ui/textarea";
+import { DescriptionEditor } from "./description-editor";
 import { notifyOperation } from "@/components/ui/toast";
 import {
   AgentValidationError,
@@ -46,24 +46,28 @@ export function AgentEditor({
       executionTools.find((tool) => tool.value === (agent?.tool ?? defaultExecutor)) ??
       executionTools[0],
   );
+  const [instructions, setInstructions] = useState(agent?.instructions ?? "");
   const [model, setModel] = useState(agent?.model ?? "");
   const [effort, setEffort] = useState<AgentProfile["effort"]>(agent?.effort ?? "medium");
   const [permissions, setPermissions] = useState<AgentProfile["permissions"]>(agent?.permissions ?? selectedTool.defaultPermissions);
   const [requireApprovalBeforeEdits, setRequireApprovalBeforeEdits] = useState(agent?.requireApprovalBeforeEdits ?? false);
+  const form = useRef<HTMLFormElement>(null);
+  const savedAgent = useRef(agent);
   const draftId = useRef<string | null>(null);
   const saving = useRef(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<AgentValidationError | null>(null);
-  async function save(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (saving.current) return;
-    const data = new FormData(event.currentTarget);
+  async function save(close = true) {
+    if (saving.current || !form.current) return;
+    if (!close && instructions === (savedAgent.current?.instructions ?? "")) return;
+    const data = new FormData(form.current);
     let draft: AgentProfile;
     try {
-      draft = parseAgentProfile({
+      draft = parseAgentProfile(!close && savedAgent.current ? { ...savedAgent.current, instructions } : {
         ...Object.fromEntries(data),
         requireApprovalBeforeEdits,
-        id: agent?.id ?? (draftId.current ??= crypto.randomUUID()),
+        instructions,
+        id: savedAgent.current?.id ?? (draftId.current ??= crypto.randomUUID()),
       });
     } catch (error) {
       setError(error as AgentValidationError);
@@ -79,7 +83,8 @@ export function AgentEditor({
         error:
           "Could not save agent. Check local database access and try again. Your draft is still open.",
       });
-      exit.close();
+      savedAgent.current = draft;
+      if (close) exit.close();
     } catch {
       /* Keep the draft available for retry. */
     } finally {
@@ -101,7 +106,7 @@ export function AgentEditor({
             Configure this reusable agent.
           </DialogDescription>
         </DialogHeader>
-        <form onSubmit={save} noValidate className="space-y-4">
+        <form ref={form} onSubmit={(event) => { event.preventDefault(); void save(); }} noValidate className="space-y-4">
           <fieldset disabled={busy} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="agent-name">Agent name</Label>
@@ -202,11 +207,8 @@ export function AgentEditor({
             </div>
             <div className="space-y-2">
               <Label htmlFor="agent-instructions">Instructions</Label>
-              <Textarea
-                id="agent-instructions"
-                name="instructions"
-                defaultValue={agent?.instructions ?? ""}
-              />
+              <DescriptionEditor id="agent-instructions" label="Instructions" value={instructions} onChange={setInstructions} disabled={busy} onBlur={() => void save(false)} />
+              <p className="text-xs text-muted-foreground">Type $ to tag a skill, or use Add tag. Leave the editor to save instructions.</p>
             </div>
             <div className="space-y-2">
               <Label htmlFor="agent-permissions">Permissions</Label>

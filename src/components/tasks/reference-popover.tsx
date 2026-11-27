@@ -55,6 +55,7 @@ export function ReferencePopover({ editor, id, label, activeIndex, children, hea
         <Popover.Content
           ref={content}
           data-reference-picker=""
+          data-reference-editor={editor.view.dom.id}
           aria-label="Add a tag"
           align="start"
           sideOffset={6}

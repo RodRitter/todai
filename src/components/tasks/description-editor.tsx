@@ -24,7 +24,9 @@ import { Bold, Italic, Heading2, List, ListOrdered, Code, AtSign } from "lucide-
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
-export function DescriptionEditor({ value, onChange, disabled = false, autoFocus = false, agents, artifacts = false, onArtifactSelect, label = "Description", id = "task-description", actions, footer, toolbarActions, controlsOnFocus = false, compact = false, variant = "default", placeholder, onSubmit }: {
+export function DescriptionEditor({ value, onChange, disabled = false, autoFocus = false, agents, artifacts = false, onArtifactSelect, label = "Description", describedBy, invalid = false, id = "task-description", actions, footer, toolbarActions, controlsOnFocus = false, compact = false, variant = "default", placeholder, onSubmit, onBlur }: {
+  onBlur?: () => void;
+  describedBy?: string; invalid?: boolean;
   placeholder?: string;
   variant?: "default" | "prompt" | "compact" | "reply"; onSubmit?: () => void;
   value: string; onChange: (value: string) => void; disabled?: boolean; autoFocus?: boolean;
@@ -66,7 +68,7 @@ export function DescriptionEditor({ value, onChange, disabled = false, autoFocus
     editable: !disabled,
     editorProps: {
       attributes: {
-        id, role: "textbox", "aria-label": label, "aria-multiline": "true", "aria-disabled": String(disabled),
+        id, ...(describedBy ? { "aria-describedby": describedBy } : {}), "aria-invalid": String(invalid), role: "textbox", "aria-label": label, "aria-multiline": "true", "aria-disabled": String(disabled),
         "data-placeholder": placeholder ?? (variant === "reply" ? "Reply" : variant !== "default" ? "Send a message… Use @ to add a tag" : ""),
         class: `${variant !== "default" ? "[&:has(>p:only-child>br:only-child)]:before:content-[attr(data-placeholder)] [&:has(>p:only-child>br:only-child)]:before:text-muted-foreground [&:has(>p:only-child>br:only-child)]:before:pointer-events-none [&:has(>p:only-child>br:only-child)]:before:float-left [&:has(>p:only-child>br:only-child)]:before:h-0" : ""} ${richTextClassName} p-3 outline-none [&_.tableWrapper]:my-3 [&_.tableWrapper]:overflow-x-auto [&_.tableWrapper]:rounded-lg [&_.tableWrapper]:border [&_ul[data-type=taskList]]:list-none [&_li[data-type=taskItem]]:flex [&_li[data-type=taskItem]]:gap-2 [&_li[data-type=taskItem]>label]:mt-1 [&_li[data-type=taskItem]>div]:min-w-0 [&_li[data-type=taskItem]>div]:flex-1 [&_li[data-type=taskItem]>div>p]:my-1`,
       },
@@ -115,6 +117,9 @@ export function DescriptionEditor({ value, onChange, disabled = false, autoFocus
   ];
 
   useEffect(() => { editor?.setEditable(!disabled, false); }, [editor, disabled]);
+  useEffect(() => {
+    if (editor) editor.setOptions({ editorProps: { attributes: { ...editor.options.editorProps.attributes, "aria-invalid": String(invalid) } } });
+  }, [editor, invalid]);
   function insert(reference: EntityReference, range = match) {
     if (!editor || !range || disabled) return;
     editor.chain().focus().insertContentAt({ from: range.from, to: range.to }, [
@@ -142,7 +147,12 @@ export function DescriptionEditor({ value, onChange, disabled = false, autoFocus
   });
 
   return (
-    <>
+    <div onBlur={(event) => {
+      const next = event.relatedTarget;
+      if (next instanceof Node && surface.current?.contains(next)) return;
+      if (next instanceof Element && next.closest("[data-reference-editor]")?.getAttribute("data-reference-editor") === id) return;
+      onBlur?.();
+    }}>
     <EditorSurface
       ref={surface}
       className="group/editor"
@@ -224,6 +234,6 @@ export function DescriptionEditor({ value, onChange, disabled = false, autoFocus
       onArtifactSelect?.(artifact);
       setCreating(null);
     }} />}
-    </>
+    </div>
   );
 }

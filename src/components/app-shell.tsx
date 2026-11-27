@@ -2,7 +2,7 @@
 
 import { CountBadge } from "./ui/count-badge";
 import { useNavigationCounts, type NavigationCounts } from "./use-navigation-counts";
-import { SidebarPanel } from "./ui/sidebar-panel";
+import { SidebarDivider, SidebarPanel } from "./ui/sidebar-panel";
 import { BoardNavigation } from "./tasks/board-navigation";
 import { WorkspaceLink as Link } from "@/components/workspace-selection";
 import { useState, type ReactNode } from "react";
@@ -50,6 +50,7 @@ export function AppShell({
           <WorkspaceSwitcher />
           <nav className="p-3" aria-label="Main navigation">
             <BoardNavigation active={screen === "board"} />
+            <SidebarDivider />
             <Button align="navigation" variant={screen === "chat" ? "secondary" : "ghost"} className="mt-1" asChild>
               <Link href="/chat" aria-current={screen === "chat" ? "page" : undefined} className="relative" aria-label="Chat" aria-description={counts.chat === undefined ? undefined : `${counts.chat} conversations`}><MessageSquare /><span className="hidden md:inline">Chat</span>
                 {counts.chat !== undefined && <CountBadge count={counts.chat} variant="navigation" />}</Link>

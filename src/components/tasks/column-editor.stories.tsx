@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, userEvent, within } from "storybook/test";
-import { editSetting } from "./settings-story-helpers";
+import { expect, fn, userEvent, within } from "storybook/test";
 import { ColumnEditor } from "./column-editor";
 
 const meta = {
@@ -53,7 +52,12 @@ export const ColumnInstructions: Story = {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Configure To do" }));
     const dialog = within(await within(canvasElement.ownerDocument.body).findByRole("dialog", { name: "Column settings" }));
-    await editSetting(dialog, "Custom instructions", "Record open questions.", true);
+    await userEvent.click(dialog.getByRole("button", { name: /Edit custom instructions:/ }));
+    const editor = await dialog.findByRole("textbox", { name: "Custom instructions" });
+    await userEvent.clear(editor);
+    await userEvent.type(editor, "Record open questions.");
+    await userEvent.click(dialog.getByText(/Leave a field to save it/));
+    await dialog.findByRole("button", { name: /Edit custom instructions:/ });
     await userEvent.click(dialog.getByRole("button", { name: "Done" }));
     await userEvent.click(canvas.getByRole("button", { name: "Configure To do" }));
     const reopened = within(await within(canvasElement.ownerDocument.body).findByRole("dialog", { name: "Column settings" }));
@@ -102,3 +106,38 @@ export const CompletionSaveError: Story = {
     await expect(dialog.getByRole("switch", { name: "Completion column" })).toBeEnabled();
   },
 };
+
+export const SkillInstructions: Story = {
+  args: { initialInstructions: {}, configure: fn(async (_column: string, name: string) => [name, "Done"]) },
+  beforeEach: () => {
+    const original = globalThis.fetch;
+    globalThis.fetch = async (input, options) => String(input).startsWith("/api/references")
+      ? Response.json({ references: [{ kind: "skill", label: "$planning", path: "/workspace/.agents/skills/planning/SKILL.md", detail: "Plan work" }] })
+      : original(input, options);
+    return () => { globalThis.fetch = original; };
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const page = within(canvasElement.ownerDocument.body);
+    await userEvent.click(canvas.getByRole("button", { name: "Configure To do" }));
+    const dialog = within(await page.findByRole("dialog", { name: "Column settings" }));
+    await userEvent.click(dialog.getByRole("button", { name: /Edit custom instructions:/ }));
+    await userEvent.click(await dialog.findByRole("textbox", { name: "Custom instructions" }));
+    await userEvent.keyboard("$planning");
+    await page.findByRole("option", { name: /planning/ });
+    await userEvent.click(page.getByRole("textbox", { name: "Search tags" }));
+    await expect(args.configure).not.toHaveBeenCalled();
+    await userEvent.click(page.getByRole("option", { name: /planning/ }));
+    await expect(args.configure).not.toHaveBeenCalled();
+    await expect(dialog.getByRole("link", { name: "$planning" })).toHaveAttribute("href", "/workspace/.agents/skills/planning/SKILL.md");
+    await userEvent.click(dialog.getByText(/Leave a field to save it/));
+    await dialog.findByRole("button", { name: /Edit custom instructions:/ });
+    await userEvent.click(dialog.getByRole("button", { name: "Done" }));
+    await userEvent.click(canvas.getByRole("button", { name: "Configure To do" }));
+    const reopened = within(await page.findByRole("dialog", { name: "Column settings" }));
+    await userEvent.click(reopened.getByRole("button", { name: /Edit custom instructions:/ }));
+    await expect(await reopened.findByRole("link", { name: "$planning" })).toHaveAttribute("href", "/workspace/.agents/skills/planning/SKILL.md");
+  },
+};
+export const SkillInstructionsDark: Story = { ...SkillInstructions, globals: { theme: "dark" } };
+export const SkillInstructionsNarrow: Story = { ...SkillInstructions, globals: { viewport: { value: "mobile1" } } };

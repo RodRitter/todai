@@ -143,3 +143,22 @@ test("board position migration preserves the existing order and is safe to repea
     assert.deepEqual(db.prepare("SELECT id FROM boards ORDER BY position").all().map((row) => row.id), ["a", "b"]);
   } finally { db.close(); }
 });
+
+
+test("board counts include completed tasks and follow moves and archives within one workspace", () => {
+  const f = fixture();
+  try {
+    const counts = () => f.first.listBoards().map((board) => board.taskCount);
+    assert.deepEqual(counts(), [0, 0]);
+    const task = f.first.save(draft);
+    f.second.save({ ...draft, id: "completed", status: "Done" });
+    const workspace = f.first.createWorkspace("Other", tmpdir());
+    const other = new TaskStore(f.path, workspace.id);
+    try { other.save({ ...draft, id: "foreign" }); } finally { other.close(); }
+    assert.deepEqual(counts(), [1, 1]);
+    f.first.save({ ...task, boardId: f.second.boardId });
+    assert.deepEqual(counts(), [0, 2]);
+    f.second.delete(task.id);
+    assert.deepEqual(counts(), [0, 1]);
+  } finally { f.cleanup(); }
+});

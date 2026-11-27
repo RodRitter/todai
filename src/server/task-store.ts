@@ -263,8 +263,8 @@ export class TaskStore {
   }
 
   listBoards(): import("../domain/task.ts").Board[] {
-    return this.db.prepare("SELECT id, name, description FROM boards WHERE workspaceId = workspace_id() ORDER BY position, rowid").all()
-      .map((row) => ({ id: row.id as string, name: row.name as string, description: row.description as string, columns: this.listColumns(row.id as string) }));
+    return this.db.prepare("SELECT boards.id, boards.name, boards.description, (SELECT COUNT(*) FROM tasks WHERE tasks.boardId = boards.id AND tasks.workspaceId = boards.workspaceId AND tasks.archivedAt IS NULL) AS taskCount FROM boards WHERE workspaceId = workspace_id() ORDER BY position, rowid").all()
+      .map((row) => ({ id: row.id as string, name: row.name as string, description: row.description as string, taskCount: row.taskCount as number, columns: this.listColumns(row.id as string) }));
   }
 
   reorderBoards(ids: unknown) {

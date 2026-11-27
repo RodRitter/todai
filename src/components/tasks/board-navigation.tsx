@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { Board } from "@/domain/task";
 import { boardApi } from "@/lib/workspace-api";
 import { selectedBoardId, selectedWorkspaceId } from "@/lib/workspace-fetch";
+import { CountBadge } from "@/components/ui/count-badge";
 import { Button } from "@/components/ui/button";
 import { notifyOperation, toast } from "@/components/ui/toast";
 import { NavigationTree, NavigationTreeRow } from "@/components/ui/navigation-tree";
@@ -17,6 +18,7 @@ export function boardHref(id: string, settings = false) {
 }
 
 export function BoardNavigation({ active, initialBoards, reorder = boardApi.reorder }: { active: boolean; initialBoards?: Board[]; reorder?: typeof boardApi.reorder }) {
+  const countId = useId();
   const [boards, setBoards] = useState(initialBoards ?? []);
   const pending = useRef(false);
   const [dragged, setDragged] = useState<string | null>(null);
@@ -31,10 +33,21 @@ export function BoardNavigation({ active, initialBoards, reorder = boardApi.reor
     return () => { live = false; };
   }, [initialBoards, attempt]);
   useEffect(() => {
-    const refresh = () => setAttempt((value) => value + 1);
+    if (initialBoards) return;
+    const refresh = () => { if (!document.hidden) setAttempt((value) => value + 1); };
+    const timer = window.setInterval(refresh, 10000);
+    window.addEventListener("todai:workspace-data-changed", refresh);
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
     window.addEventListener("todai:boards-changed", refresh);
-    return () => window.removeEventListener("todai:boards-changed", refresh);
-  }, []);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("todai:workspace-data-changed", refresh);
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+      window.removeEventListener("todai:boards-changed", refresh);
+    };
+  }, [initialBoards]);
   async function move(index: number, destination: number) {
     if (pending.current || index === destination || destination < 0 || destination >= boards.length) return;
     const ordered = [...boards];
@@ -74,7 +87,7 @@ export function BoardNavigation({ active, initialBoards, reorder = boardApi.reor
               setDragged(null); setTarget(null);
             }}>
           <Button className="min-w-0 flex-1" variant={current ? "secondary" : "ghost"} align="navigation" size="sm" asChild>
-            <a href={boardHref(board.id)} aria-current={current ? "page" : undefined} aria-label={board.name}
+            <a className="relative" href={boardHref(board.id)} aria-current={current ? "page" : undefined} aria-label={board.name} aria-describedby={board.taskCount === undefined ? undefined : `${countId}-${board.id}`}
               title={boards.length > 1 ? `${board.name}. Drag to reorder. Use Up or Down arrow keys to move.` : board.name}
               draggable={boards.length > 1 && !saving}
               onDragStart={(event) => {
@@ -91,6 +104,10 @@ export function BoardNavigation({ active, initialBoards, reorder = boardApi.reor
               }}>
               <span className="md:hidden">{index + 1}</span>
               <span className="hidden truncate md:inline">{board.name}</span>
+              {board.taskCount !== undefined && <>
+                <CountBadge count={board.taskCount} variant="navigation" />
+                <span id={`${countId}-${board.id}`} className="sr-only">{board.taskCount} {board.taskCount === 1 ? "task" : "tasks"}</span>
+              </>}
             </a>
           </Button>
           </NavigationTreeRow>;

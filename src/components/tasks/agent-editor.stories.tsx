@@ -70,3 +70,30 @@ export const ApprovalBeforeEdits: Story = {
     await expect(args.onSave).toHaveBeenCalledWith(expect.objectContaining({ requireApprovalBeforeEdits: false }));
   },
 };
+
+export const SkillInstructions: Story = {
+  args: { agent: { ...Configured.args!.agent!, instructions: "" } },
+  beforeEach: () => {
+    const original = globalThis.fetch;
+    globalThis.fetch = async (input, options) => String(input).startsWith("/api/references")
+      ? Response.json({ references: [{ kind: "skill", label: "$planning", path: "/workspace/.agents/skills/planning/SKILL.md", detail: "Plan work" }] })
+      : original(input, options);
+    return () => { globalThis.fetch = original; };
+  },
+  play: async ({ canvasElement, args }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    const dialog = within(await page.findByRole("dialog"));
+    await userEvent.click(await dialog.findByRole("textbox", { name: "Instructions" }));
+    await userEvent.keyboard("$planning");
+    await page.findByRole("option", { name: /planning/ });
+    await userEvent.click(page.getByRole("textbox", { name: "Search tags" }));
+    await expect(args.onSave).not.toHaveBeenCalled();
+    await userEvent.click(page.getByRole("option", { name: /planning/ }));
+    await expect(args.onSave).not.toHaveBeenCalled();
+    await expect(dialog.getByRole("link", { name: "$planning" })).toHaveAttribute("href", "/workspace/.agents/skills/planning/SKILL.md");
+    await userEvent.click(dialog.getByRole("textbox", { name: "Agent name" }));
+    await expect(args.onSave).toHaveBeenCalledWith(expect.objectContaining({ instructions: expect.stringContaining("[$planning](/workspace/.agents/skills/planning/SKILL.md)") }));
+  },
+};
+export const SkillInstructionsDark: Story = { ...SkillInstructions, globals: { theme: "dark" } };
+export const SkillInstructionsNarrow: Story = { ...SkillInstructions, globals: { viewport: { value: "mobile1" } } };

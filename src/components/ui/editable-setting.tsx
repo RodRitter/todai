@@ -6,7 +6,8 @@ import { Button } from "./button";
 import { Input } from "./input";
 import { Textarea } from "./textarea";
 import { Combobox } from "./combobox";
-import { notifyOperation } from "./toast";
+import { DescriptionEditor } from "../tasks/description-editor";
+import { notifyOperation, toast } from "./toast";
 
 type Props = {
   id: string;
@@ -17,6 +18,7 @@ type Props = {
   describedBy?: string;
   type?: "text" | "number";
   multiline?: boolean;
+  richText?: boolean;
   required?: boolean;
   maxLength?: number;
   min?: number;
@@ -26,7 +28,7 @@ type Props = {
 };
 
 /** A saved value becomes a field only while the user edits it. */
-export function EditableSetting({ id, label, value, onSave, disabled, describedBy, type = "text", multiline, required = true, maxLength, min, options, onDraftChange, initialEditing = false }: Props) {
+export function EditableSetting({ id, label, value, onSave, disabled, describedBy, type = "text", multiline, richText, required = true, maxLength, min, options, onDraftChange, initialEditing = false }: Props) {
   const [editing, setEditing] = useState(initialEditing);
   const [draft, setDraft] = useState(value);
   const [busy, setBusy] = useState(false);
@@ -35,11 +37,16 @@ export function EditableSetting({ id, label, value, onSave, disabled, describedB
   const cancelled = useRef(false);
   const trigger = useRef<HTMLButtonElement>(null);
 
-  async function commit(field: HTMLInputElement | HTMLTextAreaElement, restoreFocus = false) {
-    if (pending.current || cancelled.current) return;
+  async function commit(field?: HTMLInputElement | HTMLTextAreaElement, restoreFocus = false) {
+    if (disabled || pending.current || cancelled.current) return;
     const next = draft.trim();
-    field.setCustomValidity(required && !next ? "Enter a value." : "");
-    if (!field.checkValidity()) {
+    if (!field && ((required && !next) || (maxLength !== undefined && next.length > maxLength))) {
+      setInvalid(true);
+      toast.error(maxLength !== undefined && next.length > maxLength ? `Use no more than ${maxLength} characters.` : "Enter a value.");
+      return;
+    }
+    field?.setCustomValidity(required && !next ? "Enter a value." : "");
+    if (field && !field.checkValidity()) {
       setInvalid(true);
       field.reportValidity();
       return;
@@ -79,6 +86,11 @@ export function EditableSetting({ id, label, value, onSave, disabled, describedB
     },
   };
   function change(next: string) { setDraft(next); setInvalid(false); onDraftChange?.(next); }
+  if (richText) return <div className="min-w-0 flex-1 space-y-2">
+    <DescriptionEditor id={id} label={label} value={draft} onChange={change} autoFocus disabled={disabled || busy}
+      describedBy={describedBy} invalid={invalid} onBlur={() => void commit()} />
+    <p className="text-xs text-muted-foreground">Type $ to tag a skill, or use Add tag.</p>
+  </div>;
   const control = options
     ? <Combobox {...props} options={options} filterOptions={false} closeOnSelect={false} onValueChange={change} />
     : multiline
