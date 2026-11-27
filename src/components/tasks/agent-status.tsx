@@ -1,4 +1,8 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import { LoaderCircle, TriangleAlert } from "lucide-react";
+import { runDuration } from "@/domain/run-duration";
 import { cn } from "@/lib/utils";
 import { type AgentStatus as Status } from "@/domain/task";
 
@@ -34,11 +38,24 @@ export function AgentStatus({
   status,
   className,
   variant = "default",
+  runningStartedAt,
 }: {
   status: Status;
   className?: string;
   variant?: "default" | "badge" | "icon";
+  runningStartedAt?: string | null;
 }) {
+  const [now, setNow] = useState(() => Date.now());
+  const startedAt = status === "Running" && variant !== "icon" ? runningStartedAt : null;
+  useEffect(() => {
+    if (!startedAt) return;
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [startedAt]);
+  const seconds = runDuration(startedAt, null, now);
+  const label = status === "Running" && runningStartedAt !== undefined
+    ? seconds === null ? "--:--" : `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`
+    : status;
   return (
     <span
       role={variant === "icon" ? "img" : undefined}
@@ -64,7 +81,7 @@ export function AgentStatus({
           aria-hidden="true"
         />
       )}
-      {variant !== "icon" && status}
+      {variant !== "icon" && label}
     </span>
   );
 }

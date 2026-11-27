@@ -2,6 +2,9 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { TaskCard } from "./task-card";
 import { exampleTasks } from "./task.fixtures";
+import type { RunHistoryEntry } from "@/domain/execution";
+
+let runningStartedAt: string;
 
 const meta = {
   title: "Tasks/Task card",
@@ -17,6 +20,7 @@ const meta = {
   ],
   args: {
     task: exampleTasks[0],
+    loadActivity: async (): Promise<RunHistoryEntry[]> => [],
     onEdit: fn(),
     onDragStart: fn(),
     onDragEnd: fn(),
@@ -42,7 +46,35 @@ export const LongTitle: Story = {
     },
   },
 };
-export const Running: Story = { args: { task: exampleTasks[2] } };
+export const Running: Story = {
+  beforeEach: () => { runningStartedAt = new Date(Date.now() - 65000).toISOString(); },
+  args: {
+    task: exampleTasks[2],
+    loadActivity: async () => [{
+      id: "current-run", agentName: "Builder", status: "Running",
+      createdAt: runningStartedAt,
+      startedAt: runningStartedAt,
+      finishedAt: null, summary: null,
+    }],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByText(/^01:0\d$/)).toBeVisible();
+    await expect(canvas.queryByText("Running")).not.toBeInTheDocument();
+    await expect(canvas.queryByText(/Builder/)).not.toBeInTheDocument();
+  },
+};
+export const RunningDark: Story = { ...Running, globals: { theme: "dark" } };
+export const RunningWithoutStartTime: Story = {
+  args: { task: exampleTasks[2] },
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).getByText("--:--")).toBeVisible();
+  },
+};
+export const RunningLoadFailure: Story = {
+  ...RunningWithoutStartTime,
+  args: { task: exampleTasks[2], loadActivity: async () => { throw new Error("Unavailable"); } },
+};
 export const Paused: Story = { args: { task: exampleTasks[1] } };
 export const Review: Story = { args: { task: exampleTasks[3] } };
 export const LongContent: Story = {

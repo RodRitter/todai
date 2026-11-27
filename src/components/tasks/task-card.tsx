@@ -11,6 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { TaskCardMetadata } from "./task-card-metadata";
 import { AgentStatus } from "./agent-status";
+import { loadRunHistory, useRunHistory } from "./use-run-history";
 import type { Task } from "@/domain/task";
 
 export type TaskCardProps = {
@@ -19,6 +20,7 @@ export type TaskCardProps = {
   onEdit: (task: Task, tab?: "detail" | "activity") => void;
   onDragStart?: (task: Task) => void;
   onDragEnd?: () => void;
+  loadActivity?: typeof loadRunHistory;
 };
 
 export function TaskCard({
@@ -27,6 +29,7 @@ export function TaskCard({
   onEdit,
   onDragStart,
   onDragEnd,
+  loadActivity = loadRunHistory,
 }: TaskCardProps) {
   const didDrag = useRef(false);
   const needsAttention = task.agentStatus === "Blocked" || task.agentStatus === "Failed";
@@ -70,10 +73,9 @@ export function TaskCard({
         <CardTitle title={task.title}>{task.title}</CardTitle>
       </CardHeader>
       <CardFooter className="text-xs">
-        <AgentStatus
-          status={task.agentStatus}
-          variant="badge"
-        />
+        {task.agentStatus === "Running" ? (
+          <TaskRunningStatus key={task.id} taskId={task.id} loadActivity={loadActivity} />
+        ) : <AgentStatus status={task.agentStatus} variant="badge" />}
         {commentCount > 0 && (
           <Button
             type="button"
@@ -93,4 +95,10 @@ export function TaskCard({
       </CardFooter>
     </Card>
   );
+}
+
+function TaskRunningStatus({ taskId, loadActivity }: { taskId: string; loadActivity: typeof loadRunHistory }) {
+  const { runs, error } = useRunHistory(taskId, true, "Running", loadActivity);
+  const run = error ? undefined : runs.find(run => run.status === "Running");
+  return <AgentStatus status="Running" variant="badge" runningStartedAt={run?.startedAt ?? null} />;
 }
