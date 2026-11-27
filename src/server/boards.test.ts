@@ -162,3 +162,23 @@ test("board counts include completed tasks and follow moves and archives within 
     assert.deepEqual(counts(), [0, 1]);
   } finally { f.cleanup(); }
 });
+
+test("board activity follows running agents and excludes queued and completed runs", () => {
+  const f = fixture();
+  try {
+    const activity = () => f.first.listBoards().map((board) => board.hasRunningAgents);
+    f.second.saveAgent(agent);
+    f.second.assignColumnAgent({ column: "To do", agentId: agent.id });
+    f.second.save({ ...draft, autoRun: true });
+    assert.deepEqual(activity(), [false, false]);
+    const run = f.first.claimRun()!;
+    assert.deepEqual(activity(), [false, true]);
+    const workspace = f.first.createWorkspace("Other", tmpdir());
+    const other = new TaskStore(f.path, workspace.id);
+    try {
+      assert.ok(other.listBoards().every((board) => !board.hasRunningAgents));
+    } finally { other.close(); }
+    f.first.finishRun(run.id, "Complete", "Done");
+    assert.deepEqual(activity(), [false, false]);
+  } finally { f.cleanup(); }
+});

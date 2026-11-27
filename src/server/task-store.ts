@@ -263,8 +263,8 @@ export class TaskStore {
   }
 
   listBoards(): import("../domain/task.ts").Board[] {
-    return this.db.prepare("SELECT boards.id, boards.name, boards.description, (SELECT COUNT(*) FROM tasks WHERE tasks.boardId = boards.id AND tasks.workspaceId = boards.workspaceId AND tasks.archivedAt IS NULL) AS taskCount FROM boards WHERE workspaceId = workspace_id() ORDER BY position, rowid").all()
-      .map((row) => ({ id: row.id as string, name: row.name as string, description: row.description as string, taskCount: row.taskCount as number, columns: this.listColumns(row.id as string) }));
+    return this.db.prepare("SELECT boards.id, boards.name, boards.description, (SELECT COUNT(*) FROM tasks WHERE tasks.boardId = boards.id AND tasks.workspaceId = boards.workspaceId AND tasks.archivedAt IS NULL) AS taskCount, EXISTS (SELECT 1 FROM runs JOIN tasks ON tasks.id = runs.taskId AND tasks.workspaceId = runs.workspaceId WHERE tasks.boardId = boards.id AND runs.workspaceId = boards.workspaceId AND runs.status = 'Running') AS hasRunningAgents FROM boards WHERE workspaceId = workspace_id() ORDER BY position, rowid").all()
+      .map((row) => ({ id: row.id as string, name: row.name as string, description: row.description as string, taskCount: row.taskCount as number, hasRunningAgents: Boolean(row.hasRunningAgents), columns: this.listColumns(row.id as string) }));
   }
 
   reorderBoards(ids: unknown) {

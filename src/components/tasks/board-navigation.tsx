@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import type { Board } from "@/domain/task";
 import { boardApi } from "@/lib/workspace-api";
 import { selectedBoardId, selectedWorkspaceId } from "@/lib/workspace-fetch";
+import { AgentStatus } from "./agent-status";
 import { CountBadge } from "@/components/ui/count-badge";
 import { Button } from "@/components/ui/button";
 import { notifyOperation, toast } from "@/components/ui/toast";
@@ -87,7 +88,7 @@ export function BoardNavigation({ active, initialBoards, reorder = boardApi.reor
               setDragged(null); setTarget(null);
             }}>
           <Button className="min-w-0 flex-1" variant={current ? "secondary" : "ghost"} align="navigation" size="sm" asChild>
-            <a className="relative" href={boardHref(board.id)} aria-current={current ? "page" : undefined} aria-label={board.name} aria-describedby={board.taskCount === undefined ? undefined : `${countId}-${board.id}`}
+            <a className="relative" href={boardHref(board.id)} aria-current={current ? "page" : undefined} aria-label={board.name} aria-describedby={board.taskCount === undefined && !board.hasRunningAgents ? undefined : `${countId}-${board.id}`}
               title={boards.length > 1 ? `${board.name}. Drag to reorder. Use Up or Down arrow keys to move.` : board.name}
               draggable={boards.length > 1 && !saving}
               onDragStart={(event) => {
@@ -102,11 +103,12 @@ export function BoardNavigation({ active, initialBoards, reorder = boardApi.reor
                 event.preventDefault();
                 void move(index, index + (event.key === "ArrowUp" ? -1 : 1));
               }}>
-              <span className="md:hidden">{index + 1}</span>
+              {!board.hasRunningAgents && <span className="md:hidden">{index + 1}</span>}
               <span className="hidden truncate md:inline">{board.name}</span>
-              {board.taskCount !== undefined && <>
-                <CountBadge count={board.taskCount} variant="navigation" />
-                <span id={`${countId}-${board.id}`} className="sr-only">{board.taskCount} {board.taskCount === 1 ? "task" : "tasks"}</span>
+              {board.hasRunningAgents && <AgentStatus status="Running" variant="icon" className="shrink-0" />}
+              {(board.taskCount !== undefined || board.hasRunningAgents) && <>
+                {board.taskCount !== undefined && <CountBadge count={board.taskCount} variant="navigation" />}
+                <span id={`${countId}-${board.id}`} className="sr-only">{board.taskCount !== undefined && `${board.taskCount} ${board.taskCount === 1 ? "task" : "tasks"}`}{board.hasRunningAgents ? `${board.taskCount !== undefined ? ". " : ""}Agent running` : ""}</span>
               </>}
             </a>
           </Button>

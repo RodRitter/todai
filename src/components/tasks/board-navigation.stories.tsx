@@ -78,3 +78,25 @@ export const SingleBoard: Story = {
     await expect(within(canvasElement).getByRole("link", { name: "Product" })).toHaveAttribute("draggable", "false");
   },
 };
+
+export const RunningAgents: Story = {
+  args: {
+    initialBoards: meta.args.initialBoards.map((board, index) => ({
+      ...board, hasRunningAgents: index === 1,
+    })),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("link", { name: "Product" })).toHaveAccessibleDescription("0 tasks");
+    const runningBoard = canvas.getByRole("link", { name: /Research/ });
+    await expect(runningBoard).toHaveAccessibleDescription("1234 tasks. Agent running");
+    await expect(within(runningBoard).getByRole("img", { name: "Agent running" })).toBeVisible();
+    await expect(canvas.getAllByRole("img", { name: "Agent running" })).toHaveLength(1);
+  },
+};
+export const RunningAgentsDark: Story = { ...RunningAgents, globals: { theme: "dark" } };
+export const RunningAgentsMobile: Story = {
+  ...RunningAgents,
+  decorators: [(Story) => <div className="w-10"><Story /></div>],
+  globals: { viewport: { value: "mobile1", isRotated: false } },
+};

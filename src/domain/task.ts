@@ -17,7 +17,7 @@ export const agentStatuses = [
   "Blocked",
 ] as const;
 export type AgentStatus = (typeof agentStatuses)[number];
-export type Board = { id: string; name: string; description?: string; columns: string[]; taskCount?: number };
+export type Board = { id: string; name: string; description?: string; columns: string[]; taskCount?: number; hasRunningAgents?: boolean };
 export type TaskWorktree = {
   repository: string;
   path: string;
