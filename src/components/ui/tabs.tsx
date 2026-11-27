@@ -2,6 +2,7 @@
 
 import type { ComponentProps } from "react";
 import { Tabs as TabsPrimitive } from "radix-ui";
+import { CountBadge } from "./count-badge";
 import { cn } from "@/lib/utils";
 
 const Tabs = TabsPrimitive.Root;
@@ -24,9 +25,7 @@ function TabsTrigger({ className, layout = "default", ...props }: ComponentProps
   );
 }
 
-function TabsCount({ count }: { count: number | string }) {
-  return <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-secondary px-1.5 text-xs font-medium text-secondary-foreground tabular-nums">{count}</span>;
-}
+const TabsCount = CountBadge;
 
 function TabsContent({ className, ...props }: ComponentProps<typeof TabsPrimitive.Content>) {
   return (

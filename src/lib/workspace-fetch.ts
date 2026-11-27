@@ -19,5 +19,10 @@ export function workspaceFetch(url: string, options: RequestInit = {}) {
   if (workspaceId) headers.set("X-Todai-Workspace", workspaceId);
   const boardId = selectedBoardId();
   if (boardId && !headers.has("X-Todai-Board")) headers.set("X-Todai-Board", boardId);
-  return fetch(url, { ...options, headers });
+  return fetch(url, { ...options, headers }).then((response) => {
+    if (typeof window !== "undefined" && response.ok && options.method && !["GET", "HEAD"].includes(options.method.toUpperCase())) {
+      window.dispatchEvent(new Event("todai:workspace-data-changed"));
+    }
+    return response;
+  });
 }

@@ -51,3 +51,22 @@ export const Memory: Story = {
     await expect(within(canvasElement).getByRole("link", { name: "Memory" })).toHaveAttribute("aria-current", "page");
   },
 };
+
+export const Counts: Story = {
+  args: { navigationCounts: { chat: 12, agents: 4, artifacts: 28, memory: 153 } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    for (const [name, description] of [["Chat", "12 conversations"], ["Agents", "4 agents"], ["Artifacts", "28 artifacts"], ["Memory", "153 memories"]]) {
+      await expect(canvas.getByRole("link", { name })).toHaveAccessibleDescription(description);
+    }
+  },
+};
+export const EmptyCounts: Story = {
+  args: { navigationCounts: { chat: 0, agents: 0, artifacts: 0, memory: 0 } },
+};
+export const UnavailableCounts: Story = { args: { navigationCounts: {} } };
+export const CountsDark: Story = { ...Counts, globals: { theme: "dark" } };
+export const CountsMobile: Story = {
+  ...Counts,
+  globals: { viewport: { value: "mobile1", isRotated: false } },
+};

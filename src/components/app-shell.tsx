@@ -1,5 +1,7 @@
 "use client";
 
+import { CountBadge } from "./ui/count-badge";
+import { useNavigationCounts, type NavigationCounts } from "./use-navigation-counts";
 import { SidebarPanel } from "./ui/sidebar-panel";
 import { BoardNavigation } from "./tasks/board-navigation";
 import { WorkspaceLink as Link } from "@/components/workspace-selection";
@@ -17,11 +19,14 @@ export function AppShell({
   children,
   headerActions,
   screen = "board",
+  navigationCounts,
 }: {
   children: ReactNode;
+  navigationCounts?: NavigationCounts;
   headerActions?: ReactNode;
   screen?: "chat" | "board" | "agents" | "skills" | "artifacts" | "memory" | "settings";
 }) {
+  const counts = useNavigationCounts(navigationCounts);
   const [sidebarOpen, setSidebarOpen] = useState(true);
 
   return (
@@ -46,7 +51,8 @@ export function AppShell({
           <nav className="p-3" aria-label="Main navigation">
             <BoardNavigation active={screen === "board"} />
             <Button align="navigation" variant={screen === "chat" ? "secondary" : "ghost"} className="mt-1" asChild>
-              <Link href="/chat" aria-current={screen === "chat" ? "page" : undefined} aria-label="Chat"><MessageSquare /><span className="hidden md:inline">Chat</span></Link>
+              <Link href="/chat" aria-current={screen === "chat" ? "page" : undefined} className="relative" aria-label="Chat" aria-description={counts.chat === undefined ? undefined : `${counts.chat} conversations`}><MessageSquare /><span className="hidden md:inline">Chat</span>
+                {counts.chat !== undefined && <CountBadge count={counts.chat} variant="navigation" />}</Link>
             </Button>
             <Button align="navigation"
               variant={screen === "agents" ? "secondary" : "ghost"}
@@ -56,10 +62,11 @@ export function AppShell({
               <Link
                 href="/agents"
                 aria-current={screen === "agents" ? "page" : undefined}
-                aria-label="Agents"
+                className="relative" aria-label="Agents" aria-description={counts.agents === undefined ? undefined : `${counts.agents} agents`}
               >
                 <Bot />
                 <span className="hidden md:inline">Agents</span>
+                {counts.agents !== undefined && <CountBadge count={counts.agents} variant="navigation" />}
               </Link>
             </Button>
             <Button align="navigation"
@@ -73,13 +80,15 @@ export function AppShell({
               </Link>
             </Button>
             <Button align="navigation" variant={screen === "artifacts" ? "secondary" : "ghost"} className="mt-1" asChild>
-              <Link href="/artifacts" aria-current={screen === "artifacts" ? "page" : undefined} aria-label="Artifacts">
+              <Link href="/artifacts" aria-current={screen === "artifacts" ? "page" : undefined} className="relative" aria-label="Artifacts" aria-description={counts.artifacts === undefined ? undefined : `${counts.artifacts} artifacts`}>
                 <Files /><span className="hidden md:inline">Artifacts</span>
+                {counts.artifacts !== undefined && <CountBadge count={counts.artifacts} variant="navigation" />}
               </Link>
             </Button>
             <Button align="navigation" variant={screen === "memory" ? "secondary" : "ghost"} className="mt-1" asChild>
-              <Link href="/memory" aria-current={screen === "memory" ? "page" : undefined} aria-label="Memory">
+              <Link href="/memory" aria-current={screen === "memory" ? "page" : undefined} className="relative" aria-label="Memory" aria-description={counts.memory === undefined ? undefined : `${counts.memory} memories`}>
                 <Brain /><span className="hidden md:inline">Memory</span>
+                {counts.memory !== undefined && <CountBadge count={counts.memory} variant="navigation" />}
               </Link>
             </Button>
             <Button align="navigation"
