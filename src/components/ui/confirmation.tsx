@@ -39,3 +39,16 @@ export function ConfirmationStatus({ state }: { state: "pending" | "answered" | 
       </span>
   );
 }
+
+export function QuestionnaireField({ id, index, question, recommendation, children }: {
+  id: string; index: number; question: ReactNode; recommendation?: ReactNode; children?: ReactNode;
+}) {
+  return <section className="space-y-2" aria-labelledby={`${id}-question`}>
+    <p className="text-xs font-medium text-muted-foreground">Question {index + 1}</p>
+    <div id={`${id}-question`} className="text-sm font-medium">{question}</div>
+    {recommendation && <div id={`${id}-hint`} className="space-y-1 text-sm text-muted-foreground">
+      <p className="text-xs font-medium">Recommendation</p>{recommendation}
+    </div>}
+    {children}
+  </section>;
+}

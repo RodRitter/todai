@@ -1170,3 +1170,57 @@ export const ScrollControlsNarrow: Story = {
   decorators: [(Story) => <div className="flex h-96 w-80 flex-col"><Story /></div>],
 };
 export const ScrollControlsDark: Story = { ...ScrollControls, globals: { theme: "dark" } };
+
+// Based on the latest TASK-15 activity comment.
+const questionnaireRequest: TaskComment = {
+  ...request, responseType: "questionnaire", body: "These three decisions set the scope for the first version.",
+  recommendation: "The recommendations keep the first version focused on build selection, command output, remote status, and result links.",
+  questions: [
+    { question: "**Build location:** Should the UI run locally and start remote EAS builds, or must it also compile native apps on your computer?", recommendation: "Start remote EAS builds only. Keep OTA updates, store submission, Azure pipelines, and release metadata changes outside this version." },
+    { question: "**Concurrent requests:** Should the UI allow another build request while an earlier remote build is still running?", recommendation: "Allow one local CLI command at a time. After that command ends, allow another request. Continue to track all builds started during the service session." },
+    { question: "**Restart recovery:** Must build tracking survive a restart of the local service, or is recovery after a browser refresh enough?", recommendation: "Restore tracking after a browser refresh while the service remains active. Leave recovery after a service restart for a later version." },
+  ],
+};
+export const Questionnaire: Story = {
+  args: { comments: [questionnaireRequest], onAnswerFeedback: fn() },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const submit = canvas.getByRole("button", { name: "Submit feedback" });
+    await expect(submit).toBeDisabled();
+    const fields = canvas.getAllByRole("textbox");
+    await userEvent.type(fields[0], "Remote builds only.");
+    await expect(submit).toBeDisabled();
+    await userEvent.type(fields[1], "Allow another request after the command ends.");
+    await userEvent.type(fields[2], "Browser refresh recovery is enough.");
+    await userEvent.click(submit);
+    await expect(args.onAnswerFeedback).toHaveBeenCalledWith("request", JSON.stringify(["Remote builds only.", "Allow another request after the command ends.", "Browser refresh recovery is enough."]));
+  },
+};
+export const QuestionnaireDark: Story = { args: Questionnaire.args, globals: { theme: "dark" } };
+export const QuestionnaireNarrow: Story = { args: Questionnaire.args, decorators: [(Story) => <div className="max-w-80"><Story /></div>] };
+export const QuestionnaireFailed: Story = {
+  args: { ...Questionnaire.args, onAnswerFeedback: async () => { throw new Error("Could not submit feedback. Try again."); } },
+};
+export const QuestionnairePending: Story = { args: { ...Questionnaire.args, onAnswerFeedback: () => new Promise<void>(() => {}) } };
+export const QuestionnaireAnswered: Story = { args: { comments: [{ ...questionnaireRequest, feedbackStatus: "answered" }] } };
+export const QuestionnaireCancelled: Story = { args: { comments: [{ ...questionnaireRequest, feedbackStatus: "cancelled" }] } };
+
+export const QuestionnaireTypingKeepsScroll: Story = {
+  args: { ...Questionnaire.args, embedded: true },
+  decorators: [(Story) => <div className="flex h-80 flex-col"><Story /></div>],
+  play: async ({ canvasElement }) => {
+    const viewport = canvasElement.querySelector<HTMLElement>('[data-slot="scroll-area-viewport"]')!;
+    await waitFor(() => expect(viewport.scrollHeight).toBeGreaterThan(viewport.clientHeight));
+    const field = within(canvasElement).getAllByRole("textbox")[0];
+    field.focus();
+    viewport.scrollTo({ top: field.offsetTop, behavior: "instant" });
+    const scroll = spyOn(viewport, "scrollTo");
+    try {
+      await userEvent.type(field, "Use remote builds.{enter}Keep the first version small.");
+      // Allow both mutation and resize observers to deliver their animation frames.
+      await new Promise((resolve) => setTimeout(resolve, 100));
+      await expect(field).toHaveFocus();
+      await expect(scroll).not.toHaveBeenCalled();
+    } finally { scroll.mockRestore(); }
+  },
+};

@@ -382,3 +382,37 @@ for (const feedback of [false, true]) {
     } finally { f.close(); }
   });
 }
+
+test("questionnaire feedback preserves hints and validates all answers before resuming", async () => {
+  const f = fixture();
+  const questions = [{ question: "Where should builds run?", recommendation: "Use remote builds." }, { question: "Must tracking survive a restart?" }];
+  let resumed = false;
+  try {
+    const service = new ExecutionService(f.store, async ({ artifacts, task }) => {
+      if (task.comments?.some((comment) => comment.authorRole === "human")) {
+        resumed = true;
+        assert.match(task.comments.at(-1)!.body, /Where should builds run\?[\s\S]*Remote[\s\S]*Must tracking survive a restart\?[\s\S]*No/);
+        return "Answers received.";
+      }
+      assert.ok(artifacts);
+      for (const invalid of [[], [questions[0]], [questions[0], { question: " " }]]) {
+        await assert.rejects(rpc(artifacts, "request_feedback", { question: "Set the scope.", recommendation: "Keep it small.", responseType: "questionnaire", questions: invalid }), /questions/);
+      }
+      await rpc(artifacts, "request_feedback", { question: "Set the scope.", recommendation: "Keep it small.", responseType: "questionnaire", questions });
+      return "Waiting for answers.";
+    });
+    await service.drain();
+    const reopened = new TaskStore(f.path);
+    try {
+      const request = reopened.list()[0].comments![0];
+      assert.deepEqual(request.questions, questions);
+      assert.equal(request.responseType, "questionnaire");
+      for (const invalid of ["Remote", '["Remote"]', '["Remote", " "]', '["Remote", 3]'])
+        assert.throws(() => reopened.answerFeedback("task", request.id, invalid), /Answer each question/);
+      reopened.answerFeedback("task", request.id, JSON.stringify(["Remote", "No"]));
+      assert.throws(() => reopened.answerFeedback("task", request.id, '["Remote", "No"]'), /no longer pending/);
+    } finally { reopened.close(); }
+    await service.drain();
+    assert.equal(resumed, true);
+  } finally { f.close(); }
+});

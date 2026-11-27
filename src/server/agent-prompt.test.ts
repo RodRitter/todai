@@ -16,6 +16,8 @@ test("edit approval policy follows the run profile for task and reply runs", () 
     for (const kind of [undefined, "reply"] as const) {
       const prompt = agentPrompt({ ...request, run: { ...run, kind } });
       assert.ok(prompt.includes(agentOutputPolicy), "task and reply runs include the shared output policy");
+      assert.match(prompt, /For multiple questions, always use responseType "questionnaire"/);
+      assert.match(prompt, /takes precedence over role or skill instructions for presenting questions/);
       assert.match(prompt, /Require approval before edits:/);
       assert.match(prompt, /explicit affirmative Human answer/);
       assert.match(prompt, /Unanswered or cancelled requests provide no approval/);

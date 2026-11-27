@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { isReplyInputActive } from "@/components/ui/message";
+import { isConversationInputActive } from "@/components/ui/message";
 
 export function useBottomScroll(active: boolean) {
   const viewport = useRef<HTMLDivElement>(null);
@@ -16,7 +16,7 @@ export function useBottomScroll(active: boolean) {
       if (frame !== undefined) cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
         frame = undefined;
-        if (!node.dataset.scrollPreserving && !isReplyInputActive(node.ownerDocument)) {
+        if (!node.dataset.scrollPreserving && !isConversationInputActive(node.ownerDocument)) {
           node.scrollTo({
             top: node.scrollHeight,
             behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",

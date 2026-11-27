@@ -8,12 +8,15 @@ import type { TaskComment } from "@/domain/task";
 import { Markdown } from "@/components/ui/markdown";
 import { Bubble, BubbleContent } from "@/components/ui/bubble";
 import { Message, MessageAvatar, MessageContent, MessageHeader, MessageAuthor, MessageBubbleRow, MessageDisclosure } from "@/components/ui/message";
-import { Confirmation, ConfirmationStatus } from "@/components/ui/confirmation";
+import { Confirmation, ConfirmationStatus, QuestionnaireField } from "@/components/ui/confirmation";
 
 export function ConversationMessageBody({ message, feedback, embedded = false }: { message: Omit<TaskComment, "taskId"> & { taskId?: string }; feedback?: ReactNode; embedded?: boolean }) {
   return message.feedbackStatus ? <Confirmation layout={embedded ? "embedded" : "default"} state={message.feedbackStatus} statusPlacement={embedded ? "header" : "body"} question={<Markdown>{message.body}</Markdown>}
     recommendation={<div className="space-y-3">{message.recommendation && <Markdown>{message.recommendation}</Markdown>}{message.memoryChanges && <MemoryChangePreview changes={message.memoryChanges} />}</div>}>
-    {feedback}
+    {feedback ?? (message.responseType === "questionnaire" && message.questions?.map((item, index) =>
+      <QuestionnaireField key={index} id={`question-${message.id}-${index}`} index={index}
+        question={<Markdown>{item.question}</Markdown>}
+        recommendation={item.recommendation ? <Markdown>{item.recommendation}</Markdown> : undefined} />))}
   </Confirmation> : <Markdown>{message.body}</Markdown>;
 }
 

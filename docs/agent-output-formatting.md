@@ -96,3 +96,12 @@ After the tool succeeds, stop work and end the run.
 The selected answer is saved as `Approved` or `Rejected` and resumes the same agent.
 A rejected proposal does not authorize changes.
 Existing JSON feedback requests without `responseType` continue to use text feedback.
+
+This feedback presentation rule takes precedence over question layouts in role instructions and skills.
+Keep the skill questions and recommendations, but send them through the structured feedback fields.
+For multiple questions, set `responseType` to `questionnaire`.
+Use `question` for the introduction and `recommendation` for the overall recommendation.
+Supply at least two objects in `questions`, each with a Markdown `question` and optional `recommendation` hint.
+The UI shows each hint above its answer field. Hints do not fill or submit answers.
+The Human must answer each question. The saved reply pairs each question with its answer.
+Include the same fields in the fallback JSON envelope.

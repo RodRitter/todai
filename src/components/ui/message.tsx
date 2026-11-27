@@ -7,8 +7,8 @@ import { ChevronDown, LoaderCircle } from "lucide-react"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
 
-export function isReplyInputActive(document: Document) {
-  return !!document.activeElement?.closest('[data-slot="message-reply-composer"]');
+export function isConversationInputActive(document: Document) {
+  return !!document.activeElement?.closest('input, textarea, [contenteditable="true"], [contenteditable=""], [contenteditable="plaintext-only"], [data-slot="message-reply-composer"]');
 }
 
 function useMessageAttention(attention: boolean) {
@@ -16,7 +16,7 @@ function useMessageAttention(attention: boolean) {
   React.useEffect(() => {
     if (!attention) return;
     const frame = requestAnimationFrame(() => {
-      if (ref.current && isReplyInputActive(ref.current.ownerDocument)) return;
+      if (ref.current && isConversationInputActive(ref.current.ownerDocument)) return;
       ref.current?.scrollIntoView({
         behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
         block: "center",

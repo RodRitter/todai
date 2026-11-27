@@ -1,3 +1,5 @@
+export type FeedbackQuestion = { question: string; recommendation?: string };
+
 import type { ArtifactReference } from "./artifact.ts";
 export const statuses = ["To do", "In progress", "In review", "Done"] as const;
 export type Status = string;
@@ -56,7 +58,8 @@ export type TaskComment = {
   authorName?: string | null;
   authorRole?: "human" | "agent" | null;
   recommendation?: string | null;
-  responseType?: "text" | "approval" | "memory" | null;
+  responseType?: "text" | "approval" | "questionnaire" | "memory" | null;
+  questions?: FeedbackQuestion[];
   feedbackStatus?: "pending" | "answered" | "cancelled" | null;
   runId?: string | null;
 };

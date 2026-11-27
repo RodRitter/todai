@@ -730,7 +730,7 @@ export class TaskStore {
           const artifacts = this.db.prepare("SELECT artifactId FROM comment_artifacts WHERE commentId = ? ORDER BY artifactId").all(row.id).map((ref) => ({ ...ref }));
           const changes = row.runId
             ? this.db.prepare("SELECT changes FROM memory_reviews WHERE runId = ?").get(row.runId)?.changes : null;
-          return { ...row, ...(changes ? { memoryChanges: JSON.parse(String(changes)) } : {}), ...(artifacts.length ? { artifacts } : {}) } as TaskComment;
+          return { ...row, questions: row.questions ? JSON.parse(String(row.questions)) : undefined, ...(changes ? { memoryChanges: JSON.parse(String(changes)) } : {}), ...(artifacts.length ? { artifacts } : {}) } as TaskComment;
         }),
     }));
   }
@@ -1113,7 +1113,8 @@ export class TaskStore {
     recommendation?: string,
     replyPlan?: AgentProfile[],
     artifacts: ArtifactReference[] = [],
-    responseType?: "text" | "approval" | "memory",
+    responseType?: TaskComment["responseType"],
+    questions?: TaskComment["questions"],
   ) {
     this.assertOwnership("runs", runId);
     this.transaction(() => {
@@ -1181,7 +1182,7 @@ export class TaskStore {
           createdAt: finishedAt,
           authorName: run.profile.name,
           authorRole: "agent",
-          ...(status === "Waiting" ? { recommendation, responseType, feedbackStatus: "pending" } : {}),
+          ...(status === "Waiting" ? { recommendation, responseType, questions, feedbackStatus: "pending" } : {}),
         });
         if (status === "Complete" || status === "Waiting") this.attachCommentArtifacts(commentId, artifacts);
       }
@@ -1216,6 +1217,7 @@ export class TaskStore {
     if (typeof taskId !== "string" || typeof commentId !== "string" ||
         typeof body !== "string" || !body.trim())
       throw new FeedbackValidationError("Enter a feedback reply.");
+    let answerBody = body;
     this.assertOwnership("tasks", taskId);
     return this.transaction(() => {
       const task = this.list().find((item) => item.id === taskId);
@@ -1223,10 +1225,18 @@ export class TaskStore {
       const run = request && this.history(taskId).find((item) => item.id === request.runId);
       if (!task || task.agentStatus !== "Waiting" || !request || !run)
         throw new FeedbackValidationError("This feedback request is no longer pending. Reload the task.");
-      if (request.responseType === "approval" && !["Approved", "Rejected"].includes(body.trim()))
+      if (request.responseType === "approval" && !["Approved", "Rejected"].includes(answerBody.trim()))
         throw new FeedbackValidationError("Select Approve or Reject.");
+      if (request.responseType === "questionnaire") {
+        let answers: unknown;
+        try { answers = JSON.parse(answerBody); } catch { /* Report the same validation error for malformed answers. */ }
+        if (!request.questions || !Array.isArray(answers) || answers.length !== request.questions.length ||
+            !answers.every((answer: unknown) => typeof answer === "string" && answer.trim()))
+          throw new FeedbackValidationError("Answer each question before submitting feedback.");
+        answerBody = request.questions.map((question, index) => `### Question ${index + 1}\n\n${question.question}\n\n**Answer**\n\n${answers[index].trim()}`).join("\n\n");
+      }
       this.db.prepare("UPDATE comments SET feedbackStatus = 'answered' WHERE comments.workspaceId = workspace_id() AND id = ?").run(commentId);
-      this.addComment({ id: randomUUID(), taskId, body: body.trim(), createdAt: new Date().toISOString(), authorName: this.getUserName() || "Human", authorRole: "human", runId: run.id, parentCommentId: request.id });
+      this.addComment({ id: randomUUID(), taskId, body: answerBody.trim(), createdAt: new Date().toISOString(), authorName: this.getUserName() || "Human", authorRole: "human", runId: run.id, parentCommentId: request.id });
       this.db.prepare("INSERT INTO runs (workspaceId, workspacePath, id, taskId, column, profile, status, createdAt, kind, commentId, replyPlan) VALUES (workspace_id(), (SELECT path FROM workspaces WHERE id = workspace_id()), ?, ?, ?, ?, 'Queued', ?, ?, ?, ?)")
         .run(randomUUID(), taskId, task.status, JSON.stringify(run.profile), run.createdAt, run.kind ?? null, run.commentId ?? null, run.replyPlan ? JSON.stringify(run.replyPlan) : null);
       this.db.prepare("UPDATE tasks SET agentStatus = 'Queued' WHERE tasks.workspaceId = workspace_id() AND id = ?").run(taskId);
@@ -1390,11 +1400,11 @@ export class TaskStore {
     this.db.exec("SAVEPOINT publish_comment");
     try {
       let references;
-      try { references = artifactMentions(comment.body); }
+      try { references = artifactMentions([comment.body, ...(comment.questions?.flatMap((item) => [item.question, item.recommendation ?? ""]) ?? [])].join("\n\n")); }
       catch { throw new CommentValidationError("Choose a valid artifact reference."); }
       this.db
         .prepare(
-          "INSERT INTO comments (workspaceId, id, taskId, body, createdAt, authorName, recommendation, feedbackStatus, runId, parentCommentId, authorRole, responseType) VALUES (workspace_id(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+          "INSERT INTO comments (workspaceId, id, taskId, body, createdAt, authorName, recommendation, feedbackStatus, runId, parentCommentId, authorRole, responseType, questions) VALUES (workspace_id(), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
         )
         .run(
           comment.id,
@@ -1408,6 +1418,7 @@ export class TaskStore {
           comment.parentCommentId ?? null,
           comment.authorRole ?? null,
           comment.responseType ?? null,
+          comment.questions ? JSON.stringify(comment.questions) : null,
         );
       this.attachCommentArtifacts(comment.id, references);
       this.db.exec("RELEASE publish_comment");

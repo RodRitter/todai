@@ -22,7 +22,8 @@ import { ArrowDown, ArrowUp, Copy, MessageCircle, Link, Ellipsis, LoaderCircle, 
 import { ConversationMessageBody } from "@/components/conversation/conversation-message";
 import { useMessageDeletion } from "@/components/conversation/use-message-deletion";
 import { MessageDisclosure, MessageThread, MessageReplyComposer, MessageAgentStatus } from "@/components/ui/message";
-import { ConfirmationActions, ConfirmationStatus } from "@/components/ui/confirmation";
+import { Markdown } from "@/components/ui/markdown";
+import { ConfirmationActions, ConfirmationStatus, QuestionnaireField } from "@/components/ui/confirmation";
 import { PromptSend } from "@/components/ui/prompt-send";
 import { toast } from "@/components/ui/toast";
 import { DescriptionEditor } from "./description-editor";
@@ -128,7 +129,7 @@ function ActivityMessage({ runsById, agents, attentionId, onChat, comment, repli
   const replyButton = useRef<HTMLButtonElement>(null);
   const replyInput = useRef<HTMLDivElement>(null);
   const disabled = agentStatus === "Running" || agentStatus === "Queued";
-  const feedback = comment.feedbackStatus === "pending" ? <FeedbackInput responseType={comment.responseType} commentId={comment.id} onAnswer={onAnswerFeedback} /> : undefined;
+  const feedback = comment.feedbackStatus === "pending" ? <FeedbackInput questions={comment.questions} responseType={comment.responseType} commentId={comment.id} onAnswer={onAnswerFeedback} /> : undefined;
   function requestReply(agent?: AgentProfile) {
     setThreadOpen(true);
     if (onReply) {
@@ -184,7 +185,7 @@ function CommentActions({ comment, replyCount = 0, onDelete, disabled }: {
   const trigger = useRef<HTMLButtonElement>(null);
   const deletion = useMessageDeletion<string>({ disabled, onDelete: async (id) => { await onDelete?.(id); } });
   async function copy(reference = false) {
-    try { await navigator.clipboard.writeText(reference ? commentReference(comment) : comment.body); toast.success(reference ? "Comment reference copied." : "Message copied."); }
+    try { await navigator.clipboard.writeText(reference ? commentReference(comment) : [comment.body, ...(comment.questions?.flatMap((item, index) => [`### Question ${index + 1}\n\n${item.question}`, ...(item.recommendation ? [`**Recommendation**\n\n${item.recommendation}`] : [])]) ?? [])].join("\n\n")); toast.success(reference ? "Comment reference copied." : "Message copied."); }
     catch { toast.error("Could not copy message."); }
   }
   return <>
@@ -202,17 +203,21 @@ function CommentActions({ comment, replyCount = 0, onDelete, disabled }: {
   </>;
 }
 
-function FeedbackInput({ commentId, responseType, onAnswer }: {
+function FeedbackInput({ commentId, responseType, questions, onAnswer }: {
   responseType?: TaskComment["responseType"];
+  questions?: TaskComment["questions"];
   commentId: string;
   onAnswer?: (commentId: string, body: string) => Promise<void>;
 }) {
   const [body, setBody] = useState("");
+  const [answers, setAnswers] = useState<string[]>(() => questions?.map(() => "") ?? []);
+  const questionnaire = responseType === "questionnaire";
+  const complete = questionnaire ? !!questions?.length && questions.every((_, index) => answers[index]?.trim()) : !!body.trim();
   const [custom, setCustom] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const submitting = useRef(false);
-  async function submit(answer = body) {
+  async function submit(answer = questionnaire ? JSON.stringify(answers) : body) {
     if (!onAnswer || !answer.trim() || submitting.current) return;
     submitting.current = true;
     setBusy(true);
@@ -223,7 +228,15 @@ function FeedbackInput({ commentId, responseType, onAnswer }: {
   }
   return (
     <div className="space-y-2">
-      {(responseType !== "approval" && responseType !== "memory" || custom) && <>
+      {questionnaire && questions?.map((item, index) => <QuestionnaireField key={index}
+        id={`feedback-${commentId}-${index}`} index={index} question={<Markdown>{item.question}</Markdown>}
+        recommendation={item.recommendation ? <Markdown>{item.recommendation}</Markdown> : undefined}>
+        <Textarea id={`feedback-${commentId}-${index}`} aria-labelledby={`feedback-${commentId}-${index}-question`}
+          aria-describedby={[item.recommendation ? `feedback-${commentId}-${index}-hint` : "", error ? `feedback-error-${commentId}` : ""].filter(Boolean).join(" ") || undefined}
+          aria-invalid={!!error} required value={answers[index] ?? ""} disabled={busy}
+          placeholder="Enter your answer" onChange={(event) => setAnswers((current) => current.map((answer, i) => i === index ? event.target.value : answer))} />
+      </QuestionnaireField>)}
+      {(!questionnaire && responseType !== "approval" && responseType !== "memory" || custom) && <>
         <label htmlFor={`feedback-${commentId}`} className="sr-only">Your feedback</label>
         <Textarea id={`feedback-${commentId}`} value={body} disabled={busy} autoFocus={custom}
           placeholder="Share your feedback to continue…"
@@ -238,7 +251,7 @@ function FeedbackInput({ commentId, responseType, onAnswer }: {
         <Button type="button" size="sm" disabled={busy || !onAnswer} onClick={() => void submit("Approved")}>{busy ? "Submitting…" : "Approve"}</Button>
       </> : <>
         {responseType === "memory" && <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => setCustom(false)}>Back</Button>}
-        <Button type="button" size="sm" disabled={busy || !body.trim() || !onAnswer} onClick={() => void submit()}>
+        <Button type="button" size="sm" disabled={busy || !complete || !onAnswer} onClick={() => void submit()}>
           {busy ? "Submitting…" : "Submit feedback"}
         </Button>
       </>}</ConfirmationActions>

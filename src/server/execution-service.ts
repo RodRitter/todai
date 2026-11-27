@@ -131,7 +131,7 @@ export class ExecutionService {
           continue;
         }
         const feedback = run.kind === "memory" ? undefined : artifacts?.feedback ?? parseFeedback(summary);
-        this.store.finishRun(run.id, feedback ? "Waiting" : "Complete", feedback?.question ?? summary, feedback?.recommendation, undefined, artifacts?.pending, feedback?.responseType);
+        this.store.finishRun(run.id, feedback ? "Waiting" : "Complete", feedback?.question ?? summary, feedback?.recommendation, undefined, artifacts?.pending, feedback?.responseType, feedback?.questions);
       } catch (error) {
         artifacts?.close();
         this.store.finishRun(
