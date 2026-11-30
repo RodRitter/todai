@@ -9,7 +9,7 @@ import { ArtifactViewer } from "./artifact-viewer";
 /** Saved image artifacts appear once, after the comment text. */
 export function CommentImageGrid({ references }: { references: ArtifactReference[] }) {
   const ids = [...new Set(references.map((reference) => reference.artifactId))];
-  return <div aria-label="Comment images" className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-2 empty:hidden">
+  return <div aria-label="Comment images" className="grid grid-cols-[repeat(auto-fill,minmax(0,min(100%,12rem)))] items-start justify-items-start gap-2 empty:hidden">
     {ids.map((id) => <CommentImage key={id} id={id} />)}
   </div>;
 }
@@ -51,11 +51,11 @@ function CommentImage({ id }: { id: string }) {
   if (!preview) return loading ? <p role="status" className="text-sm text-muted-foreground">Loading preview…</p> : null;
   return <>
     <button type="button" aria-label={`Open ${preview.artifact.title}`} onClick={() => setOpen(true)}
-      className="group min-w-0 cursor-pointer overflow-hidden rounded-md border border-border bg-muted text-left text-foreground outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring">
+      className="group w-fit max-w-full min-w-0 cursor-pointer overflow-hidden rounded-md border border-border bg-muted text-left text-foreground outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring">
       {/* Stored images use an inert image context. Workspace headers are applied before creating the object URL. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={preview.url} alt={preview.artifact.title} loading="lazy" className="h-40 w-full object-contain" onError={() => setError(`Could not display ${preview.artifact.title}.`)} />
-      <span className="block truncate px-3 py-2 text-sm" title={preview.artifact.title}>{preview.artifact.title}</span>
+      <img src={preview.url} alt={preview.artifact.title} loading="lazy" className="block h-auto max-h-40 w-auto max-w-full" onError={() => setError(`Could not display ${preview.artifact.title}.`)} />
+      <span className="block w-0 min-w-full truncate px-3 py-2 text-sm" title={preview.artifact.title}>{preview.artifact.title}</span>
     </button>
     {open && <ArtifactViewer artifact={preview.artifact} onClose={() => setOpen(false)} />}
   </>;
