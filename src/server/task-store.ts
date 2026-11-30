@@ -1153,6 +1153,7 @@ export class TaskStore {
           summary = typeof output.summary === "string" && output.summary.trim() && output.summary.trim().length <= 600
             ? output.summary.trim().replace(/\s*\n\s*/g, " ")
             : "I have updated my memory with what I learned from this task.";
+          summary += ` Memories: ${changes.filter((change) => change.operation === "add").length} created, ${changes.filter((change) => change.operation === "update").length} modified, ${changes.filter((change) => change.operation === "remove").length} removed.`;
         } else summary = "No memory changes recorded.";
       }
       if (run.kind !== "memory" && (status === "Complete" || status === "Waiting")) {

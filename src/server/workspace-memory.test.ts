@@ -35,8 +35,8 @@ test("completion queues one review and records memory automatically without movi
     assert.equal(reviewed.status, "Done");
     assert.equal(reviewed.agentStatus, "Complete");
     assert.equal(reviewed.comments!.at(-1)!.feedbackStatus, null);
-    assert.equal(reviewed.comments!.at(-1)!.body, summary);
-    assert.equal(f.store.history()[0].summary, summary);
+    assert.equal(reviewed.comments!.at(-1)!.body, `${summary} Memories: 1 created, 0 modified, 0 removed.`);
+    assert.equal(f.store.history()[0].summary, reviewed.comments!.at(-1)!.body);
     assert.equal(reviewed.comments!.at(-1)!.memoryChanges!.length, 1);
     assert.equal(f.store.searchMemory().total, 1);
     assert.equal(f.store.workspaceMemory().revision, 1);

@@ -60,7 +60,7 @@ test("one completed-task review records more than 20 useful memories", () => {
     store.finishRun(run.id, "Complete", JSON.stringify({ changes }));
     assert.equal(store.searchMemory().total, 45);
     assert.equal(store.searchMemory("", 40).entries.length, 5);
-    assert.equal(store.list().find((task) => task.id === "many-memories")!.comments!.at(-1)!.body, "I have updated my memory with what I learned from this task.");
+    assert.equal(store.list().find((task) => task.id === "many-memories")!.comments!.at(-1)!.body, "I have updated my memory with what I learned from this task. Memories: 45 created, 0 modified, 0 removed.");
   } finally { store.close(); }
 });
 
@@ -106,16 +106,16 @@ test("automatic memory updates are atomic, reject stale revisions, and support r
       return store.list().find((task) => task.id === taskId)!.comments!.at(-1)!;
     };
     const first = review("one", [addition]);
-    assert.equal(first.body, "I have updated my memory with what I learned from this task.");
+    assert.equal(first.body, "I have updated my memory with what I learned from this task. Memories: 1 created, 0 modified, 0 removed.");
     assert.equal(first.feedbackStatus, null);
     review("two", [{ ...addition, title: "Checks", statement: "Run checks." }]);
     const current = store.searchMemory("toast").entries[0];
     const update = { ...addition, operation: "update", id: current.id, revision: current.revision, statement: "Use notifyOperation for save feedback." };
-    review("three", [update]);
+    assert.match(review("three", [update]).body, /Memories: 0 created, 1 modified, 0 removed\.$/);
     assert.throws(() => review("four", [{ ...addition, statement: "Should roll back." }, update]), /Memory entry changed/);
     assert.equal(store.searchMemory().total, 2);
     assert.equal(store.readMemoryEntries([current.id])[0].revision, 2);
-    review("five", [{ operation: "remove", id: current.id, revision: 2, reason: "Retired rule." }]);
+    assert.match(review("five", [{ operation: "remove", id: current.id, revision: 2, reason: "Retired rule." }]).body, /Memories: 0 created, 0 modified, 1 removed\.$/);
     assert.equal(store.searchMemory().total, 1);
     assert.throws(() => store.readMemoryEntries([current.id]), /unavailable/);
   } finally { store.close(); }
