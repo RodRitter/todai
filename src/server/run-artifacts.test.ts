@@ -59,6 +59,29 @@ function fixture(tool: "codex" | "claude" = "codex") {
   return { directory, path, store, library, close() { library.close(); store.close(); rmSync(directory, { recursive: true, force: true }); } };
 }
 
+for (const feedback of [false, true]) test(`agent ${feedback ? "feedback" : "completion"} preserves output that cites an attached file`, async () => {
+  const f = fixture();
+  try {
+    const file = f.library.createAttachment({ type: "file", title: "Requirements", filename: "requirements.txt", bytes: Buffer.from("Required behavior"), creator: "Human" });
+    f.store.save({ ...f.store.list()[0], attachments: [{ attachmentId: file.id }] });
+    const citation = `[requirements.txt](#artifact/${file.id})`;
+    await new ExecutionService(f.store, async () => feedback
+      ? JSON.stringify({ type: "feedback_request", question: `Checked ${citation}.`, recommendation: `Use ${citation}.`, responseType: "questionnaire",
+        questions: [{ question: `Approve ${citation}?`, recommendation: `Use ${citation}.` }, { question: "Continue?" }] })
+      : `Checked ${citation}.`).drain();
+    assert.equal(f.store.history()[0].status, feedback ? "Waiting" : "Complete", f.store.history()[0].summary!);
+    const comment = f.store.list()[0].comments![0];
+    assert.equal(comment.body, "Checked requirements.txt.");
+    assert.equal(comment.artifacts, undefined);
+    assert.deepEqual(f.store.list()[0].attachments, [{ attachmentId: file.id }]);
+    if (feedback) {
+      assert.equal(comment.recommendation, "Use requirements.txt.");
+      assert.equal(comment.questions![0].question, "Approve requirements.txt?");
+      assert.equal(comment.questions![0].recommendation, "Use requirements.txt.");
+    }
+  } finally { f.close(); }
+});
+
 test("live tools isolate workspaces, reject ownership claims and expose no archival capability", async () => {
   const f = fixture();
   const other = f.store.createWorkspace("Other", f.directory);

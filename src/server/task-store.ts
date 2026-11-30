@@ -12,7 +12,7 @@ import { groupActivity } from "../domain/activity.ts";
 import { parseUserName } from "../domain/user-name.ts";
 import { parseWorkspaceSetup, starterAgentProfile } from "../domain/workspace-setup.ts";
 import type { ArtifactReference } from "../domain/artifact.ts";
-import { artifactMentions } from "./artifact-mentions.ts";
+import { artifactMentions, attachmentMentionNames } from "./artifact-mentions.ts";
 import { mentionedAgentIds } from "../domain/agent-mentions.ts";
 import { intentProfile } from "./comment-intent.ts";
 import { parseConfiguration, ConfigurationValidationError, type Configuration } from "../domain/configuration.ts";
@@ -1152,6 +1152,16 @@ export class TaskStore {
             .run(this.workspaceMemory().revision + 1, memoryDocument(this.db, this.workspaceId), run.taskId, new Date().toISOString());
           summary = `Workspace memory updated: ${memoryChangesSummary(changes)}.`;
         } else summary = "No memory changes recorded.";
+      }
+      if (run.kind !== "memory" && (status === "Complete" || status === "Waiting")) {
+        const normalize = (text: string) => attachmentMentionNames(text, (id) => {
+          const file = this.db.prepare("SELECT filename, title FROM artifacts WHERE id = ? AND workspaceId = workspace_id() AND attachment = 1").get(id);
+          return file ? String(file.filename ?? file.title) : undefined;
+        });
+        summary = normalize(summary);
+        if (recommendation) recommendation = normalize(recommendation);
+        questions = questions?.map((item) => ({ ...item, question: normalize(item.question),
+          ...(item.recommendation ? { recommendation: normalize(item.recommendation) } : {}) }));
       }
       if (status === "Waiting" && (!summary.trim() || !recommendation?.trim()))
         throw new FeedbackValidationError("Feedback requests require a question and recommendation.");
