@@ -10,6 +10,7 @@ import { WorkspaceChatStore, chatModel } from "./workspace-chat-store.ts";
 import { sendWorkspaceChat } from "./workspace-chat-service.ts";
 import { callWorkspaceTool, openWorkspaceChatTools, workspaceChatTools } from "./workspace-chat-tools.ts";
 import { workspaceChatArgs, workspaceChatPrompt } from "./workspace-chat-runner.ts";
+import type { Task } from "../domain/task.ts";
 
 function fixture() {
   const directory = mkdtempSync(join(tmpdir(), "todai-workspace-chat-test-"));
@@ -18,6 +19,70 @@ function fixture() {
 }
 const model = { tool: "codex", model: "gpt-6.1-sol", effort: "high" };
 const profile = { name: "Reviewer", tool: "codex", model: "gpt-6.1-sol", effort: "medium", permissions: "read-only", instructions: "Review tasks." };
+
+test("task creation uses board defaults, validates input, and preserves workspace boundaries", () => {
+  const f = fixture();
+  try {
+    const board = f.tasks.saveBoard("Planning");
+    callWorkspaceTool(f.tasks, "update_column", { boardId: board.id, column: "To do", name: "Backlog" });
+    const task = callWorkspaceTool(f.tasks, "create_task", { boardId: board.id, title: "  Add search  " }) as Task;
+    assert.equal(task.title, "Add search");
+    assert.equal(task.boardId, board.id);
+    assert.equal(task.status, "Backlog");
+    assert.equal(task.description, "");
+    assert.equal(task.autoRun, false);
+    assert.equal(task.autoWorkflow, false);
+    assert.equal(task.agentStatus, "Not started");
+    assert.ok(task.taskNumber);
+    assert.deepEqual(f.tasks.readTask(task.id), task);
+    const second = callWorkspaceTool(f.tasks, "create_task", { boardId: board.id, title: "Add search", description: "## Scope\n\nSearch task titles.", status: "In progress" }) as Task;
+    assert.notEqual(second.id, task.id);
+    assert.equal(second.description, "## Scope\n\nSearch task titles.");
+    assert.equal(second.status, "In progress");
+    assert.deepEqual(f.tasks.history(), []);
+    const foreign = f.tasks.createWorkspace("Other", f.directory);
+    for (const input of [
+      { title: "Missing board" },
+      { boardId: foreign.id, title: "Foreign board" },
+      { boardId: "missing", title: "Missing board" },
+      { boardId: board.id, title: " " },
+      { boardId: board.id, title: "Invalid column", status: "To do" },
+      { boardId: board.id, title: "Invalid description", description: null },
+      { boardId: board.id, title: "Overwrite", id: task.id },
+      { boardId: board.id, title: "Run", autoRun: true },
+    ]) assert.throws(() => callWorkspaceTool(f.tasks, "create_task", input));
+    assert.equal(f.tasks.list().length, 2);
+    assert.deepEqual(f.tasks.readTask(task.id), task);
+    assert.match(workspaceChatPrompt(f.chats.create()), /use create_task/);
+  } finally { f.close(); }
+});
+
+test("chat creates tasks through MCP and retains saved tasks after a response failure", async () => {
+  const f = fixture();
+  try {
+    const response = await sendWorkspaceChat(f.tasks, f.chats, f.chats.create().id, "Create a search task", model, async request => {
+      const call = async (method: string, params?: unknown) => (await fetch(request.connection.url, {
+        method: "POST", headers: { Authorization: `Bearer ${request.connection.token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+      })).json();
+      const list = await call("tools/list");
+      assert.equal(list.result.tools.find((tool: { name: string }) => tool.name === "create_task").annotations.readOnlyHint, false);
+      const result = await call("tools/call", { name: "create_task", arguments: { boardId: f.tasks.boardId, title: "Add search" } });
+      assert.equal(result.result.isError, undefined);
+      const saved = JSON.parse(result.result.content[0].text);
+      assert.equal(f.tasks.readTask(saved.id)?.title, "Add search");
+      const invalid = await call("tools/call", { name: "create_task", arguments: { boardId: f.tasks.boardId, title: "" } });
+      assert.equal(invalid.result.isError, true);
+      throw new Error("Response interrupted.");
+    });
+    assert.equal(response.error, "Response interrupted.");
+    assert.equal(f.tasks.list().length, 1);
+    assert.deepEqual(response.activities.map(activity => [activity.name, activity.mutation, activity.status]), [
+      ["create_task", true, "complete"], ["create_task", true, "error"],
+    ]);
+    assert.equal((response.activities[0].result as Task).id, f.tasks.list()[0].id);
+  } finally { f.close(); }
+});
 
 test("workspace conversations persist models and effort without tasks or custom chat agents", async () => {
   const f = fixture();

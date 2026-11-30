@@ -25,6 +25,7 @@ export const workspaceChatTools = [
   tool("search_project_files", "Search project text for a literal string, ignoring case. Returns paths and line numbers. Narrow path if truncated.", { path: string, query: string }, ["query"]),
   tool("list_tasks", "Search workspace tickets, including descriptions and comments. Optionally filter by board and include archived tickets. Returns paginated summaries.", { query: string, boardId: string, includeArchived: { type: "boolean" }, ...paging }, []),
   tool("read_task", "Read a workspace ticket with its description, comments, feedback, and artifact references.", { id: string }, ["id"]),
+  tool("create_task", "Create a task on an explicit workspace board. Supply a title and optional Markdown description and status (column name). Defaults to an empty description and the board's first column. Auto-run and automatic workflow are disabled. Completion columns retain the standard memory review behavior. Returns the saved task and ID.", { boardId: string, title: string, description: string, status: string }, ["boardId", "title"], true),
   tool("search_memories", "Search workspace memory entries. An empty query lists entries. Supports pagination.", { query: string, ...paging }, []),
   tool("read_memory", "Read a memory entry with its history and source tickets.", { id: string }, ["id"]),
   tool("list_runs", "List execution history, optionally for a ticket, with pagination.", { taskId: string, ...paging }, []),
@@ -97,6 +98,11 @@ export function callWorkspaceTool(store: TaskStore, name: string, input: unknown
           .map(({ id, taskNumber, boardId, title, status, agentStatus, archivedAt }) => ({ id, taskNumber, boardId, title, status, agentStatus, archivedAt })));
       }
       case "read_task": { const task = store.readTask(args.id as string); if (!task) throw new Error("Choose a ticket in this workspace."); return task; }
+      case "create_task": return target.save({
+        id: randomUUID(), boardId: args.boardId, title: args.title,
+        description: args.description ?? "", status: args.status ?? target.listColumns()[0],
+        autoRun: false, autoWorkflow: false,
+      });
       case "search_memories": return store.searchMemory(args.query as string ?? "", offset, limit);
       case "read_memory": return { entry: store.readMemoryEntries([args.id as string])[0], history: store.memoryHistory(args.id as string), evidence: store.memoryEvidence(args.id as string) };
       case "list_runs": return page(store.history(args.taskId as string | undefined).reverse());
