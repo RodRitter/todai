@@ -1,4 +1,5 @@
 "use client";
+import { EditorTaskTitle } from "./editor-features";
 import { taskReference } from "@/domain/task-reference";
 
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -298,7 +299,7 @@ function TaskEditorSession({
   }
 
   return (
-    <Dialog
+    <EditorTaskTitle.Provider value={title}><Dialog
       open={open}
       onOpenChange={(nextOpen) => {
         if (!nextOpen) void closeEditor();
@@ -685,7 +686,7 @@ function TaskEditorSession({
           }}
         />
       )}
-    </Dialog>
+    </Dialog></EditorTaskTitle.Provider>
   );
 }
 

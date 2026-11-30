@@ -49,10 +49,10 @@ export class UsageStore {
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'Running', ?, ?, ?, ?, ?)`).run(run.id, this.workspaceId, run.taskId, request.privateChat ? null : run.id,
       run.profile.name, run.profile.model, kind, new Date().toISOString(), JSON.stringify(creditRate(run.profile.model)), process.pid, processIdentity(process.pid) ?? null, run.profile.effort, JSON.stringify(context));
   }
-  beginWorkspaceChat(id: string, model: string, effort: string) {
+  beginWorkspaceChat(id: string, model: string, effort: string, name = "Assistant", kind: "chat" | "background" = "chat") {
     this.db.prepare(`INSERT INTO task_usage (id, workspaceId, taskId, runId, agentName, model, kind, startedAt, outcome, rate, ownerPid, ownerIdentity, effort)
-      VALUES (?, ?, NULL, NULL, 'Assistant', ?, 'chat', ?, 'Running', ?, ?, ?, ?)`)
-      .run(id, this.workspaceId, model, new Date().toISOString(), JSON.stringify(creditRate(model)), process.pid, processIdentity(process.pid) ?? null, effort);
+      VALUES (?, ?, NULL, NULL, ?, ?, ?, ?, 'Running', ?, ?, ?, ?)`)
+      .run(id, this.workspaceId, name, model, kind, new Date().toISOString(), JSON.stringify(creditRate(model)), process.pid, processIdentity(process.pid) ?? null, effort);
   }
   record(id: string, tokens: TokenUsage) {
     const row = this.db.prepare("SELECT rate FROM task_usage WHERE id = ? AND workspaceId = ?").get(id, this.workspaceId);

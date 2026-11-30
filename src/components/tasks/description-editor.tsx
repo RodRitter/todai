@@ -1,5 +1,6 @@
 "use client";
 
+import { EditorFeatures } from "./editor-features";
 import { preserveScroll } from "@/components/ui/preserve-scroll";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { EntityPicker, type EntityReference } from "./entity-picker";
@@ -25,20 +26,22 @@ import { Bold, Italic, Heading2, List, ListOrdered, Code, AtSign, Hash } from "l
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
-export function DescriptionEditor({ value, onChange, disabled = false, autoFocus = false, agents, artifacts = false, onArtifactSelect, onFileAttach, onAttachmentsBusyChange, label = "Description", describedBy, invalid = false, id = "task-description", actions, footer, toolbarActions, controlsOnFocus = false, collapseOnBlur = true, compact = false, variant = "default", placeholder, onSubmit, onBlur }: {
+export function DescriptionEditor({ value, onChange, disabled: externallyDisabled = false, autoFocus = false, agents, artifacts = false, onArtifactSelect, onFileAttach, onAttachmentsBusyChange, label = "Description", describedBy, labelledBy, required = false, invalid = false, id = "task-description", actions, footer, toolbarActions, controlsOnFocus = false, collapseOnBlur = true, compact = false, variant = "default", placeholder, onSubmit, onBlur }: {
   onFileAttach?: (file: Artifact) => void;
   onAttachmentsBusyChange?: (busy: boolean) => void;
   onBlur?: () => void;
-  describedBy?: string; invalid?: boolean;
+  describedBy?: string; labelledBy?: string; required?: boolean; invalid?: boolean;
   placeholder?: string;
   collapseOnBlur?: boolean;
   variant?: "default" | "prompt" | "compact" | "reply"; onSubmit?: () => void;
   value: string; onChange: (value: string) => void; disabled?: boolean; autoFocus?: boolean;
   agents?: AgentProfile[]; artifacts?: boolean; onArtifactSelect?: (artifact: Artifact) => void; label?: string; id?: string; actions?: ReactNode; footer?: ReactNode; toolbarActions?: ReactNode; controlsOnFocus?: boolean; compact?: boolean;
 }) {
+  const [refining, setRefining] = useState(false);
+  const disabled = externallyDisabled || refining;
   const surface = useRef<HTMLDivElement>(null);
   const [expanded, setExpanded] = useState(autoFocus || !!value.trim());
-  const collapsed = collapseOnBlur && (variant === "reply" || variant === "prompt") && (!expanded || disabled);
+  const collapsed = collapseOnBlur && (variant === "reply" || variant === "prompt") && (!expanded || externallyDisabled);
   const compactVariant = variant === "compact" || variant === "reply";
   const revealReply = useCallback(() => {
     const node = surface.current;
@@ -72,7 +75,7 @@ export function DescriptionEditor({ value, onChange, disabled = false, autoFocus
     editable: !disabled,
     editorProps: {
       attributes: {
-        id, ...(describedBy ? { "aria-describedby": describedBy } : {}), "aria-invalid": String(invalid), role: "textbox", "aria-label": label, "aria-multiline": "true", "aria-disabled": String(disabled),
+        id, ...(labelledBy ? { "aria-labelledby": labelledBy } : {}), "aria-required": String(required), ...(describedBy ? { "aria-describedby": describedBy } : {}), "aria-invalid": String(invalid), role: "textbox", "aria-label": label, "aria-multiline": "true", "aria-disabled": String(disabled), "aria-busy": String(refining),
         "data-placeholder": placeholder ?? (variant === "reply" ? "Reply" : variant !== "default" ? "Send a message… Use @ to add a tag" : ""),
         class: `${variant !== "default" ? "[&:has(>p:only-child>br:only-child)]:before:content-[attr(data-placeholder)] [&:has(>p:only-child>br:only-child)]:before:text-muted-foreground [&:has(>p:only-child>br:only-child)]:before:pointer-events-none [&:has(>p:only-child>br:only-child)]:before:float-left [&:has(>p:only-child>br:only-child)]:before:h-0" : ""} ${richTextClassName} p-3 outline-none [&_.tableWrapper]:my-3 [&_.tableWrapper]:overflow-x-auto [&_.tableWrapper]:rounded-lg [&_.tableWrapper]:border [&_ul[data-type=taskList]]:list-none [&_li[data-type=taskItem]]:flex [&_li[data-type=taskItem]]:gap-2 [&_li[data-type=taskItem]>label]:mt-1 [&_li[data-type=taskItem]>div]:min-w-0 [&_li[data-type=taskItem]>div]:flex-1 [&_li[data-type=taskItem]>div>p]:my-1`,
       },
@@ -168,6 +171,7 @@ export function DescriptionEditor({ value, onChange, disabled = false, autoFocus
         requestAnimationFrame(revealReply);
       }}
       onBlurCapture={(event) => {
+        if (refining) return;
         if (!event.currentTarget.contains(event.relatedTarget) && !(event.relatedTarget instanceof Element && event.relatedTarget.closest("[data-reference-picker]"))) {
           if (expanded && !disabled && (variant === "reply" || variant === "prompt")) {
             const node = event.currentTarget;
@@ -220,10 +224,11 @@ export function DescriptionEditor({ value, onChange, disabled = false, autoFocus
               ))}
               <Button type="button" variant="ghost-muted" size={compactVariant ? "icon-xs" : "icon-sm"} disabled={disabled || !editor} aria-label="Add tag" title="Add tag" onMouseDown={(event) => event.preventDefault()} onClick={() => openReferences("@")}><AtSign aria-hidden="true" /></Button>
               {artifacts && <Button type="button" variant="ghost-muted" size={compactVariant ? "icon-xs" : "icon-sm"} disabled={disabled || !editor} aria-label="Link artifact" title="Link artifact" onMouseDown={(event) => event.preventDefault()} onClick={() => openReferences("#")}><Hash aria-hidden="true" /></Button>}
-              {toolbarActions ?? (onFileAttach && <AttachmentPicker compact={compactVariant} disabled={disabled || !editor} onBusyChange={onAttachmentsBusyChange} onSelect={onFileAttach} />)}
+              <EditorFeatures editor={editor} disabled={externallyDisabled} busy={refining} onBusyChange={setRefining} id={id} />
+              <div inert={refining || undefined} className="flex items-center gap-1">{toolbarActions ?? (onFileAttach && <AttachmentPicker compact={compactVariant} disabled={disabled || !editor} onBusyChange={onAttachmentsBusyChange} onSelect={onFileAttach} />)}</div>
             </div>
           </TooltipProvider>
-          {actions && <div className="ml-auto flex min-w-0 max-w-full flex-wrap items-center gap-2">{actions}</div>}
+          {actions && <div inert={refining || undefined} className="ml-auto flex min-w-0 max-w-full flex-wrap items-center gap-2">{actions}</div>}
         </div>
         <ScrollArea className="max-h-96" viewportProps={{ tabIndex: -1 }}><EditorContent editor={editor} className="min-w-0 max-w-full" /></ScrollArea>
         {match && !disabled && editor && (
@@ -232,7 +237,7 @@ export function DescriptionEditor({ value, onChange, disabled = false, autoFocus
             onCreate={(query) => { setCreating({ ...match, query }); setMatch(null); }} />
         )}
       </div>
-      {footer && <div aria-hidden={collapsed || undefined} inert={collapsed || undefined} className={`space-y-2 [&:not(:empty)]:mt-3 ${collapsed ? "invisible" : ""}`}>{footer}</div>}
+      {footer && <div inert={refining || collapsed || undefined} aria-hidden={collapsed || undefined} className={`space-y-2 [&:not(:empty)]:mt-3 ${collapsed ? "invisible" : ""}`}>{footer}</div>}
     </EditorSurface>
     {creating && <ArtifactCreateDialog title={creating.query} onCancel={() => setCreating(null)} onRestoreFocus={() => { editor?.commands.focus(); setMatch(null); }} onSave={(artifact) => {
       insert({ kind: "artifact", label: artifact.title, path: artifactMentionPath({ artifactId: artifact.id }), detail: "" }, creating);

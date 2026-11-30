@@ -5,6 +5,7 @@ import { ArrowUp } from "lucide-react";
 import { PromptSend } from "@/components/ui/prompt-send";
 import { Button } from "@/components/ui/button";
 import { DescriptionEditor } from "./description-editor";
+import { EditorTaskTitle } from "./editor-features";
 import { DescriptionField } from "./description-field";
 
 function EditorExample(args: ComponentProps<typeof DescriptionEditor>) {
@@ -566,5 +567,102 @@ export const TypedCommentReference: Story = {
     await userEvent.type(editor, `[[Comment by Rod](${markdownCommentHref})`);
     await expect(await canvas.findByRole("link", { name: "Comment by Rod" })).toHaveAttribute("href", markdownCommentHref);
     await expect(args.onChange).toHaveBeenLastCalledWith(`[Comment by Rod](${markdownCommentHref})`);
+  },
+};
+
+const refinementRequest = fn();
+function mockRefinement(fail = false) {
+  const original = globalThis.fetch;
+  refinementRequest.mockClear();
+  const previous = localStorage.getItem("todai-editor-refine-text");
+  localStorage.removeItem("todai-editor-refine-text");
+  window.dispatchEvent(new Event("todai:editor-features"));
+  globalThis.fetch = async (input, options) => {
+    if (String(input) === "/api/refine-text") {
+      refinementRequest(JSON.parse(String(options?.body)));
+      return fail ? Response.json({ error: "Refinement failed. Try again." }, { status: 500 })
+        : Response.json({ text: "This is clear." });
+    }
+    return original(input, options);
+  };
+  return () => {
+    globalThis.fetch = original;
+    if (previous === null) localStorage.removeItem("todai-editor-refine-text");
+    else localStorage.setItem("todai-editor-refine-text", previous);
+    window.dispatchEvent(new Event("todai:editor-features"));
+  };
+}
+async function selectRefinement(canvasElement: HTMLElement) {
+  const canvas = within(canvasElement), page = within(canvasElement.ownerDocument.body);
+  const editor = await canvas.findByRole("textbox", { name: "Description" });
+  await userEvent.click(canvas.getByRole("button", { name: "Text input options" }));
+  await userEvent.click(await page.findByRole("switch", { name: "Refine Text" }));
+  await userEvent.keyboard("{Escape}");
+  await userEvent.click(editor);
+  const text = editor.querySelector("p")!.firstChild!;
+  const range = new Range();
+  range.setStart(text, 8); range.setEnd(text, 25);
+  const selection = window.getSelection()!;
+  selection.removeAllRanges(); selection.addRange(range);
+  document.dispatchEvent(new Event("selectionchange"));
+  await page.findByRole("button", { name: "Refine Text" });
+  return { editor, page };
+}
+export const RefineText: Story = {
+  decorators: [(Story) => <EditorTaskTitle.Provider value="Fix the settings menu"><Story /></EditorTaskTitle.Provider>],
+  args: { value: "Before. this are unclear. After." },
+  beforeEach: () => mockRefinement(),
+  play: async ({ canvasElement }) => {
+    const { editor, page } = await selectRefinement(canvasElement);
+    await userEvent.click(page.getByRole("button", { name: "Refine Text" }));
+    await waitFor(() => expect(editor).toHaveTextContent("Before. This is clear. After."));
+    await expect(refinementRequest).toHaveBeenCalledWith(expect.objectContaining({
+      draft: "Before. this are unclear. After.", selectedText: "this are unclear.", title: "Fix the settings menu",
+    }));
+    await userEvent.keyboard(navigator.platform.includes("Mac") ? "{Meta>}z{/Meta}" : "{Control>}z{/Control}");
+    await waitFor(() => expect(editor).toHaveTextContent("Before. this are unclear. After."));
+  },
+};
+export const RefineTextDark: Story = { ...RefineText, globals: { theme: "dark" } };
+export const RefineTextNarrow: Story = { ...RefineText, decorators: [(Story) => <EditorTaskTitle.Provider value="Fix the settings menu"><div className="max-w-64"><Story /></div></EditorTaskTitle.Provider>] };
+export const RefineTextFailure: Story = {
+  ...RefineText,
+  beforeEach: () => mockRefinement(true),
+  play: async ({ canvasElement }) => {
+    const { editor, page } = await selectRefinement(canvasElement);
+    await userEvent.click(page.getByRole("button", { name: "Refine Text" }));
+    await page.findByText("Refinement failed. Try again.");
+    await expect(editor).toHaveTextContent("Before. this are unclear. After.");
+    await expect(page.getByRole("button", { name: "Refine Text" })).toBeEnabled();
+    await expect(editor).toHaveAttribute("contenteditable", "true");
+  },
+};
+
+let finishRefinement: () => void;
+export const RefineTextDisabledWhilePending: Story = {
+  ...RefineText,
+  beforeEach: () => {
+    const cleanup = mockRefinement();
+    const original = globalThis.fetch;
+    globalThis.fetch = async (input, options) => {
+      if (String(input) === "/api/refine-text") await new Promise<void>(resolve => { finishRefinement = resolve; });
+      return original(input, options);
+    };
+    return cleanup;
+  },
+  play: async ({ canvasElement }) => {
+    const { editor, page } = await selectRefinement(canvasElement);
+    await userEvent.click(page.getByRole("button", { name: "Refine Text" }));
+    await expect(await page.findByRole("button", { name: "Refining text…" })).toBeDisabled();
+    await userEvent.click(editor);
+    placeCaret(editor.querySelector("p")!, false);
+    await userEvent.keyboard(" More context.");
+    await expect(editor).toHaveAttribute("contenteditable", "false");
+    await expect(editor).toHaveAttribute("aria-disabled", "true");
+    await expect(editor).toHaveTextContent("Before. this are unclear. After.");
+    finishRefinement();
+    await waitFor(() => expect(editor).toHaveTextContent("Before. This is clear. After."));
+    await expect(editor).toHaveAttribute("contenteditable", "true");
+    await expect(editor).toHaveAttribute("aria-disabled", "false");
   },
 };

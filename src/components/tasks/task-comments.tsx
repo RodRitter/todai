@@ -18,7 +18,6 @@ import { useRef, useState } from "react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { DeleteConfirmation } from "@/components/ui/delete-confirmation";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
 import { ArrowDown, ArrowUp, Copy, MessageCircle, Link, Ellipsis, LoaderCircle, Reply, Trash2, X } from "lucide-react";
 import { ConversationMessageBody } from "@/components/conversation/conversation-message";
 import { useMessageDeletion } from "@/components/conversation/use-message-deletion";
@@ -232,18 +231,17 @@ function FeedbackInput({ commentId, responseType, questions, onAnswer }: {
       {questionnaire && questions?.map((item, index) => <QuestionnaireField key={index}
         id={`feedback-${commentId}-${index}`} index={index} question={<Markdown>{item.question}</Markdown>}
         recommendation={item.recommendation ? <Markdown>{item.recommendation}</Markdown> : undefined}>
-        <Textarea id={`feedback-${commentId}-${index}`} aria-labelledby={`feedback-${commentId}-${index}-question`}
-          aria-describedby={[item.recommendation ? `feedback-${commentId}-${index}-hint` : "", error ? `feedback-error-${commentId}` : ""].filter(Boolean).join(" ") || undefined}
-          aria-invalid={!!error} required value={answers[index] ?? ""} disabled={busy}
-          placeholder="Enter your answer" onChange={(event) => setAnswers((current) => current.map((answer, i) => i === index ? event.target.value : answer))} />
+        <DescriptionEditor variant="prompt" compact collapseOnBlur={false} label="Your answer" id={`feedback-${commentId}-${index}`} labelledBy={`feedback-${commentId}-${index}-question`}
+          describedBy={[item.recommendation ? `feedback-${commentId}-${index}-hint` : "", error ? `feedback-error-${commentId}` : ""].filter(Boolean).join(" ") || undefined}
+          invalid={!!error} required value={answers[index] ?? ""} disabled={busy}
+          placeholder="Enter your answer" onChange={(value) => setAnswers((current) => current.map((answer, i) => i === index ? value : answer))} />
       </QuestionnaireField>)}
       {(!questionnaire && responseType !== "approval" && responseType !== "memory" || custom) && <>
-        <label htmlFor={`feedback-${commentId}`} className="sr-only">Your feedback</label>
-        <Textarea id={`feedback-${commentId}`} value={body} disabled={busy} autoFocus={custom}
+        <DescriptionEditor variant="prompt" compact collapseOnBlur={false} label="Your feedback" id={`feedback-${commentId}`} value={body} disabled={busy} autoFocus={custom}
           placeholder="Share your feedback to continue…"
-          onChange={(event) => setBody(event.target.value)}
-          aria-invalid={!!error}
-          aria-describedby={error ? `feedback-error-${commentId}` : undefined} />
+          onChange={setBody}
+          invalid={!!error}
+          describedBy={error ? `feedback-error-${commentId}` : undefined} />
       </>}
       {error && <p id={`feedback-error-${commentId}`} role="alert" className="text-sm text-destructive">{error}</p>}
       <ConfirmationActions>{(responseType === "approval" || responseType === "memory") && !custom ? <>

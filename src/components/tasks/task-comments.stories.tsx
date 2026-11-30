@@ -63,7 +63,7 @@ export const FailedSubmission: Story = {
     await userEvent.type(canvas.getByLabelText("Your feedback"), "Keep this reply.");
     await userEvent.click(canvas.getByRole("button", { name: "Submit feedback" }));
     await expect(await canvas.findByRole("alert")).toHaveTextContent("Connection lost");
-    await expect(canvas.getByLabelText("Your feedback")).toHaveValue("Keep this reply.");
+    await expect(canvas.getByLabelText("Your feedback")).toHaveTextContent("Keep this reply.");
   },
 };
 
@@ -216,7 +216,7 @@ export const SendingFeedback: Story = {
     await userEvent.type(canvas.getByLabelText("Your feedback"), "Use the suggested filter.");
     await userEvent.click(canvas.getByRole("button", { name: "Submit feedback" }));
     await expect(canvas.getByRole("button", { name: "Submitting…" })).toBeDisabled();
-    await expect(canvas.getByLabelText("Your feedback")).toBeDisabled();
+    await expect(canvas.getByLabelText("Your feedback")).toHaveAttribute("contenteditable", "false");
   },
 };
 export const LongFeedback: Story = {
