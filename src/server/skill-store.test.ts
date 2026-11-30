@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test, { type TestContext } from "node:test";
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { listSkills, parseSkillScope, saveSkill, saveScopedSkill, scopeDirectory, skillsDirectory } from "./skill-store.ts";
 
@@ -78,4 +78,12 @@ test("scope validation protects root skills and rejects stale directory selectio
   assert.throws(() => saveScopedSkill("root", {}, root, root), /read-only/);
   assert.throws(() => saveScopedSkill("workspace", { directory: "old-workspace" }, root, root), /directory changed/);
   assert.throws(() => saveScopedSkill("todai", { directory: "another-directory" }, root, root), /directory changed/);
+});
+
+ test("Codex root has a separate directory and is read-only", (context) => {
+  const root = fixture(context);
+  assert.equal(parseSkillScope("root-codex"), "root-codex");
+  assert.equal(scopeDirectory("root-codex", root, root), join(homedir(), ".codex", "skills"));
+  assert.notEqual(scopeDirectory("root-codex", root, root), scopeDirectory("root", root, root));
+  assert.throws(() => saveScopedSkill("root-codex", {}, root, root), /read-only/);
 });

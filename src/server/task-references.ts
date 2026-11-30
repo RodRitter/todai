@@ -7,7 +7,7 @@ const excluded = new Set(["node_modules", ".git", ".next", "dist", "build", "cov
 
 export function skillReferences(workspace: string, query: string, todai = process.cwd()): TaskReference[] {
   const references = new Map<string, TaskReference>();
-  for (const scope of ["workspace", "todai", "root"] as const) {
+  for (const scope of ["workspace", "todai", "root", "root-codex"] as const) {
     for (const skill of listSkills(scopeDirectory(scope, workspace, todai)).skills) {
       if (!skill.id.toLowerCase().includes(query.toLowerCase())) continue;
       if (!references.has(skill.path)) references.set(skill.path, {

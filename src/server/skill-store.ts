@@ -4,25 +4,27 @@ import { join, relative, isAbsolute } from "node:path";
 import { homedir } from "node:os";
 import type { LocalSkill, SkillScope, SkillsSnapshot } from "../domain/skill.ts";
 
+import { isRootSkillScope } from "../domain/skill.ts";
+
 export class SkillError extends Error {
   status: number;
   constructor(message: string, status = 400) { super(message); this.status = status; }
 }
 
-export function skillsDirectory() { return join(homedir(), ".agents", "skills"); }
+export function skillsDirectory(scope: "root" | "root-codex" = "root") { return join(homedir(), scope === "root" ? ".agents" : ".codex", "skills"); }
 
 export function parseSkillScope(input: string | null): SkillScope {
   if (input === null) return "todai";
-  if (input === "workspace" || input === "todai" || input === "root") return input;
+  if (input === "workspace" || input === "todai" || input === "root" || input === "root-codex") return input;
   throw new SkillError("Choose Workspace, Todai, or Root skills.");
 }
 
 export function scopeDirectory(scope: SkillScope, workspace: string, todai = process.cwd()) {
-  return scope === "root" ? skillsDirectory() : join(scope === "todai" ? todai : workspace, ".agents", "skills");
+  return isRootSkillScope(scope) ? skillsDirectory(scope) : join(scope === "todai" ? todai : workspace, ".agents", "skills");
 }
 
 export function saveScopedSkill(scope: SkillScope, input: unknown, workspace: string, todai = process.cwd()) {
-  if (scope === "root") throw new SkillError("Root skills are read-only.", 403);
+  if (isRootSkillScope(scope)) throw new SkillError("Root skills are read-only.", 403);
   const directory = scopeDirectory(scope, workspace, todai);
   if (!input || typeof input !== "object" || (input as { directory?: unknown }).directory !== directory) {
     throw new SkillError("The skill directory changed. Reload skills before saving.", 409);
@@ -73,14 +75,16 @@ export function listSkills(directory = skillsDirectory()): SkillsSnapshot {
 }
 
 export function saveSkill(input: unknown, directory: string): LocalSkill {
-  let rootDirectory: string | undefined;
-  try { rootDirectory = realpathSync(skillsDirectory()); } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
-  }
-  if (rootDirectory) {
-    const location = relative(rootDirectory, realpathSync(directory));
-    if (!location || (!location.startsWith("..") && !isAbsolute(location))) {
-      throw new SkillError("Root skills are read-only. Edit a Workspace or Todai skill instead.", 403);
+  for (const scope of ["root", "root-codex"] as const) {
+    let rootDirectory: string | undefined;
+    try { rootDirectory = realpathSync(skillsDirectory(scope)); } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    }
+    if (rootDirectory) {
+      const location = relative(rootDirectory, realpathSync(directory));
+      if (!location || (!location.startsWith("..") && !isAbsolute(location))) {
+        throw new SkillError("Root skills are read-only. Edit a Workspace or Todai skill instead.", 403);
+      }
     }
   }
   if (!input || typeof input !== "object") throw new SkillError("Send a skill and its source text.");
