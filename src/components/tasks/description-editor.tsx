@@ -41,7 +41,7 @@ export function DescriptionEditor({ value, onChange, disabled: externallyDisable
   const disabled = externallyDisabled || refining;
   const surface = useRef<HTMLDivElement>(null);
   const [expanded, setExpanded] = useState(autoFocus || !!value.trim());
-  const collapsed = collapseOnBlur && (variant === "reply" || variant === "prompt") && (!expanded || externallyDisabled);
+  const collapsed = !value.trim() && collapseOnBlur && (variant === "reply" || variant === "prompt") && (!expanded || externallyDisabled);
   const compactVariant = variant === "compact" || variant === "reply";
   const revealReply = useCallback(() => {
     const node = surface.current;

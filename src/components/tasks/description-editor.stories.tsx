@@ -354,12 +354,17 @@ export const CompactReply: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Attach artifact" }));
     await expect(await canvas.findByRole("button", { name: "Send reply" })).toBeVisible();
     await userEvent.click(canvasElement);
-    await waitFor(() => expect(canvas.queryByRole("button", { name: "Send reply" })).not.toBeInTheDocument());
-    await waitFor(() => expect(surface.getBoundingClientRect().height).toBe(height));
+    await expect(canvas.getByRole("button", { name: "Send reply" })).toBeVisible();
+    await expect(surface.getBoundingClientRect().height).toBeGreaterThan(height);
     await expect(editor).toHaveTextContent("Keep this reply.");
     await userEvent.click(editor);
     await expect(await canvas.findByRole("button", { name: "Send reply" })).toBeVisible();
     await expect(editor).toHaveTextContent("Keep this reply.");
+    placeCaret(editor, true);
+    await userEvent.keyboard("{Shift>}{End}{/Shift}{Backspace}");
+    await userEvent.click(canvasElement);
+    await waitFor(() => expect(surface.getBoundingClientRect().height).toBe(height));
+    await expect(canvas.queryByRole("button", { name: "Send reply" })).not.toBeInTheDocument();
   },
 };
 export const CompactReplyKeyboard: Story = {
@@ -513,15 +518,15 @@ export const CollapsibleMessage: Story = {
     await userEvent.click(canvas.getByRole("button", { name: "Attach artifact" }));
     await expect(canvas.getByRole("button", { name: "Send message" })).toBeVisible();
     await userEvent.click(canvasElement);
-    await waitFor(() => expect(surface.getBoundingClientRect().height).toBe(40));
-    await expect(canvas.queryByRole("button", { name: "Send message" })).not.toBeInTheDocument();
+    await expect(surface.getBoundingClientRect().height).toBeGreaterThan(40);
+    await expect(canvas.getByRole("button", { name: "Send message" })).toBeVisible();
     await userEvent.click(editor);
     await expect(await canvas.findByRole("button", { name: "Send message" })).toBeVisible();
     await expect(editor).toHaveTextContent("Keep this message.Second line.");
   },
 };
 export const CollapsibleMessageNarrow: Story = { ...CollapsibleMessage, decorators: [(Story) => <div className="max-w-80"><Story /></div>] };
-export const CollapsibleMessageDark: Story = { ...CollapsibleMessage, decorators: [(Story) => <div className="dark bg-background text-foreground p-4"><Story /></div>] };
+export const CollapsibleMessageDark: Story = { ...CollapsibleMessage, globals: { theme: "dark" } };
 
 
 export const DisabledCompactReply: Story = {
@@ -531,8 +536,8 @@ export const DisabledCompactReply: Story = {
     const editor = await canvas.findByRole("textbox", { name: "Your reply" });
     await expect(editor).toHaveAttribute("contenteditable", "false");
     await expect(editor).toHaveTextContent("Keep this draft.");
-    await expect(editor.closest('[data-slot="input-group"]')!.getBoundingClientRect().height).toBe(40);
-    await expect(canvas.queryByRole("button", { name: "Send reply" })).not.toBeInTheDocument();
+    await expect(editor.closest('[data-slot="input-group"]')!.getBoundingClientRect().height).toBeGreaterThan(40);
+    await expect(canvas.getByRole("button", { name: "Send reply" })).toBeVisible();
   },
 };
 export const DisabledCompactMessage: Story = {
