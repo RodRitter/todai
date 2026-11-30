@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync, mkdirSync, writeFileSync, symlinkSync } from "node:fs";
+import { mkdtempSync, rmSync, mkdirSync, writeFileSync, symlinkSync, realpathSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -396,5 +396,29 @@ test("title failures preserve responses and manual titles take priority", async 
     await sendWorkspaceChat(f.tasks, f.chats, renamed.id, "Explain columns", model,
       async () => "Ready.", async () => { f.chats.rename(renamed.id, "Custom title"); return "Column guide"; });
     assert.equal(f.chats.get(renamed.id).title, "Custom title");
+  } finally { f.close(); }
+});
+
+test("workspace chat reads tagged skills with pagination and rejects unrelated files", () => {
+  const f = fixture();
+  try {
+    f.tasks.setWorkspacePath(f.directory);
+    const directory = join(f.directory, ".agents", "skills", "my-skill");
+    mkdirSync(directory, { recursive: true });
+    const path = join(realpathSync(directory), "SKILL.md");
+    writeFileSync(path, "# My skill\nReview the selected task.");
+    const first = callWorkspaceTool(f.tasks, "read_skill", { path, limit: 10 }) as { content: string; nextOffset: number };
+    assert.equal(first.content, "# My skill");
+    assert.equal(first.nextOffset, 10);
+    const rest = callWorkspaceTool(f.tasks, "read_skill", { path, offset: 10 }) as { content: string; nextOffset: null };
+    assert.equal(rest.content, "\nReview the selected task.");
+    assert.equal(rest.nextOffset, null);
+    const unrelated = join(f.directory, "private.txt");
+    writeFileSync(unrelated, "Not a skill");
+    assert.throws(() => callWorkspaceTool(f.tasks, "read_skill", { path: unrelated }), /available skill libraries/);
+    const linked = join(f.directory, ".agents", "skills", "linked");
+    mkdirSync(linked);
+    symlinkSync(unrelated, join(linked, "SKILL.md"));
+    assert.throws(() => callWorkspaceTool(f.tasks, "read_skill", { path: join(linked, "SKILL.md") }), /outside the skills directory/);
   } finally { f.close(); }
 });

@@ -25,19 +25,20 @@ import { Bold, Italic, Heading2, List, ListOrdered, Code, AtSign, Hash } from "l
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
-export function DescriptionEditor({ value, onChange, disabled = false, autoFocus = false, agents, artifacts = false, onArtifactSelect, onFileAttach, onAttachmentsBusyChange, label = "Description", describedBy, invalid = false, id = "task-description", actions, footer, toolbarActions, controlsOnFocus = false, compact = false, variant = "default", placeholder, onSubmit, onBlur }: {
+export function DescriptionEditor({ value, onChange, disabled = false, autoFocus = false, agents, artifacts = false, onArtifactSelect, onFileAttach, onAttachmentsBusyChange, label = "Description", describedBy, invalid = false, id = "task-description", actions, footer, toolbarActions, controlsOnFocus = false, collapseOnBlur = true, compact = false, variant = "default", placeholder, onSubmit, onBlur }: {
   onFileAttach?: (file: Artifact) => void;
   onAttachmentsBusyChange?: (busy: boolean) => void;
   onBlur?: () => void;
   describedBy?: string; invalid?: boolean;
   placeholder?: string;
+  collapseOnBlur?: boolean;
   variant?: "default" | "prompt" | "compact" | "reply"; onSubmit?: () => void;
   value: string; onChange: (value: string) => void; disabled?: boolean; autoFocus?: boolean;
   agents?: AgentProfile[]; artifacts?: boolean; onArtifactSelect?: (artifact: Artifact) => void; label?: string; id?: string; actions?: ReactNode; footer?: ReactNode; toolbarActions?: ReactNode; controlsOnFocus?: boolean; compact?: boolean;
 }) {
   const surface = useRef<HTMLDivElement>(null);
   const [expanded, setExpanded] = useState(autoFocus || !!value.trim());
-  const collapsed = (variant === "reply" || variant === "prompt") && (!expanded || disabled);
+  const collapsed = collapseOnBlur && (variant === "reply" || variant === "prompt") && (!expanded || disabled);
   const compactVariant = variant === "compact" || variant === "reply";
   const revealReply = useCallback(() => {
     const node = surface.current;
@@ -222,7 +223,7 @@ export function DescriptionEditor({ value, onChange, disabled = false, autoFocus
               {toolbarActions ?? (onFileAttach && <AttachmentPicker compact={compactVariant} disabled={disabled || !editor} onBusyChange={onAttachmentsBusyChange} onSelect={onFileAttach} />)}
             </div>
           </TooltipProvider>
-          {actions && <div className="ml-auto flex items-center gap-2">{actions}</div>}
+          {actions && <div className="ml-auto flex min-w-0 max-w-full flex-wrap items-center gap-2">{actions}</div>}
         </div>
         <ScrollArea className="max-h-96" viewportProps={{ tabIndex: -1 }}><EditorContent editor={editor} className="min-w-0 max-w-full" /></ScrollArea>
         {match && !disabled && editor && (

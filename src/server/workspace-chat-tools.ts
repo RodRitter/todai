@@ -7,6 +7,8 @@ import { ArtifactStore } from "./artifact-store.ts";
 import { listProjectFiles, readProjectFile, searchProjectFiles, pageNumber, textPage } from "./workspace-chat-files.ts";
 import { executionTools } from "../domain/column-agent.ts";
 
+import { listSkills, scopeDirectory } from "./skill-store.ts";
+
 type Property = { type: string | string[]; enum?: readonly string[]; items?: Property; properties?: Record<string, Property>; required?: string[]; additionalProperties?: boolean };
 const string: Property = { type: "string" };
 const agentFields: Record<string, Property> = {
@@ -19,6 +21,7 @@ const tool = (name: string, description: string, properties: Record<string, Prop
 });
 const paging = { offset: { type: "number" } as Property, limit: { type: "number" } as Property };
 export const workspaceChatTools = [
+  tool("read_skill", "Read a tagged skill by its exact SKILL.md path from the available skill libraries. Supports character pagination.", { path: string, ...paging }, ["path"]),
   tool("read_workspace", "Read the current workspace directory, settings, execution state, and credit usage.", {}, []),
   tool("list_project_files", "List files and directories under a relative project path. Defaults to the project root. Supports pagination. Credential and generated files are excluded.", { path: string, ...paging }, []),
   tool("read_project_file", "Read a project text file, up to 1 MiB. Offset and limit count characters. Follow nextOffset for more content.", { path: string, ...paging }, ["path"]),
@@ -87,6 +90,13 @@ export function callWorkspaceTool(store: TaskStore, name: string, input: unknown
     if (!limit) throw new Error("Limit must be greater than zero.");
     const page = <T,>(items: T[]) => ({ items: items.slice(offset, offset + limit), total: items.length, nextOffset: offset + limit < items.length ? offset + limit : null });
     switch (name) {
+      case "read_skill": {
+        for (const scope of ["workspace", "todai", "root", "root-codex"] as const) {
+          const skill = listSkills(scopeDirectory(scope, store.getWorkspacePath())).skills.find(skill => skill.path === args.path);
+          if (skill) return { id: skill.id, path: skill.path, ...textPage(skill.content, offset, pageNumber(args.limit, 12000, 20000)) };
+        }
+        throw new Error("Choose a skill from the available skill libraries.");
+      }
       case "read_workspace": return { ...store.getWorkspace(), defaultExecutor: store.getDefaultExecutor(), worktreesEnabled: store.getWorktreesEnabled(), creditLimit: store.getCreditLimit(), usage: store.usage().workspaceCredits(), execution: store.executionState() };
       case "list_project_files": return listProjectFiles(store.getWorkspacePath(), args.path as string ?? ".", offset, limit);
       case "read_project_file": return readProjectFile(store.getWorkspacePath(), args.path as string, offset, pageNumber(args.limit, 12000, 20000));

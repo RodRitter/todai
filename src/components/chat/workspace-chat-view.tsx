@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { MessageFooter, MessageAgentStatus } from "@/components/ui/message";
-import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupTextarea } from "@/components/ui/input-group";
+import { DescriptionEditor } from "@/components/tasks/description-editor";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuGroup, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { Dialog, DialogContent, DialogTitle, DialogHeader, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { DeleteConfirmation } from "@/components/ui/delete-confirmation";
@@ -81,6 +81,7 @@ function ReplyFooter({ body, model, effort }: { body: string; model?: string; ef
 }
 function WorkspaceConversation({ session, statuses, busy, onSend, onRename, onDelete, onModelChange }: WorkspaceChatViewProps & { session: WorkspaceChat }) {
   const [body, setBody] = useState("");
+  const [draftVersion, setDraftVersion] = useState(0);
   const [selection, setSelection] = useState<ChatModel>({ tool: session.tool, model: session.model, effort: session.effort });
   const [rename, setRename] = useState(false), [title, setTitle] = useState(session.title), [remove, setRemove] = useState(false);
   const [customTool, setCustomTool] = useState<ChatModel["tool"]>(session.tool);
@@ -94,9 +95,9 @@ function WorkspaceConversation({ session, statuses, busy, onSend, onRename, onDe
     try { await onModelChange(next); setSelection(next); } catch { /* The caller reports the failure. */ } finally { setEditing(false); }
   }
   async function send() {
-    if (locked || !body.trim() || unavailable) return;
-    const draft = body; setSubmitting(true); setBody("");
-    try { await onSend(draft, selection); } catch { setBody(draft); } finally { setSubmitting(false); }
+    if (locked || !body.trim() || body.length > 100000 || unavailable) return;
+    const draft = body; setSubmitting(true); setBody(""); setDraftVersion(value => value + 1);
+    try { await onSend(draft, selection); } catch { setBody(draft); setDraftVersion(value => value + 1); } finally { setSubmitting(false); }
   }
   return <>
     <div className="flex items-center gap-2"><h2 className="min-w-0 flex-1 truncate text-sm font-semibold">{session.title}</h2>
@@ -124,30 +125,26 @@ function WorkspaceConversation({ session, statuses, busy, onSend, onRename, onDe
         {session.error && <Markdown>{session.error}</Markdown>}
       </MessageScrollerContent></MessageScrollerViewport><MessageScrollerButton /></MessageScroller>
     </MessageScrollerProvider>
-    <ConversationComposer variant="fixed"><form onSubmit={event => { event.preventDefault(); void send(); }}>
-      <Label htmlFor="workspace-chat-input" className="sr-only">Your chat message</Label>
-      <InputGroup>
-        <InputGroupTextarea variant="prompt" id="workspace-chat-input" placeholder="Ask a question or change workspace settings…" value={body} disabled={locked} maxLength={100000} onChange={event => setBody(event.target.value)} onKeyDown={event => {
-          if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); void send(); }
-        }} />
-        <InputGroupAddon align="block-end" className="flex-wrap">
-          <DropdownMenu><DropdownMenuTrigger asChild><InputGroupButton size="sm" className="ml-auto min-w-0 max-w-full" disabled={locked} aria-label={`Model: ${selection.tool}, ${selection.model}`}><span className="truncate">{selection.model}</span><ChevronDown /></InputGroupButton></DropdownMenuTrigger>
+    <ConversationComposer variant="fixed">
+      <DescriptionEditor key={draftVersion} id="workspace-chat-input" label="Your chat message" variant="prompt" compact collapseOnBlur={false}
+        placeholder="Send a message" value={body} onChange={setBody} disabled={!!locked}
+        onSubmit={() => void send()} actions={<>
+          <DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost-muted" size="xs" weight="normal" className="ml-auto min-w-0 max-w-full" disabled={locked} aria-label={`Model: ${selection.tool}, ${selection.model}`}><span className="truncate">{selection.model}</span><ChevronDown /></Button></DropdownMenuTrigger>
             <DropdownMenuContent align="start"><DropdownMenuRadioGroup value={`${selection.tool}:${selection.model}`} onValueChange={value => { const [tool, ...model] = value.split(":"); void changeModel({ tool: tool as ChatModel["tool"], model: model.join(":"), effort: (executionTools.find(item => item.value === tool)!.efforts as readonly string[]).includes(selection.effort) ? selection.effort : "medium" }); }}>
               {executionTools.map(tool => <DropdownMenuGroup key={tool.value}><DropdownMenuLabel>{tool.label}</DropdownMenuLabel>{tool.models.map(model => <DropdownMenuRadioItem key={model} value={`${tool.value}:${model}`}>{model}</DropdownMenuRadioItem>)}
               <DropdownMenuItem onSelect={() => { setCustomTool(tool.value); setCustomModel(""); setCustom(true); }}>Custom {tool.label} model…</DropdownMenuItem></DropdownMenuGroup>)}
             </DropdownMenuRadioGroup></DropdownMenuContent>
           </DropdownMenu>
-          <DropdownMenu><DropdownMenuTrigger asChild><InputGroupButton size="sm" disabled={locked} aria-label={`Effort: ${selection.effort}`}>Effort {selection.effort}<ChevronDown /></InputGroupButton></DropdownMenuTrigger>
+          <DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost-muted" size="xs" weight="normal" disabled={locked} aria-label={`Effort: ${selection.effort}`}>Effort {selection.effort}<ChevronDown /></Button></DropdownMenuTrigger>
             <DropdownMenuContent align="start"><DropdownMenuRadioGroup value={selection.effort} onValueChange={effort => void changeModel({ ...selection, effort: effort as ChatModel["effort"] })}>
               <DropdownMenuLabel>Reasoning effort</DropdownMenuLabel>
               {executionTools.find(tool => tool.value === selection.tool)!.efforts.map(effort => <DropdownMenuRadioItem key={effort} value={effort}>{effort}</DropdownMenuRadioItem>)}
             </DropdownMenuRadioGroup></DropdownMenuContent>
           </DropdownMenu>
-          <PromptSend type="submit" aria-label="Send message" disabled={locked || !body.trim() || !!unavailable}><ArrowUp /></PromptSend>
-        </InputGroupAddon>
-      </InputGroup>
+          <PromptSend type="button" onClick={() => void send()} aria-label="Send message" disabled={locked || !body.trim() || body.length > 100000 || !!unavailable}><ArrowUp /></PromptSend>
+      </>} />
       {unavailable && <p className="mt-2">{unavailable.message} <WorkspaceLink href="/settings?tab=executors">Open executor settings</WorkspaceLink></p>}
-    </form></ConversationComposer>
+    </ConversationComposer>
     <Dialog open={rename} onOpenChange={value => { if (!editing) setRename(value); }}><DialogContent layout="prompt" closeDisabled={editing}>
       <DialogHeader><DialogTitle>Rename chat</DialogTitle><DialogDescription>Enter a title for this conversation.</DialogDescription></DialogHeader>
       <form className="space-y-4" onSubmit={async event => { event.preventDefault(); setEditing(true); try { await onRename(session.id, title); setRename(false); } catch {} finally { setEditing(false); } }}>

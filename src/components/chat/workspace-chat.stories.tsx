@@ -80,3 +80,39 @@ export const FailedOperationTrace: Story = {
     await expect(canvas.getByText(/Move all tasks before deleting this board/)).toBeVisible();
   },
 };
+
+export const SkillTagging: Story = {
+  beforeEach: () => {
+    const original = globalThis.fetch;
+    globalThis.fetch = async (input, options) => {
+      if (String(input).startsWith("/api/references?")) return Response.json({ references: [
+        { kind: "skill", label: "$my-skill", path: "/skills/my-skill/SKILL.md", detail: "Workspace skill" },
+      ] });
+      return original(input, options);
+    };
+    return () => { globalThis.fetch = original; };
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const editor = canvas.getByRole("textbox", { name: "Your chat message" });
+    await userEvent.type(editor, "$my");
+    await within(canvasElement.ownerDocument.body).findByRole("option", { name: /\$my-skill/ });
+    await userEvent.keyboard("{Enter}");
+    await expect(args.onSend).not.toHaveBeenCalled();
+    await expect(editor).toHaveTextContent("$my-skill");
+    await userEvent.click(canvas.getByRole("button", { name: "Send message" }));
+    await expect(args.onSend).toHaveBeenCalledWith(expect.stringContaining("[$my-skill](/skills/my-skill/SKILL.md)"), expect.objectContaining({ tool: "codex" }));
+    await expect(canvas.getByRole("textbox", { name: "Your chat message" })).not.toHaveTextContent("$my-skill");
+  },
+};
+
+export const SendFailureRestoresDraft: Story = {
+  args: { onSend: fn(async () => { throw new Error("Send failed"); }) },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    await userEvent.type(canvas.getByRole("textbox", { name: "Your chat message" }), "Keep this draft");
+    await userEvent.click(canvas.getByRole("button", { name: "Send message" }));
+    await expect(args.onSend).toHaveBeenCalled();
+    await expect(canvas.getByRole("textbox", { name: "Your chat message" })).toHaveTextContent("Keep this draft");
+  },
+};
