@@ -52,7 +52,7 @@ export function TaskUsage({ taskId, active, load = loadUsage, onCreditsChange }:
           { label: "Output", value: tokenValue(data.totals, data.totals.output), hint: "Output includes reasoning tokens. Reasoning is not counted again." },
         ]} />
         <Tabs defaultValue="activity" className="space-y-4">
-          <TabsList aria-label="Usage breakdown"><TabsTrigger value="activity">Activity</TabsTrigger><TabsTrigger value="model">Model</TabsTrigger></TabsList>
+          <TabsList layout="wrap" aria-label="Usage breakdown"><TabsTrigger value="activity">Activity</TabsTrigger><TabsTrigger value="model">Model</TabsTrigger><TabsTrigger value="board">Board</TabsTrigger><TabsTrigger value="column">Column</TabsTrigger><TabsTrigger value="agent">Agents</TabsTrigger></TabsList>
           <TabsContent value="activity" forceMount>
             <Card elevation="flat"><CardContent>
               <UsageBreakdown rows={(Object.entries(data.groups) as [UsageKind, UsageData["totals"]][]).map(([kind, totals]) => ({
@@ -68,6 +68,14 @@ export function TaskUsage({ taskId, active, load = loadUsage, onCreditsChange }:
               }))} />
             </CardContent></Card>
           </TabsContent>
+          {(["board", "column", "agent"] as const).map(dimension => <TabsContent key={dimension} value={dimension} forceMount>
+            <Card elevation="flat"><CardContent>
+              <UsageBreakdown dimension={dimension === "board" ? "Board" : dimension === "column" ? "Column" : "Agent"}
+                rows={data.dimensions[dimension].map(({ key, label, totals }) => ({
+                  key, label, calls: totals.calls.toLocaleString(), tokens: tokenValue(totals), credits: creditValue(totals),
+                }))} />
+            </CardContent></Card>
+          </TabsContent>)}
         </Tabs>
       </>}
     </>}

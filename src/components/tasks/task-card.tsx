@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { MessageCircle } from "lucide-react";
+import { MessageCircle, Paperclip } from "lucide-react";
 import {
   Card,
   CardFooter,
@@ -34,6 +34,10 @@ export function TaskCard({
   const didDrag = useRef(false);
   const needsAttention = task.agentStatus === "Blocked" || task.agentStatus === "Failed";
   const commentCount = task.comments?.length ?? 0;
+  const attachmentCount = new Set([
+    ...(task.attachments ?? []),
+    ...(task.comments ?? []).flatMap((comment) => comment.attachments ?? []),
+  ].map((attachment) => attachment.attachmentId)).size;
 
   return (
     <Card
@@ -76,22 +80,42 @@ export function TaskCard({
         {task.agentStatus === "Running" ? (
           <TaskRunningStatus key={task.id} taskId={task.id} loadActivity={loadActivity} />
         ) : <AgentStatus status={task.agentStatus} variant="badge" />}
-        {commentCount > 0 && (
-          <Button
-            type="button"
-            variant="comment-badge"
-            size="badge"
-            aria-haspopup="dialog"
-            onClick={(event) => {
-              event.stopPropagation();
-              if (!isDragging && !didDrag.current) onEdit(task, "activity");
-            }}
-            aria-label={`${commentCount} ${commentCount === 1 ? "comment" : "comments"}`}
-          >
-            <MessageCircle className="size-4" aria-hidden="true" />
-            {commentCount}
-          </Button>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          {commentCount > 0 && (
+            <Button
+              type="button"
+              variant="comment-badge"
+              size="badge"
+              aria-haspopup="dialog"
+              onClick={(event) => {
+                event.stopPropagation();
+                if (!isDragging && !didDrag.current) onEdit(task, "activity");
+              }}
+              aria-label={`${commentCount} ${commentCount === 1 ? "comment" : "comments"}`}
+            >
+              <MessageCircle className="size-4" aria-hidden="true" />
+              {commentCount}
+            </Button>
+          )}
+          {attachmentCount > 0 && (
+            <Button
+              type="button"
+              variant="comment-badge"
+              size="badge"
+              aria-haspopup="dialog"
+              onClick={(event) => {
+                event.stopPropagation();
+                if (!isDragging && !didDrag.current) {
+                  onEdit(task, task.attachments?.length ? "detail" : "activity");
+                }
+              }}
+              aria-label={`${attachmentCount} file ${attachmentCount === 1 ? "attachment" : "attachments"}`}
+            >
+              <Paperclip className="size-4" aria-hidden="true" />
+              {attachmentCount}
+            </Button>
+          )}
+        </div>
       </CardFooter>
     </Card>
   );

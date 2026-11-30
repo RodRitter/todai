@@ -8,13 +8,14 @@ export type UsageKind = "workflow" | "reply" | "chat" | "background";
 export const usageLabels: Record<UsageKind, string> = { workflow: "Workflow", reply: "Replies", chat: "Chat", background: "Background checks" };
 export type CreditRate = { version: string; source: string; input: number; cached: number; output: number };
 export type UsageCall = {
+  context?: { boardId: string | null; boardName: string | null; column: string | null; agentId: string | null };
   id: string; agentName: string; model: string; effort: string | null; kind: UsageKind;
   startedAt: string; finishedAt: string | null;
   outcome: "Running" | "Complete" | "Failed" | "Interrupted";
   complete: boolean; tokens: TokenUsage | null; rate: CreditRate | null; credits: number | null;
 };
 export type UsageTotals = { calls: number; measured: number; priced: number; tokens: number; uncachedInput: number; cachedInput: number; output: number; credits: number; unknown: number; unpriced: number; pending: number };
-export type TaskUsage = { trackingSince: string; totals: UsageTotals; groups: Record<UsageKind, UsageTotals>; models: ModelUsage[]; calls: UsageCall[] };
+export type TaskUsage = { trackingSince: string; totals: UsageTotals; groups: Record<UsageKind, UsageTotals>; models: ModelUsage[]; dimensions: Record<UsageDimension, DimensionUsage[]>; calls: UsageCall[] };
 export function usageTotals(calls: UsageCall[]): UsageTotals {
   return calls.reduce((sum, call) => ({ calls: sum.calls + 1, measured: sum.measured + Number(call.tokens !== null), priced: sum.priced + Number(call.credits !== null),
     tokens: sum.tokens + (call.tokens ? call.tokens.input_tokens + call.tokens.output_tokens : 0),
@@ -47,3 +48,26 @@ export type WorkspaceCredits = {
 };
 
 export type TaskCreditUsage = Pick<UsageTotals, "credits" | "calls" | "priced" | "pending">;
+
+export type UsageDimension = "board" | "column" | "agent";
+export type DimensionUsage = { key: string; label: string; totals: UsageTotals };
+export function dimensionUsage(calls: UsageCall[]): Record<UsageDimension, DimensionUsage[]> {
+  function groupBy(dimension: UsageDimension): DimensionUsage[] {
+    const groups = new Map<string, { label: string; calls: UsageCall[] }>();
+    for (const call of calls) {
+      const context = call.context;
+      const board = context?.boardName ?? "Unknown board";
+      const column = context?.column ?? "Unknown column";
+      const key = JSON.stringify(dimension === "board" ? [context?.boardId ?? null]
+        : dimension === "column" ? [context?.boardId ?? null, context?.column ?? null]
+        : [context?.agentId ?? call.agentName]);
+      const label = dimension === "board" ? board : dimension === "column" ? `${board} / ${column}` : call.agentName;
+      const group = groups.get(key) ?? { label, calls: [] };
+      group.calls.push(call);
+      groups.set(key, group);
+    }
+    return [...groups].map(([key, group]) => ({ key, label: group.label, totals: usageTotals(group.calls) }))
+      .sort((a, b) => a.label.localeCompare(b.label));
+  }
+  return { board: groupBy("board"), column: groupBy("column"), agent: groupBy("agent") };
+}

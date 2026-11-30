@@ -343,3 +343,27 @@ test("credit limit API requires a workspace and isolates saves and header totals
     f.close();
   }
 });
+
+test("dimension totals retain recorded boards, columns and agents after changes", async () => {
+  const f = fixture();
+  try {
+    const runner = async (request: RunRequest) => { request.onUsage?.(tokens); return "Done"; };
+    await runWithUsage(f.store, runner, f.request);
+    const db = new DatabaseSync(f.path);
+    db.prepare("UPDATE boards SET name = 'Renamed' WHERE id = ?").run(f.store.boardId);
+    db.close();
+    await runWithUsage(f.store, runner, { ...f.request, run: { ...f.request.run, id: "second", column: "Review", profile: { ...f.request.run.profile, id: "reviewer", name: "Reviewer" } } });
+    const data = f.store.usage().read("task");
+    assert.notEqual(data.calls.find(call => call.id === "call")!.context!.boardName, "Renamed");
+    assert.equal(data.dimensions.board.length, 1);
+    assert.equal(data.dimensions.column.length, 2);
+    assert.equal(data.dimensions.agent.length, 2);
+    for (const rows of Object.values(data.dimensions)) {
+      assert.equal(rows.reduce((sum, row) => sum + row.totals.tokens, 0), data.totals.tokens);
+      assert.equal(rows.reduce((sum, row) => sum + row.totals.credits, 0), data.totals.credits);
+    }
+    const reopened = new TaskStore(f.path, f.store.workspaceId);
+    try { assert.deepEqual(reopened.usage().read("task").dimensions, data.dimensions); }
+    finally { reopened.close(); }
+  } finally { f.close(); }
+});

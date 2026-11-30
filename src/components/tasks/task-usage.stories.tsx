@@ -2,12 +2,12 @@ import { useState } from "react";
 import { Tabs, TabsContent, TabsCount, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, userEvent, within, waitFor } from "storybook/test";
-import { modelUsage, usageTotals, type TaskUsageOverview as UsageData, type UsageCall } from "@/domain/usage";
+import { dimensionUsage, modelUsage, usageTotals, type TaskUsageOverview as UsageData, type UsageCall } from "@/domain/usage";
 import { TaskUsage } from "./task-usage";
-const call: UsageCall = { id: "one", agentName: "Builder", model: "gpt-6.1-sol", effort: "medium", kind: "workflow", startedAt: "2026-11-23T10:00:00Z", finishedAt: "2026-11-23T10:01:00Z", outcome: "Complete", complete: true,
+const call: UsageCall = { id: "one", context: { boardId: "board", boardName: "Development", column: "Build", agentId: "builder" }, agentName: "Builder", model: "gpt-6.1-sol", effort: "medium", kind: "workflow", startedAt: "2026-11-23T10:00:00Z", finishedAt: "2026-11-23T10:01:00Z", outcome: "Complete", complete: true,
   tokens: { input_tokens: 100000, cached_input_tokens: 80000, output_tokens: 10000, reasoning_output_tokens: 5000 }, credits: 3.7,
   rate: { version: "2026-11-23", source: "https://help.openai.com/en/articles/11481834", input: 50, cached: 2.5, output: 250 } };
-function data(calls: UsageCall[]): UsageData { return { trackingSince: call.startedAt, totals: usageTotals(calls), models: modelUsage(calls), groups: {
+function data(calls: UsageCall[]): UsageData { return { trackingSince: call.startedAt, totals: usageTotals(calls), models: modelUsage(calls), dimensions: dimensionUsage(calls), groups: {
   workflow: usageTotals(calls.filter(c => c.kind === "workflow")), reply: usageTotals(calls.filter(c => c.kind === "reply")), chat: usageTotals(calls.filter(c => c.kind === "chat")), background: usageTotals(calls.filter(c => c.kind === "background")),
 } }; }
 const meta = { title: "Tasks/Usage", component: TaskUsage, args: { taskId: "task", active: true, load: async () => data([call]) }, parameters: { layout: "padded" } } satisfies Meta<typeof TaskUsage>;
@@ -79,3 +79,16 @@ export const Models: Story = {
 };
 export const ModelsNarrow: Story = { ...Models, decorators: [(Story) => <div className="max-w-72"><Story /></div>] };
 export const ModelsDark: Story = { ...Models, globals: { theme: "dark" } };
+
+export const Dimensions: Story = {
+  args: { load: async () => data([call, { ...call, id: "review", agentName: "Reviewer", context: { boardId: "other", boardName: "Review", column: "Check", agentId: "reviewer" } }, { ...call, id: "legacy", context: undefined, tokens: null, credits: null, complete: false }]) },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    for (const [tab, table, label] of [["Board", "board", "Review"], ["Column", "column", "Review / Check"], ["Agents", "agent", "Reviewer"]]) {
+      await userEvent.click(await canvas.findByRole("tab", { name: tab }));
+      await expect(within(canvas.getByRole("table", { name: `Usage by ${table}` })).getByText(label)).toBeVisible();
+    }
+  },
+};
+export const DimensionsNarrow: Story = { ...Dimensions, decorators: [(Story) => <div className="max-w-72"><Story /></div>] };
+export const DimensionsDark: Story = { ...Dimensions, globals: { theme: "dark" } };

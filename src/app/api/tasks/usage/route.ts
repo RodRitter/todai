@@ -6,8 +6,8 @@ export function GET(request: Request) {
   if (!taskId) return Response.json({ error: "A task ID is required." }, { status: 400 });
   try {
     return Response.json(withTaskStore(request, store => {
-      const { trackingSince, totals, groups, models } = store.usage().read(taskId);
-      return { trackingSince, totals, groups, models };
+      const { trackingSince, totals, groups, models, dimensions } = store.usage().read(taskId);
+      return { trackingSince, totals, groups, models, dimensions };
     }));
   }
   catch { return Response.json({ error: "Could not load task usage." }, { status: 400 }); }

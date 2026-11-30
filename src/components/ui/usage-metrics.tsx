@@ -33,18 +33,18 @@ export function UsageMetrics({ items, variant = "detail" }: {
 export function UsageNote({ label, hint }: { label: string; hint?: string }) {
   return <div role="status" className="text-xs text-muted-foreground"><UsageLabel label={label} hint={hint} /></div>;
 }
-function UsageTable({ label, columns, rows, textColumns = 1, density = "default" }: { label: string; columns: string[]; rows: string[][]; textColumns?: number; density?: "default" | "compact" }) {
+function UsageTable({ label, columns, rows, rowKeys, textColumns = 1, density = "default" }: { label: string; columns: string[]; rows: string[][]; rowKeys?: string[]; textColumns?: number; density?: "default" | "compact" }) {
   return <ScrollArea orientation="both" className="max-h-96" viewportProps={{ "aria-label": label }}>
     <table aria-label={label} className="w-full text-left text-sm tabular-nums">
       <thead className="text-xs text-muted-foreground"><tr>{columns.map((column, index) => <th key={column} scope="col" className={index < textColumns ? "whitespace-nowrap px-2 pb-2 text-left font-normal first:pl-0" : "whitespace-nowrap px-2 pb-2 text-right font-normal last:pr-0"}>{column}</th>)}</tr></thead>
-      <tbody>{rows.map(row => <tr key={JSON.stringify(row.slice(0, textColumns))} className="border-t border-border/40">{row.map((value, index) => index === 0
+      <tbody>{rows.map((row, rowIndex) => <tr key={rowKeys?.[rowIndex] ?? JSON.stringify(row.slice(0, textColumns))} className="border-t border-border/40">{row.map((value, index) => index === 0
         ? <th key={columns[index]} scope="row" className={cn("whitespace-nowrap pr-2 font-normal", density === "compact" ? "py-1" : "py-3")}>{value}</th>
         : <td key={columns[index]} className={cn("whitespace-nowrap px-2", density === "compact" ? "py-1" : "py-3", index < textColumns ? "text-left" : "text-right last:pr-0")}>{value}</td>)}</tr>)}</tbody>
     </table>
   </ScrollArea>;
 }
-export function UsageBreakdown({ rows }: { rows: { label: string; calls: string; tokens: string; credits: string }[] }) {
-  return <UsageTable label="Usage by activity" columns={["Activity", "Calls", "Tokens", "Credits"]} rows={rows.map(row => [row.label, row.calls, row.tokens, row.credits])} />;
+export function UsageBreakdown({ rows, dimension = "Activity" }: { dimension?: "Activity" | "Board" | "Column" | "Agent"; rows: { key?: string; label: string; calls: string; tokens: string; credits: string }[] }) {
+  return <UsageTable label={`Usage by ${dimension.toLowerCase()}`} columns={[dimension, "Calls", "Tokens", "Credits"]} rowKeys={rows.map(row => row.key ?? row.label)} rows={rows.map(row => [row.label, row.calls, row.tokens, row.credits])} />;
 }
 export function ModelUsageBreakdown({ rows }: { rows: { model: string; effort: string; input: string; cached: string; output: string; tokens: string; credits: string }[] }) {
   return <UsageTable label="Usage by model and effort" textColumns={2} columns={["Model", "Effort", "Uncached input", "Cached input", "Output", "Tokens", "Credits"]} rows={rows.map(row => [row.model, row.effort, row.input, row.cached, row.output, row.tokens, row.credits])} />;

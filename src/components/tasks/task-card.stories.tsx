@@ -134,3 +134,63 @@ export const NoCreditUsage: Story = { args: { task: { ...exampleTasks[0], credit
 export const PendingCredits: Story = { args: { task: { ...exampleTasks[0], creditUsage: { credits: 0, calls: 1, priced: 0, pending: 1 } } } };
 export const UnavailableCredits: Story = { args: { task: { ...exampleTasks[0], creditUsage: { credits: 0, calls: 1, priced: 0, pending: 0 } } } };
 export const PartialCredits: Story = { args: { task: { ...exampleTasks[0], creditUsage: { credits: 12.34, calls: 2, priced: 1, pending: 1 } } } };
+
+export const WithAttachments: Story = {
+  args: {
+    task: {
+      ...exampleTasks[3],
+      attachments: [{ attachmentId: "file-1" }],
+      comments: [{
+        id: "comment-files",
+        taskId: exampleTasks[3].id,
+        body: "Files for review.",
+        createdAt: "2026-11-17T08:00:00.000Z",
+        attachments: [{ attachmentId: "file-1" }, { attachmentId: "file-2" }],
+        artifacts: [{ artifactId: "linked-artifact" }],
+      }],
+    },
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("button", { name: "1 comment" })).toBeVisible();
+    const badge = canvas.getByRole("button", { name: "2 file attachments" });
+    await userEvent.click(badge);
+    await expect(args.onEdit).toHaveBeenCalledTimes(1);
+    await expect(args.onEdit).toHaveBeenLastCalledWith(args.task, "detail");
+    badge.focus();
+    await userEvent.keyboard("{Enter}");
+    await userEvent.keyboard(" ");
+    await expect(args.onEdit).toHaveBeenCalledTimes(3);
+  },
+};
+export const WithAttachmentsDark: Story = { ...WithAttachments, globals: { theme: "dark" } };
+export const WithAttachmentsNarrow: Story = {
+  ...WithAttachments,
+  decorators: [(Story) => <div className="w-52"><Story /></div>],
+};
+export const LinkedArtifactsOnly: Story = {
+  args: {
+    task: {
+      ...WithAttachments.args!.task!,
+      attachments: [],
+      comments: [{ ...WithAttachments.args!.task!.comments![0], attachments: [] }],
+    },
+  },
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).queryByRole("button", { name: /file attachments?/ })).not.toBeInTheDocument();
+  },
+};
+export const CommentAttachmentOnly: Story = {
+  args: {
+    task: {
+      ...WithAttachments.args!.task!,
+      attachments: [],
+      comments: [{ ...WithAttachments.args!.task!.comments![0], attachments: [{ attachmentId: "file-2" }] }],
+    },
+  },
+  play: async ({ canvasElement, args }) => {
+    await userEvent.click(within(canvasElement).getByRole("button", { name: "1 file attachment" }));
+    await expect(args.onEdit).toHaveBeenCalledTimes(1);
+    await expect(args.onEdit).toHaveBeenLastCalledWith(args.task, "activity");
+  },
+};

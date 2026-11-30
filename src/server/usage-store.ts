@@ -3,7 +3,7 @@ import type { DatabaseSync } from "node:sqlite";
 import type { TaskStore } from "./task-store.ts";
 import type { Runner, RunRequest } from "./execution-service.ts";
 import type { TaskUsage, UsageCall, UsageKind, TokenUsage, WorkspaceCredits } from "../domain/usage.ts";
-import { modelUsage, usageTotals } from "../domain/usage.ts";
+import { dimensionUsage, modelUsage, usageTotals } from "../domain/usage.ts";
 import { creditRate, credits } from "./usage-rates.ts";
 import { processIdentity } from "./process-identity.ts";
 
@@ -24,6 +24,9 @@ export function initializeUsageSchema(db: DatabaseSync) {
         WHERE runs.id = task_usage.runId AND runs.workspaceId = task_usage.workspaceId AND runs.taskId = task_usage.taskId
       );`);
   }
+  if (!db.prepare("PRAGMA table_info(task_usage)").all().some(column => column.name === "context")) {
+    db.exec("ALTER TABLE task_usage ADD COLUMN context TEXT");
+  }
   // Workspace chat calls have no task. Rebuild once, preserving all legacy columns and rows.
   if (db.prepare("PRAGMA table_info(task_usage)").all().some(column => column.name === "taskId" && column.notnull)) {
     const schema = String(db.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'task_usage'").get()!.sql);
@@ -38,9 +41,13 @@ export class UsageStore {
   constructor(db: DatabaseSync, workspaceId: string) { this.db = db; this.workspaceId = workspaceId; }
   begin(request: RunRequest, kind: UsageKind) {
     const { run } = request;
-    this.db.prepare(`INSERT OR IGNORE INTO task_usage (id, workspaceId, taskId, runId, agentName, model, kind, startedAt, outcome, rate, ownerPid, ownerIdentity, effort)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'Running', ?, ?, ?, ?)`).run(run.id, this.workspaceId, run.taskId, request.privateChat ? null : run.id,
-      run.profile.name, run.profile.model, kind, new Date().toISOString(), JSON.stringify(creditRate(run.profile.model)), process.pid, processIdentity(process.pid) ?? null, run.profile.effort);
+    const board = this.db.prepare(`SELECT boards.id, boards.name FROM tasks JOIN boards ON boards.id = tasks.boardId
+      WHERE tasks.id = ? AND tasks.workspaceId = ?`).get(run.taskId, this.workspaceId);
+    const context = { boardId: board ? String(board.id) : null, boardName: board ? String(board.name) : null,
+      column: run.column, agentId: run.profile.id };
+    this.db.prepare(`INSERT OR IGNORE INTO task_usage (id, workspaceId, taskId, runId, agentName, model, kind, startedAt, outcome, rate, ownerPid, ownerIdentity, effort, context)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'Running', ?, ?, ?, ?, ?)`).run(run.id, this.workspaceId, run.taskId, request.privateChat ? null : run.id,
+      run.profile.name, run.profile.model, kind, new Date().toISOString(), JSON.stringify(creditRate(run.profile.model)), process.pid, processIdentity(process.pid) ?? null, run.profile.effort, JSON.stringify(context));
   }
   beginWorkspaceChat(id: string, model: string, effort: string) {
     this.db.prepare(`INSERT INTO task_usage (id, workspaceId, taskId, runId, agentName, model, kind, startedAt, outcome, rate, ownerPid, ownerIdentity, effort)
@@ -125,6 +132,7 @@ export class UsageStore {
       if (!row.ownerPid || !row.ownerIdentity || processIdentity(Number(row.ownerPid)) !== row.ownerIdentity) this.finish(String(row.id), "Interrupted");
     }
     const calls = this.db.prepare("SELECT * FROM task_usage WHERE workspaceId = ? AND taskId = ? ORDER BY startedAt DESC, rowid DESC").all(this.workspaceId, taskId).map((row): UsageCall => ({
+      context: row.context ? JSON.parse(String(row.context)) : undefined,
       id: String(row.id), agentName: String(row.agentName), model: String(row.model), effort: row.effort as string | null, kind: row.kind as UsageKind,
       startedAt: String(row.startedAt), finishedAt: row.finishedAt as string | null, outcome: row.outcome as UsageCall["outcome"], complete: !!row.complete,
       tokens: row.tokens ? JSON.parse(String(row.tokens)) : null, rate: row.rate ? JSON.parse(String(row.rate)) : null, credits: row.credits as number | null,
@@ -133,12 +141,12 @@ export class UsageStore {
       AND json_extract(profile, '$.tool') = 'codex' AND NOT EXISTS (SELECT 1 FROM task_usage WHERE task_usage.id = runs.id)`).all(this.workspaceId, taskId);
     for (const row of old) {
       const profile = JSON.parse(String(row.profile));
-      calls.push({ id: String(row.id), agentName: profile.name, model: profile.model, effort: profile.effort ?? null, kind: row.kind === "intent" || row.kind === "memory" ? "background" : row.kind === "reply" ? "reply" : "workflow",
+      calls.push({ context: { boardId: null, boardName: null, column: String(row.column), agentId: profile.id ?? null }, id: String(row.id), agentName: profile.name, model: profile.model, effort: profile.effort ?? null, kind: row.kind === "intent" || row.kind === "memory" ? "background" : row.kind === "reply" ? "reply" : "workflow",
         startedAt: String(row.startedAt), finishedAt: row.finishedAt as string | null, outcome: row.status === "Running" ? "Running" : row.status === "Complete" || row.status === "Waiting" ? "Complete" : "Interrupted",
         complete: false, tokens: null, rate: null, credits: null });
     }
     calls.sort((a, b) => b.startedAt.localeCompare(a.startedAt));
-    return { trackingSince: String(this.db.prepare("SELECT trackingSince FROM usage_metadata WHERE id = 1").get()!.trackingSince), calls, totals: usageTotals(calls), models: modelUsage(calls),
+    return { trackingSince: String(this.db.prepare("SELECT trackingSince FROM usage_metadata WHERE id = 1").get()!.trackingSince), calls, totals: usageTotals(calls), models: modelUsage(calls), dimensions: dimensionUsage(calls),
       groups: { workflow: usageTotals(calls.filter(c => c.kind === "workflow")), reply: usageTotals(calls.filter(c => c.kind === "reply")), chat: usageTotals(calls.filter(c => c.kind === "chat")), background: usageTotals(calls.filter(c => c.kind === "background")) } };
   }
 }
