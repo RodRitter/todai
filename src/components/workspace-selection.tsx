@@ -3,12 +3,14 @@
 import { GetStarted } from "./tasks/get-started";
 import { WorkspaceArchive } from "./tasks/workspace-archive";
 import Link from "next/link";
-import { createContext, useId, useContext, useState, useSyncExternalStore, type ComponentProps, type ReactNode } from "react";
+import { createContext, useEffect, useId, useContext, useState, useSyncExternalStore, type ComponentProps, type ReactNode } from "react";
 
 import { selectedWorkspaceId, selectedBoardId } from "@/lib/workspace-fetch";
 import type { Workspace } from "@/domain/workspace";
 import type { Board } from "@/domain/task";
-import { notifyOperation } from "@/components/ui/toast";
+import { lastOpenedBoard } from "@/lib/board-selection";
+import { Button } from "@/components/ui/button";
+import { notifyOperation, toast } from "@/components/ui/toast";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 const Selection = createContext<{ workspace: Workspace; workspaces: Workspace[] } | null>(null);
@@ -22,7 +24,36 @@ export function WorkspaceSelection({ workspaces, children }: { workspaces: Works
   if (!workspaces.length) return <GetStarted />;
   if (invalid) return <main className="space-y-4 p-4 md:p-8"><p>This workspace is unavailable. Choose another workspace.</p>{workspaces.map((item) => <a className="block underline" key={item.id} href={`/?workspace=${encodeURIComponent(item.id)}`}>{item.name}</a>)}<WorkspaceArchive allowArchive={false} /></main>;
   if (!workspace) return <main className="p-4 md:p-8" aria-busy="true">Loading workspace…</main>;
-  return <Selection.Provider value={{ workspace, workspaces }}>{children}</Selection.Provider>;
+  return <Selection.Provider value={{ workspace, workspaces }}><RestoreBoard key={workspace.id} workspaceId={workspace.id}>{children}</RestoreBoard></Selection.Provider>;
+}
+
+function RestoreBoard({ workspaceId, children }: { workspaceId: string; children: ReactNode }) {
+  const needsBoard = typeof window !== "undefined" && !window.location.pathname.startsWith("/tasks/") && !new URL(window.location.href).searchParams.has("board");
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    if (!needsBoard) return;
+    let active = true;
+    fetch("/api/boards", { headers: { "X-Todai-Workspace": workspaceId }, cache: "no-store" })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Could not load boards.");
+        const boards: Board[] = await response.json();
+        const board = lastOpenedBoard(workspaceId, boards);
+        if (!board) throw new Error("The workspace has no boards.");
+        if (!active) return;
+        const url = new URL(window.location.href);
+        url.searchParams.set("workspace", workspaceId);
+        url.searchParams.set("board", board.id);
+        window.location.replace(url.href);
+      }).catch(() => {
+        if (!active) return;
+        setFailed(true);
+        toast.error("Could not open the workspace. Try again.");
+      });
+    return () => { active = false; };
+  }, [workspaceId, needsBoard, attempt]);
+  if (!needsBoard) return children;
+  return <main className="p-4 md:p-8" aria-busy={!failed}>{failed ? <Button onClick={() => { setFailed(false); setAttempt((value) => value + 1); }}>Retry opening workspace</Button> : "Loading workspace…"}</main>;
 }
 
 export function useSelectedWorkspace() {
@@ -57,16 +88,16 @@ export function WorkspaceSwitcher({ layout = "shell", disabled = false }: { layo
           if (!response.ok) throw new Error("Could not load boards.");
           const boards: Board[] = await response.json();
           if (!boards[0]) throw new Error("The workspace has no boards.");
-          return boards[0];
+          return lastOpenedBoard(workspaceId, boards)!;
         }, {
           loading: "Opening workspace…",
           success: "Workspace ready.",
           error: "Could not open the workspace. Try again.",
         });
         const url = new URL(window.location.href);
-        url.searchParams.set("workspace", workspaceId);
-        url.searchParams.set("board", board.id);
-        url.searchParams.delete("settingsBoard");
+        url.pathname = "/";
+        url.search = new URLSearchParams({ workspace: workspaceId, board: board.id }).toString();
+        url.hash = "";
         window.location.assign(url.href);
       } catch {
         // The notification shows the failure. Keep the current workspace.

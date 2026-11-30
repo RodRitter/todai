@@ -464,3 +464,15 @@ export const EditBoardSettings: Story = {
     await userEvent.click(reopened.getByRole("button", { name: "Done" }));
   },
 };
+
+export const LinkedTask: Story = {
+  args: { initialTaskId: exampleTasks[0].id },
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    const dialog = within(await page.findByRole("dialog"));
+    await expect(dialog.getByRole("tab", { name: /Activity/ })).toHaveAttribute("aria-selected", "true");
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(page.queryByRole("dialog")).not.toBeInTheDocument());
+    await expect(within(canvasElement).getByRole("button", { name: `Edit ${exampleTasks[0].title}, ${exampleTasks[0].agentStatus}` })).toBeVisible();
+  },
+};

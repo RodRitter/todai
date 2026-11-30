@@ -11,7 +11,8 @@ import { ColumnSettings } from "./column-settings";
 import { AgentLibrary } from "./agent-library";
 import { BoardSettings } from "./board-settings";
 import type { Board } from "@/domain/task";
-import { selectedBoardId } from "@/lib/workspace-fetch";
+import { rememberBoard } from "@/lib/board-selection";
+import { selectedWorkspaceId, selectedBoardId } from "@/lib/workspace-fetch";
 import { TaskBoard } from "./task-board";
 import type { AgentProfile, ExecutionTool, ExecutorStatus } from "@/domain/column-agent";
 import {
@@ -42,6 +43,9 @@ export function PersistentWorkspace({
     Promise.all([taskApi.list(), agentApi.list(), executorApi.get(screen === "agents"), boardApi.list(), screen === "agents" ? agentApi.assignments() : Promise.resolve([])])
       .then(([board, agents, settings, boards, assignments]) => {
         if (active) {
+          const workspaceId = selectedWorkspaceId();
+          const boardId = selectedBoardId();
+          if (screen === "board" && workspaceId && boardId && boards.some((item) => item.id === boardId)) rememberBoard(workspaceId, boardId);
           setAllAssignments(assignments);
           setBoards(boards);
           setBoard(board);
