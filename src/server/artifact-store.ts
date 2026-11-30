@@ -1,3 +1,4 @@
+import type { ArtifactContent } from "./artifact-content.ts";
 import { randomUUID } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 import { TaskStore, WorkspaceOwnershipError } from "./task-store.ts";
@@ -46,11 +47,17 @@ export class ArtifactStore {
     return this.publish(input);
   }
 
+  createAttachment(input: ArtifactInput): Artifact {
+    if (input.type !== "file") throw new ArtifactError("Choose a file to attach.");
+    return this.publish(input, undefined, true);
+  }
+
   update(id: string, input: ArtifactInput): Artifact {
+    if (this.read(id).attachment) throw new ArtifactError("Upload a new attachment to replace this file.");
     return this.publish(input, id);
   }
 
-  private publish(input: ArtifactInput, id?: string): Artifact {
+  private publish(input: ArtifactInput, id?: string, attachment = false): Artifact {
     this.assertActive();
     const title = required(input.title, "Title", 300);
     const creator = required(input.creator, "Creator", 200);
@@ -103,6 +110,7 @@ export class ArtifactStore {
       );
       this.db.prepare("UPDATE artifacts SET runId = ?, taskId = ? WHERE id = ?")
         .run(this.runId ?? null, run?.taskId ?? this.chat?.taskId ?? null, artifact.id);
+      if (attachment) this.db.prepare("UPDATE artifacts SET attachment = 1 WHERE id = ?").run(artifact.id);
       return this.read(artifact.id);
     });
   }
@@ -116,13 +124,14 @@ export class ArtifactStore {
   linkTask(taskId: string, artifactId: string) {
     return this.transaction(() => {
       this.assertTask(taskId);
-      this.read(artifactId);
+      if (this.read(artifactId).attachment) throw new ArtifactError("Use file attachment controls for this document.");
       this.db.prepare("INSERT OR IGNORE INTO task_artifacts (taskId, artifactId) VALUES (?, ?)").run(taskId, artifactId);
     });
   }
 
   unlinkTask(taskId: string, artifactId: string) {
     this.assertTask(taskId);
+    if (this.read(artifactId).attachment) throw new ArtifactError("Use file attachment controls for this document.");
     this.db.prepare("DELETE FROM task_artifacts WHERE taskId = ? AND artifactId = ?").run(taskId, artifactId);
   }
 
@@ -143,7 +152,7 @@ export class ArtifactStore {
   list(filters: ArtifactFilters = {}): Artifact[] {
     this.assertActive();
     if (filters.taskId) this.assertTask(filters.taskId);
-    return this.db.prepare(`SELECT ${fields} FROM artifacts WHERE workspaceId = ? AND archived = ?
+    return this.db.prepare(`SELECT ${fields} FROM artifacts WHERE workspaceId = ? AND archived = ? AND attachment = 0
       AND (? = '' OR instr(lower(title || ' ' || description || ' ' || coalesce(filename, '') || ' ' || coalesce(url, '')), lower(?)) > 0)
       AND (? = '' OR type = ?) AND (? = '' OR creator = ?)
       AND (? = '' OR id IN (SELECT artifactId FROM task_artifacts WHERE taskId = ?
@@ -154,10 +163,11 @@ export class ArtifactStore {
 
   read(id: string): Artifact {
     this.assertActive();
-    const artifact = this.db.prepare(`SELECT ${fields}, archived, runId, taskId FROM artifacts
+    const artifact = this.db.prepare(`SELECT ${fields}, archived, runId, taskId, attachment FROM artifacts
       WHERE workspaceId = ? AND id = ?`).get(this.workspaceId, id);
     if (!artifact) throw new ArtifactError("Artifact not found in this workspace.");
-    return { ...artifact, archived: Boolean(artifact.archived) } as Artifact;
+    const { attachment, ...metadata } = artifact;
+    return { ...metadata, archived: Boolean(artifact.archived), ...(attachment ? { attachment: true } : {}) } as Artifact;
   }
 
   archive(id: string): Artifact {
@@ -171,6 +181,17 @@ export class ArtifactStore {
     if (artifact.type === "link") throw new ArtifactError("External links have no stored content.");
     const row = this.db.prepare("SELECT content FROM artifacts WHERE workspaceId = ? AND id = ?").get(this.workspaceId, id)!;
     return { artifact, bytes: Buffer.from(row.content as Uint8Array) };
+  }
+
+  cachedContent(id: string, hash: string, version: string): ArtifactContent | undefined {
+    this.read(id);
+    const row = this.db.prepare("SELECT result FROM artifact_content_cache WHERE artifactId = ? AND hash = ? AND version = ?").get(id, hash, version);
+    return row ? JSON.parse(String(row.result)) : undefined;
+  }
+
+  cacheContent(id: string, hash: string, version: string, content: ArtifactContent) {
+    this.read(id);
+    this.db.prepare("INSERT OR REPLACE INTO artifact_content_cache (artifactId, hash, version, result) VALUES (?, ?, ?, ?)").run(id, hash, version, JSON.stringify(content));
   }
 
   close() { this.db.close(); }

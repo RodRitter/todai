@@ -153,3 +153,48 @@ test("comments and replies attach only artifacts tagged in their text", () => {
     assert.equal(f.artifacts.read(removed.id).id, removed.id);
   } finally { f.close(); }
 });
+
+test("whole-field file attachments remain separate from artifact citations and discovery", () => {
+  const f = fixture();
+  try {
+    f.task("one");
+    const file = f.artifacts.createAttachment({ type: "file", title: "Requirements", filename: "requirements.txt", bytes: Buffer.from("Required behavior"), creator: "Human" });
+    const artifact = f.artifacts.create({ type: "text", title: "Report", content: "Report", creator: "Human" });
+    const files = [{ attachmentId: file.id }];
+    const description = `Use [Report](#artifact/${artifact.id}).`;
+    const task = f.tasks.save({ ...f.tasks.list()[0], description, attachments: files });
+    assert.equal(task.description, description);
+    assert.deepEqual(task.attachments, files);
+    assert.deepEqual(f.artifacts.list().map((item) => item.id), [artifact.id]);
+    const comment = f.tasks.postComment("one", "", [], undefined, files).comments![0];
+    assert.equal(comment.body, "");
+    assert.deepEqual(comment.attachments, files);
+    assert.equal(comment.artifacts, undefined);
+    assert.throws(() => f.tasks.postComment("one", "", [], undefined, [{ attachmentId: artifact.id }]), /Attachment/);
+    assert.throws(() => f.tasks.save({ ...task, attachments: [{ attachmentId: artifact.id }] }), /Attachment/);
+    f.tasks.save({ ...task, attachments: [] });
+    const links = f.artifacts.forTask("one");
+    assert.equal(links.find((item) => item.artifact.id === file.id)?.explicit, false);
+    assert.equal(links.find((item) => item.artifact.id === artifact.id)?.explicit, true);
+    assert.equal(f.artifacts.download(file.id).bytes.toString(), "Required behavior");
+    assert.throws(() => f.artifacts.update(file.id, { type: "text", title: "Changed", creator: "Human", content: "Changed" }), /new attachment/);
+  } finally { f.close(); }
+});
+
+test("reset retains description attachments and comment deletion preserves shared files", () => {
+  const f = fixture();
+  try {
+    f.task("one");
+    const file = f.artifacts.createAttachment({ type: "file", title: "Evidence", filename: "evidence.txt", bytes: Buffer.from("Evidence"), creator: "Human" });
+    const files = [{ attachmentId: file.id }];
+    f.tasks.save({ ...f.tasks.list()[0], attachments: files });
+    const message = f.tasks.postComment("one", "", [], undefined, files).comments![0];
+    f.tasks.deleteComment("one", message.id);
+    assert.equal(f.artifacts.download(file.id).bytes.toString(), "Evidence");
+    f.tasks.postComment("one", "", [], undefined, files);
+    const reset = f.tasks.reset("one");
+    assert.deepEqual(reset.attachments, files);
+    assert.deepEqual(reset.comments, []);
+    assert.equal(f.artifacts.download(file.id).bytes.toString(), "Evidence");
+  } finally { f.close(); }
+});

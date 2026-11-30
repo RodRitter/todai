@@ -37,7 +37,7 @@ export function removeConversationMessages(db: DatabaseSync, scope: MessageScope
     const remove = db.prepare("DELETE FROM comments WHERE workspaceId = ? AND taskId = ? AND id = ?");
     for (const message of deleting) remove.run(scope.workspaceId, scope.taskId, message.id);
   }
-  const artifactIds = new Set(deleting.flatMap((message) => (message.artifacts ?? []).map((ref) => ref.artifactId)));
+  const artifactIds = new Set(deleting.flatMap((message) => [...(message.artifacts ?? []).map((ref) => ref.artifactId), ...(message.attachments ?? []).map((ref) => ref.attachmentId)]));
   const unlinked = db.prepare(`SELECT id FROM artifacts WHERE workspaceId = ? AND id = ?
     AND NOT EXISTS (SELECT 1 FROM comment_artifacts WHERE artifactId = artifacts.id)
     AND NOT EXISTS (SELECT 1 FROM task_artifacts WHERE artifactId = artifacts.id)`);

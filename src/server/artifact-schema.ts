@@ -8,11 +8,17 @@ export function initializeArtifactSchema(db: DatabaseSync) {
       creator TEXT NOT NULL, createdAt TEXT NOT NULL, updatedAt TEXT NOT NULL,
       filename TEXT, mediaType TEXT, byteSize INTEGER, url TEXT, content BLOB
     );
-    CREATE INDEX IF NOT EXISTS artifacts_workspace ON artifacts(workspaceId);`);
+    CREATE INDEX IF NOT EXISTS artifacts_workspace ON artifacts(workspaceId);
+    CREATE TABLE IF NOT EXISTS artifact_content_cache (
+      artifactId TEXT PRIMARY KEY REFERENCES artifacts(id) ON DELETE CASCADE,
+      hash TEXT NOT NULL, version TEXT NOT NULL, result TEXT NOT NULL
+    );`);
 
   const columns = db.prepare("PRAGMA table_info(artifacts)").all();
   if (!columns.some((column) => column.name === "archived"))
     db.exec("ALTER TABLE artifacts ADD COLUMN archived INTEGER NOT NULL DEFAULT 0");
+  if (!columns.some((column) => column.name === "attachment"))
+    db.exec("ALTER TABLE artifacts ADD COLUMN attachment INTEGER NOT NULL DEFAULT 0");
   // The schema initializer owns the migration transaction.
   for (const name of ["runId", "taskId"]) {
     if (!db.prepare("PRAGMA table_info(artifacts)").all().some((column) => column.name === name))

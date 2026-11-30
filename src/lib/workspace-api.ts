@@ -1,4 +1,4 @@
-import type { ArtifactReference } from "@/domain/artifact";
+import type { ArtifactReference, AttachmentReference } from "@/domain/artifact";
 import type { Workspace } from "../domain/workspace.ts";
 import { workspaceFetch } from "./workspace-fetch.ts";
 import type { AgentProfile, ColumnAssignment, ExecutionTool, ExecutorSettingsData } from "@/domain/column-agent";
@@ -46,8 +46,8 @@ export const taskApi = {
     request<Task>("/api/tasks/run", { method: "POST", body: { taskId } }),
   deleteComment: (taskId: string, commentId: string) =>
     request<Task>("/api/tasks/comments", { method: "DELETE", body: { taskId, commentId } }),
-  postComment: (taskId: string, body: string, artifacts?: ArtifactReference[], parentCommentId?: string) =>
-    request<Task>("/api/tasks/comments", { method: "POST", body: { taskId, body, artifacts, parentCommentId } }),
+  postComment: (taskId: string, body: string, artifacts?: ArtifactReference[], parentCommentId?: string, attachments?: AttachmentReference[]) =>
+    request<Task>("/api/tasks/comments", { method: "POST", body: { taskId, body, artifacts, parentCommentId, attachments } }),
   answerFeedback: (taskId: string, commentId: string, body: string) =>
     request<Task>("/api/tasks/feedback", { method: "POST", body: { taskId, commentId, body } }),
   list: () => request<BoardSnapshot>("/api/tasks?workspace=true"),

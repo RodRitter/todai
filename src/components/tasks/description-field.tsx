@@ -1,5 +1,6 @@
 "use client";
 
+import type { Artifact } from "@/domain/artifact";
 import type { AgentProfile } from "@/domain/column-agent";
 import { useState } from "react";
 import { EditorSurface, editorLabelClassName } from "@/components/ui/editor-surface";
@@ -12,7 +13,11 @@ export function DescriptionField({
   onChange,
   onBlur,
   agents = [],
+  onAttachmentsBusyChange,
+  onFileAttach,
 }: {
+  onFileAttach?: (file: Artifact) => void;
+  onAttachmentsBusyChange?: (busy: boolean) => void;
   agents?: AgentProfile[];
   value: string;
   disabled: boolean;
@@ -39,6 +44,8 @@ export function DescriptionField({
       />
       {isEditing ? (
           <DescriptionEditor
+            onFileAttach={onFileAttach}
+            onAttachmentsBusyChange={onAttachmentsBusyChange}
             agents={agents}
             artifacts
             controlsOnFocus

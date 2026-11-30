@@ -1,13 +1,14 @@
 "use client";
 
+import { AttachmentRow } from "./attachment-row";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useEffect, useState } from "react";
-import { artifactCategory, type Artifact, type ArtifactReference, type TaskArtifact } from "@/domain/artifact";
+import { artifactCategory, type Artifact, type ArtifactReference, type AttachmentReference, type TaskArtifact } from "@/domain/artifact";
 import { workspaceFetch } from "@/lib/workspace-fetch";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Popover } from "radix-ui";
-import { Eye, MessageSquare, Paperclip, Plus, Unlink } from "lucide-react";
+import { Eye, MessageSquare, Paperclip, Plus, Unlink, X } from "lucide-react";
 import { ArtifactTable } from "./artifact-table";
 import { ArtifactViewer } from "./artifact-viewer";
 import { toast } from "@/components/ui/toast";
@@ -70,7 +71,7 @@ export function ArtifactPicker({ onSelect, disabled, label = "Attach artifact", 
   return <div className={compact ? "contents" : "space-y-2"}>{trigger}{open && panel}</div>;
 }
 
-export function CommentAttachments({ references }: { references: ArtifactReference[] }) {
+export function CommentAttachments({ references, files = false, onRemove, disabled }: { references: ArtifactReference[]; files?: boolean; onRemove?: (id: string) => void; disabled?: boolean }) {
   const [artifacts, setArtifacts] = useState<Artifact[]>([]);
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
@@ -78,15 +79,19 @@ export function CommentAttachments({ references }: { references: ArtifactReferen
   useEffect(() => {
     const controller = new AbortController();
     const refs: ArtifactReference[] = JSON.parse(key);
-    Promise.all(refs.map(async (ref) => (await checked(await workspaceFetch(`/api/artifacts?${new URLSearchParams({ id: ref.artifactId })}`, { signal: controller.signal }))).json()))
+    Promise.all(refs.map(async (ref) => (await checked(await workspaceFetch(`/api/${files ? "attachments" : "artifacts"}?${new URLSearchParams({ id: ref.artifactId })}`, { signal: controller.signal }))).json()))
       .then((items: Artifact[]) => { setArtifacts(items); setError(""); })
       .catch((error: Error) => { if (!controller.signal.aborted) setError(error.message); });
     return () => controller.abort();
-  }, [key, attempt]);
-  return <div aria-label="Comment attachments" className="space-y-2">
+  }, [key, attempt, files]);
+  return <div aria-label={files ? "Attached files" : "Comment attachments"} className="space-y-2">
     {error && <div role="alert"><p>{error}</p><Button type="button" size="sm" variant="outline" onClick={() => setAttempt((value) => value + 1)}>Retry attachments</Button></div>}
-    {artifacts.map((artifact) => <div key={artifact.id} className="flex min-w-0 items-center gap-3 rounded-lg border px-3 py-2 text-sm"><Paperclip aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" /><div className="min-w-0 flex-1"><p className="truncate font-medium" title={artifact.title}>{artifact.title}</p><p className="text-xs text-muted-foreground"><span className="capitalize">{artifactCategory(artifact)}</span>{artifact.archived ? " · Archived" : ""}</p></div><ArtifactOpenButton artifact={artifact} compact /></div>)}
+    {artifacts.map((artifact) => <AttachmentRow key={artifact.id} name={artifact.filename ?? artifact.title} image={artifactCategory(artifact) === "image"} detail={artifact.archived ? "Archived" : undefined} actions={<><ArtifactOpenButton artifact={artifact} compact />{onRemove && <Button type="button" size="icon-xs" variant="ghost-muted" disabled={disabled} aria-label={`Remove ${artifact.title}`} onClick={() => onRemove(artifact.id)}><X aria-hidden="true" /></Button>}</>} />)}
   </div>;
+}
+
+export function FileAttachments({ references, onRemove, disabled }: { references: AttachmentReference[]; onRemove?: (id: string) => void; disabled?: boolean }) {
+  return <CommentAttachments files references={references.map((ref) => ({ artifactId: ref.attachmentId }))} onRemove={onRemove} disabled={disabled} />;
 }
 
 export function TaskArtifacts({ taskId, commentsKey, onNavigateComment, onCountChange }: { taskId: string; commentsKey: string; onNavigateComment?: (commentId: string) => void; onCountChange?: (count: number) => void }) {
@@ -100,7 +105,7 @@ export function TaskArtifacts({ taskId, commentsKey, onNavigateComment, onCountC
     checkedFetch().catch((error: Error) => { if (!controller.signal.aborted) { setError(error.message); setLoading(false); } });
     async function checkedFetch() {
       const response = await checked(await workspaceFetch(`/api/artifacts/links?${new URLSearchParams({ taskId })}`, { signal: controller.signal }));
-      const items: TaskArtifact[] = await response.json();
+      const items: TaskArtifact[] = (await response.json() as TaskArtifact[]).filter((item) => !item.artifact.attachment);
       if (!controller.signal.aborted) { setLinks(items); onCountChange?.(items.length); setError(""); setLoading(false); }
     }
     const refresh = () => { void checkedFetch().catch((error: Error) => { if (!controller.signal.aborted) setError(error.message); }); };
@@ -111,7 +116,7 @@ export function TaskArtifacts({ taskId, commentsKey, onNavigateComment, onCountC
     setBusy(true);
     try {
       const response = await checked(await workspaceFetch("/api/artifacts/links", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ taskId, artifactId }) }));
-      const items: TaskArtifact[] = await response.json();
+      const items: TaskArtifact[] = (await response.json() as TaskArtifact[]).filter((item) => !item.artifact.attachment);
       setLinks(items); onCountChange?.(items.length); setError("");
     } catch (error) { setError(error instanceof Error ? error.message : "Could not change artifact link."); }
     finally { setBusy(false); }

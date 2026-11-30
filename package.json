@@ -31,6 +31,7 @@
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
     "lucide-react": "1.70.0",
+    "mammoth": "1.13.0",
     "next": "16.2.10",
     "pdfjs-dist": "6.5.438",
     "radix-ui": "1.8.1",
@@ -40,6 +41,7 @@
     "remark-gfm": "4.0.1",
     "remark-parse": "11.0.0",
     "shadcn": "4.23.0",
+    "sharp": "0.34.5",
     "sonner": "2.0.8",
     "tailwind-merge": "3.7.0",
     "unified": "11.0.5"

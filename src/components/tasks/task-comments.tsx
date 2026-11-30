@@ -11,14 +11,15 @@ import { ConversationComposer } from "@/components/conversation/conversation-com
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { ConversationEmptyState } from "@/components/ui/conversation-empty-state";
 import { commentReference } from "@/domain/comment-reference";
-import { ArtifactPicker } from "@/components/artifacts/artifact-attachments";
-import type { Artifact, ArtifactReference } from "@/domain/artifact";
+import { AttachmentRow } from "@/components/artifacts/attachment-row";
+import { AttachmentPicker } from "@/components/artifacts/artifact-upload";
+import type { Artifact, AttachmentReference } from "@/domain/artifact";
 import { useRef, useState } from "react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { DeleteConfirmation } from "@/components/ui/delete-confirmation";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { ArrowDown, ArrowUp, Copy, MessageCircle, Link, Ellipsis, LoaderCircle, Reply, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Copy, MessageCircle, Link, Ellipsis, LoaderCircle, Reply, Trash2, X } from "lucide-react";
 import { ConversationMessageBody } from "@/components/conversation/conversation-message";
 import { useMessageDeletion } from "@/components/conversation/use-message-deletion";
 import { MessageDisclosure, MessageThread, MessageReplyComposer, MessageAgentStatus } from "@/components/ui/message";
@@ -43,7 +44,7 @@ export function TaskComments({ taskId, active = true, onChat, embedded = false, 
   agentStatus?: AgentStatus;
   agents?: AgentProfile[];
   onDeleteComment?: (commentId: string) => Promise<void>;
-  onPostComment?: (body: string, artifacts?: ArtifactReference[], parentCommentId?: string) => Promise<void>;
+  onPostComment?: (body: string, attachments?: AttachmentReference[], parentCommentId?: string) => Promise<void>;
   onAnswerFeedback?: (commentId: string, body: string) => Promise<void>;
 }) {
   const { runs, error: activityError, retry } = useRunHistory(taskId, active, `${agentStatus}:${comments.length}`, loadActivity);
@@ -110,7 +111,7 @@ function ActivityMessage({ runsById, agents, attentionId, onChat, comment, repli
   comment: TaskComment;
   replies?: TaskComment[];
   agentStatus?: AgentStatus;
-  onPostComment?: (body: string, artifacts?: ArtifactReference[], parentCommentId?: string) => Promise<void>;
+  onPostComment?: (body: string, attachments?: AttachmentReference[], parentCommentId?: string) => Promise<void>;
   onDeleteComment?: (id: string) => Promise<void>;
   onAnswerFeedback?: (id: string, body: string) => Promise<void>;
 }) {
@@ -154,7 +155,7 @@ function ActivityMessage({ runsById, agents, attentionId, onChat, comment, repli
       status={comment.feedbackStatus && <ConfirmationStatus state={comment.feedbackStatus} />} replyCount={replies.length}
       composer={(replies.length > 0 || replying) && onPostComment && <MessageReplyComposer ref={replyInput} connected={!nested && replies.length > 0}>
         <CommentInput replyAgent={requestedAgent} replyRequest={replyRequest} variant="reply" id={`reply-${comment.id}`} agents={agents} agentStatus={agentStatus} autoFocus={replying}
-          onPost={(body, artifacts) => onPostComment(body, artifacts, comment.id)}
+          onPost={(body, attachments) => onPostComment(body, attachments, comment.id)}
           onSent={() => setReplying(false)}
           onCancel={replies.length ? undefined : () => { setReplying(false); replyButton.current?.focus(); }} />
       </MessageReplyComposer>}
@@ -198,7 +199,7 @@ function CommentActions({ comment, replyCount = 0, onDelete, disabled }: {
       </DropdownMenuContent>
     </DropdownMenu>
     <DeleteConfirmation {...deletion.confirmation} title="Delete message?"
-      description={`${replyCount ? `Delete this message and its ${replyCount} nested ${replyCount === 1 ? "reply" : "replies"}?` : "Delete this message?"} Artifacts linked only to the deleted messages will also be deleted. This cannot be undone.`}
+      description={`${replyCount ? `Delete this message and its ${replyCount} nested ${replyCount === 1 ? "reply" : "replies"}?` : "Delete this message?"} Files and artifacts used only by these messages will also be deleted. This cannot be undone.`}
       />
   </>;
 }
@@ -263,7 +264,7 @@ function CommentInput({ agents, onPost, agentStatus, variant = "default", id = "
   replyAgent?: AgentProfile;
   replyRequest?: number;
   agents: AgentProfile[];
-  onPost: (body: string, artifacts?: ArtifactReference[], parentCommentId?: string) => Promise<void>;
+  onPost: (body: string, attachments?: AttachmentReference[], parentCommentId?: string) => Promise<void>;
   agentStatus?: AgentStatus;
   variant?: "default" | "reply";
   id?: string;
@@ -273,6 +274,7 @@ function CommentInput({ agents, onPost, agentStatus, variant = "default", id = "
 }) {
   const reply = variant === "reply";
   const [attachments, setAttachments] = useState<Artifact[]>([]);
+  const [uploading, setUploading] = useState(false);
   const pendingRun = agentStatus === "Running" || agentStatus === "Queued";
   const [body, setBody] = useState("");
   const [version, setVersion] = useState(0);
@@ -289,12 +291,12 @@ function CommentInput({ agents, onPost, agentStatus, variant = "default", id = "
     }
   }
   async function submit() {
-    if (!body.trim() || submitting.current || pendingRun) return;
+    if ((!body.trim() && !attachments.length) || uploading || submitting.current || pendingRun) return;
     submitting.current = true;
     setBusy(true);
     setError("");
     try {
-      await onPost(body.trim(), attachments.map((artifact) => ({ artifactId: artifact.id })));
+      await onPost(body.trim(), attachments.map((artifact) => ({ attachmentId: artifact.id })));
       setAttachments([]);
       setBody("");
       setVersion((value) => value + 1);
@@ -318,16 +320,15 @@ function CommentInput({ agents, onPost, agentStatus, variant = "default", id = "
       disabled={busy || pendingRun}
       agents={agents}
       artifacts
-      onArtifactSelect={(artifact) => setAttachments((items) => [...items.filter((item) => item.id !== artifact.id), artifact])}
       actions={
-        <PromptSend size={reply ? "icon-xs" : "icon-sm"} disabled={busy || pendingRun || !body.trim()} onClick={() => void submit()} aria-label={reply ? busy ? "Sending reply" : "Send reply" : busy ? "Sending message" : "Send message"}>
+        <PromptSend size={reply ? "icon-xs" : "icon-sm"} disabled={busy || pendingRun || uploading || (!body.trim() && !attachments.length)} onClick={() => void submit()} aria-label={reply ? busy ? "Sending reply" : "Send reply" : busy ? "Sending message" : "Send message"}>
           {busy ? <LoaderCircle className="animate-spin motion-reduce:animate-none" /> : <ArrowUp />}
         </PromptSend>
       }
-      toolbarActions={<ArtifactPicker compact={reply} attachmentIcon disabled={busy || pendingRun} onSelect={(artifact) => setAttachments((items) => [...items.filter((item) => item.id !== artifact.id), artifact])} />}
+      toolbarActions={<AttachmentPicker onBusyChange={setUploading} compact={reply} disabled={busy || pendingRun} onSelect={(artifact) => setAttachments((items) => [...items.filter((item) => item.id !== artifact.id), artifact])} />}
       footer={<>
-        {onCancel && <Button type="button" size="sm" variant="ghost-muted" disabled={busy} onClick={onCancel}>Cancel</Button>}
-        {attachments.map((artifact) => <div key={artifact.id} className="flex flex-wrap items-center gap-2 text-sm"><span>{artifact.title}</span><Button type="button" size="sm" variant="ghost-muted" disabled={busy || pendingRun} onClick={() => setAttachments((items) => items.filter((item) => item.id !== artifact.id))}>Remove attachment</Button></div>)}
+        {onCancel && <Button type="button" size="sm" variant="ghost-muted" disabled={busy || uploading} onClick={onCancel}>Cancel</Button>}
+        {attachments.map((artifact) => <AttachmentRow key={artifact.id} name={artifact.filename ?? artifact.title} detail="Attached" image={artifact.mediaType?.startsWith("image/")} actions={<Button type="button" size="icon-xs" variant="ghost-muted" disabled={busy || pendingRun || uploading} aria-label={`Remove ${artifact.title}`} onClick={() => setAttachments((items) => items.filter((item) => item.id !== artifact.id))}><X aria-hidden="true" /></Button>} />)}
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       </>}
     />

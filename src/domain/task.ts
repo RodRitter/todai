@@ -1,6 +1,6 @@
 export type FeedbackQuestion = { question: string; recommendation?: string };
 
-import type { ArtifactReference } from "./artifact.ts";
+import type { ArtifactReference, AttachmentReference } from "./artifact.ts";
 export const statuses = ["To do", "In progress", "In review", "Done"] as const;
 export type Status = string;
 export const agentStatuses = [
@@ -30,6 +30,7 @@ export type TaskWorktree = {
   error?: string;
 };
 export type Task = {
+  attachments?: AttachmentReference[];
   branchName?: string | null;
   worktree?: TaskWorktree | null;
   archivedAt?: string | null;
@@ -48,6 +49,7 @@ export type Task = {
 };
 
 export type TaskComment = {
+  attachments?: AttachmentReference[];
   memoryChanges?: import("./memory.ts").MemoryChange[];
   parentCommentId?: string | null;
   artifacts?: ArtifactReference[];

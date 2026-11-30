@@ -1,3 +1,5 @@
+import { ArtifactStore } from "./artifact-store.ts";
+import { attachmentContext } from "./artifact-content.ts";
 import { runWithUsage } from "./usage-store.ts";
 import { openRunArtifacts } from "./run-artifacts.ts";
 import { randomUUID } from "node:crypto";
@@ -40,6 +42,11 @@ export async function sendChat(tasks: TaskStore, chats: ChatStore, taskId: strin
       const artifacts = toolsEnabled ? await openRunArtifacts(tasks, request.run, signal, {
         sessionId: session.id, lease, taskId, creator: profile.name,
       }) : undefined;
+      if (!toolsEnabled && !classify) {
+        const library = new ArtifactStore(tasks.databasePath, tasks.workspaceId);
+        try { request.attachments = await attachmentContext(library, library.forTask(taskId), undefined, signal); }
+        finally { library.close(); }
+      }
       try { return await runWithUsage(tasks, runner, { ...request, artifacts: artifacts?.connection }); }
       finally { artifacts?.close(); }
     };

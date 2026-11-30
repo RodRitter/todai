@@ -4,6 +4,7 @@ import { preserveScroll } from "@/components/ui/preserve-scroll";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { EntityPicker, type EntityReference } from "./entity-picker";
 import { referenceMatch, type Match } from "./description-references";
+import { AttachmentPicker } from "@/components/artifacts/artifact-upload";
 import { ArtifactCreateDialog } from "@/components/artifacts/artifact-create-dialog";
 import { Button } from "@/components/ui/button";
 
@@ -20,11 +21,13 @@ import { richTextClassName } from "@/components/ui/rich-text-styles";
 import { artifactMentionPath } from "@/domain/artifact-mentions";
 import type { Artifact } from "@/domain/artifact";
 import type { AgentProfile } from "@/domain/column-agent";
-import { Bold, Italic, Heading2, List, ListOrdered, Code, AtSign } from "lucide-react";
+import { Bold, Italic, Heading2, List, ListOrdered, Code, AtSign, Hash } from "lucide-react";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
-export function DescriptionEditor({ value, onChange, disabled = false, autoFocus = false, agents, artifacts = false, onArtifactSelect, label = "Description", describedBy, invalid = false, id = "task-description", actions, footer, toolbarActions, controlsOnFocus = false, compact = false, variant = "default", placeholder, onSubmit, onBlur }: {
+export function DescriptionEditor({ value, onChange, disabled = false, autoFocus = false, agents, artifacts = false, onArtifactSelect, onFileAttach, onAttachmentsBusyChange, label = "Description", describedBy, invalid = false, id = "task-description", actions, footer, toolbarActions, controlsOnFocus = false, compact = false, variant = "default", placeholder, onSubmit, onBlur }: {
+  onFileAttach?: (file: Artifact) => void;
+  onAttachmentsBusyChange?: (busy: boolean) => void;
   onBlur?: () => void;
   describedBy?: string; invalid?: boolean;
   placeholder?: string;
@@ -129,11 +132,11 @@ export function DescriptionEditor({ value, onChange, disabled = false, autoFocus
     setMatch(null);
     if (reference.artifact) onArtifactSelect?.(reference.artifact);
   }
-  function openTags() {
+  function openReferences(marker: "@" | "#") {
     if (!editor || disabled) return;
     const { $from } = editor.state.selection;
     const before = $from.parent.textBetween(0, $from.parentOffset);
-    editor.chain().focus().insertContent(before && !/\s$/.test(before) ? " @" : "@").run();
+    editor.chain().focus().insertContent(before && !/\s$/.test(before) ? ` ${marker}` : marker).run();
   }
   useEffect(() => {
   keyboard.current = (event) => {
@@ -214,8 +217,9 @@ export function DescriptionEditor({ value, onChange, disabled = false, autoFocus
                   ))}
                 </ToggleGroup>
               ))}
-              <Button type="button" variant="ghost-muted" size={compactVariant ? "icon-xs" : "icon-sm"} disabled={disabled || !editor} aria-label="Add tag" title="Add tag" onMouseDown={(event) => event.preventDefault()} onClick={openTags}><AtSign aria-hidden="true" /></Button>
-              {toolbarActions}
+              <Button type="button" variant="ghost-muted" size={compactVariant ? "icon-xs" : "icon-sm"} disabled={disabled || !editor} aria-label="Add tag" title="Add tag" onMouseDown={(event) => event.preventDefault()} onClick={() => openReferences("@")}><AtSign aria-hidden="true" /></Button>
+              {artifacts && <Button type="button" variant="ghost-muted" size={compactVariant ? "icon-xs" : "icon-sm"} disabled={disabled || !editor} aria-label="Link artifact" title="Link artifact" onMouseDown={(event) => event.preventDefault()} onClick={() => openReferences("#")}><Hash aria-hidden="true" /></Button>}
+              {toolbarActions ?? (onFileAttach && <AttachmentPicker compact={compactVariant} disabled={disabled || !editor} onBusyChange={onAttachmentsBusyChange} onSelect={onFileAttach} />)}
             </div>
           </TooltipProvider>
           {actions && <div className="ml-auto flex items-center gap-2">{actions}</div>}

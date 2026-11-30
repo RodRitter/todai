@@ -102,8 +102,8 @@ export const BusyPicker: Story = { render: () => <ArtifactPicker attachmentIcon 
 
 function Composer() {
   const [comments, setComments] = useState<TaskComment[]>([]);
-  return <TaskComments comments={comments} onPostComment={async (body, artifacts) => {
-    setComments((items) => [...items, { id: crypto.randomUUID(), taskId: "task", body, artifacts, authorName: "Human", createdAt: new Date().toISOString() }]);
+  return <TaskComments comments={comments} onPostComment={async (body, attachments) => {
+    setComments((items) => [...items, { id: crypto.randomUUID(), taskId: "task", body, attachments, authorName: "Human", createdAt: new Date().toISOString() }]);
   }} />;
 }
 export const ComposeWithAttachments: Story = { render: () => <Composer /> };
@@ -121,14 +121,13 @@ export const InlineCitation: Story = {
     await expect(await canvas.findByRole("button", { name: "Revised design evidence" })).toBeVisible();
     await userEvent.click(canvas.getByRole("textbox", { name: "Your message" }));
     const toolbar = canvas.getByRole("group", { name: "Your message formatting" });
-    await expect(within(toolbar).getByRole("button", { name: "Attach artifact" })).toBeVisible();
+    await expect(within(toolbar).getByRole("button", { name: "Attach files" })).toBeVisible();
   },
 };
-export const PaperclipLoadError: Story = {
+export const ArtifactPickerLoadError: Story = {
   parameters: { failure: true },
-  render: () => <Composer />,
+  render: () => <ArtifactPicker attachmentIcon onSelect={() => {}} />,
   play: async ({ canvasElement }) => {
-    await userEvent.click(await within(canvasElement).findByRole("textbox", { name: "Your message" }));
     await userEvent.click(within(canvasElement).getByRole("button", { name: "Attach artifact" }));
     await expect(await within(document.body).findByRole("alert")).toHaveTextContent("Connection lost");
   },

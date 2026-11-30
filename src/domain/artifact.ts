@@ -1,7 +1,9 @@
 export const artifactTypes = ["text", "markdown", "file", "link"] as const;
 export type ArtifactType = (typeof artifactTypes)[number];
 export const MAX_ARTIFACT_BYTES = 20 * 1024 * 1024;
+export type AttachmentReference = { attachmentId: string };
 export type Artifact = {
+  attachment?: true;
   id: string;
   runId?: string | null;
   taskId?: string | null;

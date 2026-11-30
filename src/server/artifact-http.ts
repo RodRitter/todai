@@ -3,10 +3,14 @@ import { ArtifactError, ArtifactTooLargeError, ArtifactStore } from "./artifact-
 import { WorkspaceOwnershipError } from "./task-store.ts";
 import { MAX_ARTIFACT_BYTES } from "../domain/artifact.ts";
 
-export function withArtifactStore<T>(request: Request, operation: (store: ArtifactStore) => T): T {
+export function openArtifactStore(request: Request) {
   const workspaceId = request.headers.get("X-Todai-Workspace");
   if (!workspaceId) throw new WorkspaceOwnershipError("A workspace ID is required. Reload the page.");
-  const store = new ArtifactStore(resolve(process.env.TODAI_DB_PATH ?? ".todai/tasks.sqlite"), workspaceId);
+  return new ArtifactStore(resolve(process.env.TODAI_DB_PATH ?? ".todai/tasks.sqlite"), workspaceId);
+}
+
+export function withArtifactStore<T>(request: Request, operation: (store: ArtifactStore) => T): T {
+  const store = openArtifactStore(request);
   try { return operation(store); } finally { store.close(); }
 }
 

@@ -1,4 +1,5 @@
 "use client";
+import { FileAttachments } from "@/components/artifacts/artifact-attachments";
 import { MemoryChangePreview } from "@/components/memory/memory-preview";
 import { isHumanComment } from "@/domain/comment-author";
 
@@ -11,13 +12,14 @@ import { Message, MessageAvatar, MessageContent, MessageHeader, MessageAuthor, M
 import { Confirmation, ConfirmationStatus, QuestionnaireField } from "@/components/ui/confirmation";
 
 export function ConversationMessageBody({ message, feedback, embedded = false }: { message: Omit<TaskComment, "taskId"> & { taskId?: string }; feedback?: ReactNode; embedded?: boolean }) {
-  return message.feedbackStatus ? <Confirmation layout={embedded ? "embedded" : "default"} state={message.feedbackStatus} statusPlacement={embedded ? "header" : "body"} question={<Markdown>{message.body}</Markdown>}
+  const body = message.feedbackStatus ? <Confirmation layout={embedded ? "embedded" : "default"} state={message.feedbackStatus} statusPlacement={embedded ? "header" : "body"} question={<Markdown>{message.body}</Markdown>}
     recommendation={<div className="space-y-3">{message.recommendation && <Markdown>{message.recommendation}</Markdown>}{message.memoryChanges && <MemoryChangePreview changes={message.memoryChanges} />}</div>}>
     {feedback ?? (message.responseType === "questionnaire" && message.questions?.map((item, index) =>
       <QuestionnaireField key={index} id={`question-${message.id}-${index}`} index={index}
         question={<Markdown>{item.question}</Markdown>}
         recommendation={item.recommendation ? <Markdown>{item.recommendation}</Markdown> : undefined} />))}
-  </Confirmation> : <Markdown>{message.body}</Markdown>;
+  </Confirmation> : message.body ? <Markdown>{message.body}</Markdown> : null;
+  return <>{body}{!!message.attachments?.length && <FileAttachments references={message.attachments} />}</>;
 }
 
 // Presentation changes belong here. Thread structure and chat optimism remain with their callers.

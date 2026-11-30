@@ -1,3 +1,4 @@
+import { attachmentContext, artifactImage, contentSlice, readArtifactContent, type AttachmentContext } from "./artifact-content.ts";
 import { parseFeedback, type FeedbackRequest } from "./feedback.ts";
 import { artifactPublicationPolicy } from "./artifact-policy.ts";
 import { randomBytes } from "node:crypto";
@@ -7,12 +8,14 @@ import { ArtifactStore, type ChatArtifactScope } from "./artifact-store.ts";
 import type { AgentRun, TaskStore } from "./task-store.ts";
 import { MAX_ARTIFACT_BYTES, type ArtifactInput, type ArtifactReference, type TaskArtifact } from "../domain/artifact.ts";
 
-export type RunArtifactConnection = { url: string; token: string; context: TaskArtifact[] };
+export type RunArtifactConnection = { url: string; token: string; context: TaskArtifact[]; attachments?: AttachmentContext[] };
 const string = { type: "string" };
 const tools: { name: string; description: string; properties: Record<string, { type: string; enum?: string[]; items?: { type: string; properties?: Record<string, { type: string }>; required?: string[] }; maxItems?: number }>; required: string[] }[] = [
   { name: "publish_artifact", description: artifactPublicationPolicy + " Publish text, Markdown, a file (base64 bytes), or an HTTP/HTTPS link immediately. Supply artifactId to update the document. Ownership and creator come from this run. Returns a stable id; cite as [title](#artifact/ID).", properties: { title: string, description: string, type: { type: "string", enum: ["text", "markdown", "file", "link"] }, content: string, base64: string, filename: string, mediaType: string, url: string, artifactId: string }, required: ["title", "type"] },
   { name: "search_artifacts", description: "Search this workspace's artifact metadata. Content is read separately. Use archived to discover archived artifacts.", properties: { search: string, archived: { type: "boolean" } }, required: [] },
-  { name: "read_artifact", description: "Read an artifact's metadata and stored content (base64 for files). External links return their URL without fetching it.", properties: { artifactId: string }, required: ["artifactId"] },
+  { name: "read_artifact", description: "Read artifact metadata and up to 12000 characters of extracted text. Use read_artifact_text with nextOffset for more text, or read_artifact_image for images. External links return their URL without fetching it.", properties: { artifactId: string }, required: ["artifactId"] },
+  { name: "read_artifact_text", description: "Read extracted attachment text in bounded sections. Use nextOffset for continuation. Page ranges use absolute character offsets. Scanned PDFs and embedded images are not extracted.", properties: { artifactId: string, offset: { type: "number" }, limit: { type: "number" } }, required: ["artifactId"] },
+  { name: "read_artifact_image", description: "Inspect an attached PNG or JPEG image. Returns image content resized to at most 1536 pixels per side. Originals remain unchanged. Images above 40 million pixels cannot be read.", properties: { artifactId: string }, required: ["artifactId"] },
   { name: "link_artifact", description: "Link an artifact to the current task.", properties: { artifactId: string }, required: ["artifactId"] },
   { name: "unlink_artifact", description: "Remove the current task's explicit link; comment citations remain intact.", properties: { artifactId: string }, required: ["artifactId"] },
   { name: "nominate_artifact", description: "Attach a document to your final handover or feedback comment. Failed or interrupted runs do not attach nominations to system notices.", properties: { artifactId: string }, required: ["artifactId"] },
@@ -29,7 +32,7 @@ export async function openRunArtifacts(store: TaskStore, run: AgentRun, signal: 
   const library = new ArtifactStore(store.databasePath, run.workspaceId, chat ? undefined : run.id, chat);
   const pending: ArtifactReference[] = [];
   let feedback: FeedbackRequest | undefined;
-  const availableTools: typeof tools = run.kind === "memory" ? [...memoryTools, ...tools.filter((tool) => tool.name === "search_artifacts" || tool.name === "read_artifact")] : chat ? [...tools, ...memoryTools] : [...tools, ...memoryTools, { name: "request_feedback", description: "Request Human feedback, then stop work and end your run. Use approval for Approve/Reject buttons or text for one open question. For multiple questions, use questionnaire and supply a questions array of objects with question and optional recommendation hint text in Markdown. Both question and recommendation must be nonempty Markdown. This does not grant approval.", properties: { question: string, recommendation: string, questions: { type: "array", items: { type: "object", properties: { question: string, recommendation: string }, required: ["question"] } }, responseType: { type: "string", enum: ["text", "approval", "questionnaire"] } }, required: ["question", "recommendation", "responseType"] }];
+  const availableTools: typeof tools = run.kind === "memory" ? [...memoryTools, ...tools.filter((tool) => tool.name === "search_artifacts" || tool.name === "read_artifact" || tool.name === "read_artifact_text" || tool.name === "read_artifact_image")] : chat ? [...tools, ...memoryTools] : [...tools, ...memoryTools, { name: "request_feedback", description: "Request Human feedback, then stop work and end your run. Use approval for Approve/Reject buttons or text for one open question. For multiple questions, use questionnaire and supply a questions array of objects with question and optional recommendation hint text in Markdown. Both question and recommendation must be nonempty Markdown. This does not grant approval.", properties: { question: string, recommendation: string, questions: { type: "array", items: { type: "object", properties: { question: string, recommendation: string }, required: ["question"] } }, responseType: { type: "string", enum: ["text", "approval", "questionnaire"] } }, required: ["question", "recommendation", "responseType"] }];
   const token = randomBytes(32).toString("hex");
   let closed = false;
   function assertActive() {
@@ -37,7 +40,7 @@ export async function openRunArtifacts(store: TaskStore, run: AgentRun, signal: 
     if (closed || signal.aborted || (!chat && (current?.status !== "Running" || current.stopRequested || current.interruptionColumn)))
       throw new Error("Artifact access has expired.");
   }
-  function call(name: string, args: Record<string, unknown>) {
+  async function call(name: string, args: Record<string, unknown>) {
     assertActive();
     const tool = availableTools.find((tool) => tool.name === name);
     if (!tool) throw new Error("Unknown artifact tool.");
@@ -73,13 +76,18 @@ export async function openRunArtifacts(store: TaskStore, run: AgentRun, signal: 
       case "read_artifact": {
         const artifact = library.read(artifactId);
         if (artifact.type === "link") return artifact;
+        const section = contentSlice(await readArtifactContent(library, artifactId, signal));
+        return { ...artifact, ...section, content: section.text };
+      }
+      case "read_artifact_text": return { artifact: library.read(artifactId), ...contentSlice(await readArtifactContent(library, artifactId, signal), args.offset as number | undefined, args.limit as number | undefined) };
+      case "read_artifact_image": {
         const { bytes } = library.download(artifactId);
-        return { ...artifact, ...(artifact.type === "file" ? { base64: bytes.toString("base64") } : { content: bytes.toString("utf8") }) };
+        return { image: await artifactImage(bytes) };
       }
       case "link_artifact": library.linkTask(run.taskId, artifactId); return { linked: true };
       case "unlink_artifact": library.unlinkTask(run.taskId, artifactId); return { linked: false };
       case "nominate_artifact": {
-        library.read(artifactId);
+        if (library.read(artifactId).attachment) throw new Error("This file is already an attachment. Refer to it by filename instead of nominating an artifact.");
         if (chat) { library.linkTask(run.taskId, artifactId); return { nominated: true, linked: true }; }
         if (!pending.some((ref) => ref.artifactId === artifactId)) pending.push({ artifactId });
         return { nominated: true };
@@ -110,7 +118,11 @@ export async function openRunArtifacts(store: TaskStore, run: AgentRun, signal: 
       else if (message.method === "ping") result = {};
       else if (message.method === "tools/list") result = { tools: availableTools.map(({ properties, required, ...tool }) => ({ ...tool, inputSchema: { type: "object", properties, required, additionalProperties: false } })) };
       else if (message.method === "tools/call") {
-        try { result = { content: [{ type: "text", text: JSON.stringify(call(message.params?.name, message.params?.arguments ?? {})) }] }; }
+        try {
+          const value = await call(message.params?.name, message.params?.arguments ?? {});
+          assertActive();
+          result = { content: value && "image" in value ? [value.image] : [{ type: "text", text: JSON.stringify(value) }] };
+        }
         catch (error) { result = { isError: true, content: [{ type: "text", text: error instanceof Error ? error.message : "Artifact operation failed." }] }; }
       } else { response.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify({ jsonrpc: "2.0", id, error: { code: -32601, message: "Method not found." } })); return; }
       response.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify({ jsonrpc: "2.0", id, result }));
@@ -128,9 +140,10 @@ export async function openRunArtifacts(store: TaskStore, run: AgentRun, signal: 
   }
   try {
     const context = library.forTask(run.taskId);
+    const attachments = await attachmentContext(library, context, run.commentId, signal);
     await new Promise<void>((resolve, reject) => { server.once("error", reject); server.listen(0, "127.0.0.1", resolve); });
     signal.addEventListener("abort", close, { once: true });
     signal.throwIfAborted();
-    return { connection: { url: `http://127.0.0.1:${(server.address() as AddressInfo).port}/mcp`, token, context }, pending, get feedback() { return feedback; }, close };
+    return { connection: { url: `http://127.0.0.1:${(server.address() as AddressInfo).port}/mcp`, token, context, attachments }, pending, get feedback() { return feedback; }, close };
   } catch (error) { close(); throw error; }
 }

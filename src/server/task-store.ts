@@ -716,6 +716,10 @@ export class TaskStore {
       creditUsage: credits.get(task.id) ?? { credits: 0, calls: 0, priced: 0, pending: 0 },
       autoWorkflow: Boolean(task.autoWorkflow),
       autoRun: Boolean(task.autoRun),
+      ...(() => {
+        const attachments = this.db.prepare("SELECT ta.artifactId AS attachmentId FROM task_artifacts ta JOIN artifacts a ON a.id = ta.artifactId WHERE ta.taskId = ? AND a.attachment = 1 ORDER BY a.createdAt, a.id").all(task.id);
+        return attachments.length ? { attachments: attachments.map((row) => ({ attachmentId: String(row.attachmentId) })) } : {};
+      })(),
       comments: this.db
         .prepare(
           `SELECT comments.* FROM comments WHERE comments.workspaceId = workspace_id() AND taskId = ? AND NOT EXISTS (
@@ -727,10 +731,11 @@ export class TaskStore {
           ) ORDER BY createdAt, rowid`,
         )
         .all(task.id).map((row) => {
-          const artifacts = this.db.prepare("SELECT artifactId FROM comment_artifacts WHERE commentId = ? ORDER BY artifactId").all(row.id).map((ref) => ({ ...ref }));
+          const artifacts = this.db.prepare("SELECT ca.artifactId FROM comment_artifacts ca JOIN artifacts a ON a.id = ca.artifactId WHERE commentId = ? AND a.attachment = 0 ORDER BY artifactId").all(row.id).map((ref) => ({ ...ref }));
+          const attachments = this.db.prepare("SELECT ca.artifactId AS attachmentId FROM comment_artifacts ca JOIN artifacts a ON a.id = ca.artifactId WHERE commentId = ? AND a.attachment = 1 ORDER BY a.createdAt, a.id").all(row.id).map((ref) => ({ ...ref }));
           const changes = row.runId
             ? this.db.prepare("SELECT changes FROM memory_reviews WHERE runId = ?").get(row.runId)?.changes : null;
-          return { ...row, questions: row.questions ? JSON.parse(String(row.questions)) : undefined, ...(changes ? { memoryChanges: JSON.parse(String(changes)) } : {}), ...(artifacts.length ? { artifacts } : {}) } as TaskComment;
+          return { ...row, questions: row.questions ? JSON.parse(String(row.questions)) : undefined, ...(changes ? { memoryChanges: JSON.parse(String(changes)) } : {}), ...(artifacts.length ? { artifacts } : {}), ...(attachments.length ? { attachments } : {}) } as TaskComment;
         }),
     }));
   }
@@ -859,10 +864,15 @@ export class TaskStore {
           Number(task.autoRun ?? previous?.autoRun ?? false),
           branchName,
         );
+      if (task.attachments !== undefined) {
+        const attachmentIds = this.validateAttachments(task.attachments);
+        this.db.prepare("DELETE FROM task_artifacts WHERE taskId = ? AND artifactId IN (SELECT id FROM artifacts WHERE attachment = 1)").run(task.id);
+        for (const id of attachmentIds) this.db.prepare("INSERT INTO task_artifacts (taskId, artifactId) VALUES (?, ?)").run(task.id, id);
+      }
       // Description references become task attachments in the same transaction,
       // including artifacts created while composing a task that has no ID yet.
       for (const ref of artifactMentions(task.description)) {
-        if (!this.db.prepare("SELECT id FROM artifacts WHERE id = ? AND workspaceId = workspace_id()")
+        if (!this.db.prepare("SELECT id FROM artifacts WHERE id = ? AND workspaceId = workspace_id() AND attachment = 0")
           .get(ref.artifactId)) {
           throw new Error("Choose a valid artifact reference.");
         }
@@ -1275,9 +1285,9 @@ export class TaskStore {
     });
   }
 
-  postComment(taskId: unknown, body: unknown, attachments: unknown = [], parentCommentId?: unknown): Task {
+  postComment(taskId: unknown, body: unknown, attachments: unknown = [], parentCommentId?: unknown, files: unknown = []): Task {
     this.assertWorkspaceActive();
-    if (typeof taskId !== "string" || typeof body !== "string" || !body.trim())
+    if (typeof taskId !== "string" || typeof body !== "string" || (!body.trim() && !(Array.isArray(files) && files.length)))
       throw new CommentValidationError("Enter a comment.");
     this.assertOwnership("tasks", taskId);
     return this.transaction(() => {
@@ -1297,6 +1307,7 @@ export class TaskStore {
       const commentId = randomUUID();
       this.addComment({ id: commentId, taskId, body: body.trim(), createdAt: new Date().toISOString(), authorName: this.getUserName() || "Human", authorRole: "human", parentCommentId: threadId });
       this.attachCommentArtifacts(commentId, attachments);
+      for (const id of this.validateAttachments(files)) this.db.prepare("INSERT OR IGNORE INTO comment_artifacts (commentId, artifactId) VALUES (?, ?)").run(commentId, id);
       if (profiles.length) {
         this.queueCommentRun(taskId, task.status, intentProfile(this.getDefaultExecutor()), "intent", commentId, profiles);
         if (task.agentStatus !== "Running" && task.agentStatus !== "Waiting")
@@ -1306,13 +1317,22 @@ export class TaskStore {
     });
   }
 
+  private validateAttachments(value: unknown): string[] {
+    if (!Array.isArray(value)) throw new CommentValidationError("Choose valid file attachments.");
+    return [...new Set(value.map((ref) => {
+      if (!ref || typeof ref.attachmentId !== "string" || !this.db.prepare("SELECT id FROM artifacts WHERE id = ? AND workspaceId = workspace_id() AND attachment = 1").get(ref.attachmentId))
+        throw new CommentValidationError("Attachment not found in this workspace.");
+      return ref.attachmentId as string;
+    }))];
+  }
+
   private attachCommentArtifacts(commentId: string, attachments: unknown) {
     if (!Array.isArray(attachments)) throw new CommentValidationError("Choose valid artifact attachments.");
     const comment = this.db.prepare("SELECT body FROM comments WHERE id = ? AND workspaceId = workspace_id()").get(commentId);
     const mentioned = new Set(artifactMentions(String(comment?.body ?? "")).map((ref) => ref.artifactId));
     for (const ref of attachments) {
       if (!ref || typeof ref.artifactId !== "string" ||
-          !this.db.prepare("SELECT id FROM artifacts WHERE id = ? AND workspaceId = workspace_id()")
+          !this.db.prepare("SELECT id FROM artifacts WHERE id = ? AND workspaceId = workspace_id() AND attachment = 0")
             .get(ref.artifactId))
         throw new CommentValidationError("Artifact not found in this workspace.");
       if (!mentioned.has(ref.artifactId)) continue;
@@ -1351,7 +1371,7 @@ export class TaskStore {
       const status = this.listColumns(task.boardId)[0];
       if (!status) throw new ColumnValidationError("Add a board column before resetting the task.");
       this.discardTaskWorktree(task);
-      this.db.prepare("DELETE FROM task_artifacts WHERE taskId = ?").run(taskId);
+      this.db.prepare("DELETE FROM task_artifacts WHERE taskId = ? AND artifactId IN (SELECT id FROM artifacts WHERE attachment = 0)").run(taskId);
       this.db.prepare("UPDATE artifacts SET taskId = NULL, runId = NULL WHERE workspaceId = workspace_id() AND taskId = ?").run(taskId);
       for (const table of ["comments", "chat_sessions", "runs", "task_usage"])
         this.db.prepare(`DELETE FROM ${table} WHERE workspaceId = workspace_id() AND taskId = ?`).run(taskId);

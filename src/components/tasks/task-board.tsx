@@ -1,6 +1,6 @@
 "use client";
 
-import type { ArtifactReference } from "@/domain/artifact";
+import type { ArtifactReference, AttachmentReference } from "@/domain/artifact";
 import { useEffect, useRef, useState, type SetStateAction } from "react";
 import { Plus } from "lucide-react";
 import { BoardSettingsDialog } from "./board-settings-dialog";
@@ -61,7 +61,7 @@ export function TaskBoard({
     run?: (taskId: string) => Promise<Task>;
     stop?: (taskId: string) => Promise<Task>;
     deleteComment?: (taskId: string, commentId: string) => Promise<Task>;
-    postComment?: (taskId: string, body: string, artifacts?: ArtifactReference[], parentCommentId?: string) => Promise<Task>;
+    postComment?: (taskId: string, body: string, artifacts?: ArtifactReference[], parentCommentId?: string, attachments?: AttachmentReference[]) => Promise<Task>;
     answerFeedback?: (taskId: string, commentId: string, body: string) => Promise<Task>;
   };
 }) {
@@ -316,8 +316,8 @@ export function TaskBoard({
             const saved = await persistence.deleteComment!(editing!.id, commentId);
             updateTasks((current) => current.map((task) => task.id === saved.id ? saved : task));
           }) : undefined}
-          onPostComment={persistence?.postComment ? (body, artifacts, parentCommentId) => mutate(async () => {
-            const saved = await persistence.postComment!(editing!.id, body, artifacts, parentCommentId);
+          onPostComment={persistence?.postComment ? (body, attachments, parentCommentId) => mutate(async () => {
+            const saved = await persistence.postComment!(editing!.id, body, undefined, parentCommentId, attachments);
             updateTasks((current) => current.map((task) => task.id === saved.id ? saved : task));
           }) : undefined}
           onAnswerFeedback={persistence?.answerFeedback ? (commentId, body) => mutate(async () => {

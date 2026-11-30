@@ -4,8 +4,8 @@ import { taskReference } from "@/domain/task-reference";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { TaskChat } from "@/components/chat/task-chat";
 import { commentChatDraft } from "@/domain/comment-reference";
-import { TaskArtifacts } from "@/components/artifacts/artifact-attachments";
-import type { ArtifactReference } from "@/domain/artifact";
+import { FileAttachments, TaskArtifacts } from "@/components/artifacts/artifact-attachments";
+import type { Artifact, AttachmentReference } from "@/domain/artifact";
 import { useId, useRef, useState, type ComponentProps, type FormEvent } from "react";
 import { Bot, Ellipsis, LayoutGrid, CircleDot, CirclePlay, CircleStop, Workflow, Zap } from "lucide-react";
 import { Tabs, TabsContent, TabsCount, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -51,7 +51,7 @@ export type TaskEditorProps = {
   onStop?: () => Promise<void>;
   agents?: AgentProfile[];
   onDeleteComment?: (commentId: string) => Promise<void>;
-  onPostComment?: (body: string, artifacts?: ArtifactReference[], parentCommentId?: string) => Promise<void>;
+  onPostComment?: (body: string, attachments?: AttachmentReference[], parentCommentId?: string) => Promise<void>;
   open: boolean;
   initialTab?: "detail" | "activity" | "chat";
   task?: Task | null;
@@ -125,12 +125,23 @@ function TaskEditorSession({
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [autoWorkflow, setAutoWorkflow] = useState(
     editing?.autoWorkflow ?? false,
   );
   const [autoRun, setAutoRun] = useState(editing?.autoRun ?? false);
   const [title, setTitle] = useState(editing?.title ?? "");
   const [description, setDescription] = useState(editing?.description ?? "");
+  const [attachments, setAttachments] = useState<AttachmentReference[]>(editing?.attachments ?? []);
+  const attachmentDraft = useRef(attachments);
+  function changeAttachments(next: AttachmentReference[]) {
+    attachmentDraft.current = next;
+    setAttachments(next);
+    void autosave({ attachments: next });
+  }
+  function attachFile(file: Artifact) {
+    changeAttachments([...attachmentDraft.current, { attachmentId: file.id }]);
+  }
   const [savedDescription, setSavedDescription] = useState(
     editing?.description ?? "",
   );
@@ -142,6 +153,7 @@ function TaskEditorSession({
   const canSave =
     Boolean(title.trim()) &&
     (!editing ||
+      JSON.stringify(attachments) !== JSON.stringify(savedFields?.attachments ?? []) ||
       title.trim() !== savedFields?.title.trim() ||
       description.trim() !== savedDescription.trim() ||
       movedBoard ||
@@ -149,7 +161,7 @@ function TaskEditorSession({
       autoWorkflow !== (savedFields?.autoWorkflow ?? false) ||
       autoRun !== (savedFields?.autoRun ?? false));
 
-  type EditableFields = Pick<Task, "title" | "description" | "status" | "boardId" | "autoWorkflow" | "autoRun">;
+  type EditableFields = Pick<Task, "title" | "description" | "status" | "boardId" | "autoWorkflow" | "autoRun" | "attachments">;
 
   function autosave(patch: Partial<EditableFields>): Promise<boolean> {
     if (!editing) return Promise.resolve(true);
@@ -187,12 +199,12 @@ function TaskEditorSession({
   }
 
   function saveDraft() {
-    return autosave({ title: title.trim(), description: description.trim(), status: currentStatus,
+    return autosave({ attachments, title: title.trim(), description: description.trim(), status: currentStatus,
       boardId: selectedBoard, autoWorkflow, autoRun });
   }
 
   async function closeEditor() {
-    if (busy) return;
+    if (busy || uploading) return;
     if (editing && !(await saveDraft())) return;
     onOpenChange(false);
   }
@@ -246,7 +258,7 @@ function TaskEditorSession({
   function saveTask(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (editing) { void saveDraft(); return; }
-    if (busy || !canSave) return;
+    if (busy || uploading || !canSave) return;
     const data = new FormData(event.currentTarget);
     const title = String(data.get("title") ?? "").trim();
     if (!title) {
@@ -264,6 +276,7 @@ function TaskEditorSession({
         id: (draftId.current ??= crypto.randomUUID()),
         title,
         description,
+        attachments,
         status,
         agentStatus,
         autoWorkflow,
@@ -292,7 +305,7 @@ function TaskEditorSession({
         else if (!busy) onOpenChange(true);
       }}
     >
-      <DialogContent closeDisabled={busy} aria-describedby={undefined} size={expanded ? "expanded" : "large"} layout="workspace">
+      <DialogContent closeDisabled={busy || uploading} aria-describedby={undefined} size={expanded ? "expanded" : "large"} layout="workspace">
         <DialogHeader variant="task" className="w-[calc(100%+3rem)] max-w-5xl justify-self-center">
           <div className="col-start-1 row-start-1 min-w-0 space-y-2">
             <div className="flex min-w-0 flex-wrap items-center gap-x-6 gap-y-2">
@@ -392,7 +405,7 @@ function TaskEditorSession({
           className="min-h-0 min-w-0 w-[calc(100%+3rem)] max-w-5xl justify-self-center"
         >
           <Tabs value={tab} onValueChange={setTab} asChild>
-          <fieldset disabled={busy} className="flex h-full min-h-0 min-w-0 flex-col">
+          <fieldset disabled={busy || uploading} className="flex h-full min-h-0 min-w-0 flex-col">
             <input type="hidden" name="title" value={title} />
             {editing && <div className="flex flex-wrap items-center gap-2 px-6 pb-2">
               <TabsList layout="wrap" aria-label="Task sections">
@@ -414,7 +427,7 @@ function TaskEditorSession({
                     <Tooltip>
                       <TooltipTrigger asChild>
                         <span>
-                          <Button type="button" size="sm" variant="ghost-primary" disabled={busy || saving || canSave || !title.trim() || editing.agentStatus === "Waiting" || (!assignedColumns.includes(editing.status) && editing.status !== completionColumn)} onClick={async () => {
+                          <Button type="button" size="sm" variant="ghost-primary" disabled={busy || uploading || saving || canSave || !title.trim() || editing.agentStatus === "Waiting" || (!assignedColumns.includes(editing.status) && editing.status !== completionColumn)} onClick={async () => {
                             setBusy(true);
                             try {
                               await notifyOperation(onRun, { loading: "Queuing agent…", success: "Agent queued.", error: "Could not start the agent. Reload the task and try again." });
@@ -575,6 +588,8 @@ function TaskEditorSession({
               <div className="min-w-0">
                 {editing ? (
                   <DescriptionField
+                    onFileAttach={attachFile}
+                    onAttachmentsBusyChange={setUploading}
                     agents={agents}
                     value={description}
                     disabled={busy}
@@ -585,6 +600,8 @@ function TaskEditorSession({
                   <>
                     <input type="hidden" name="description" value={description} />
                     <DescriptionEditor
+                      onFileAttach={attachFile}
+                    onAttachmentsBusyChange={setUploading}
                       agents={agents ?? []}
                       artifacts
                       controlsOnFocus
@@ -594,6 +611,7 @@ function TaskEditorSession({
                     />
                   </>
                 )}
+                {!!attachments.length && <div className="mt-3"><FileAttachments references={attachments} disabled={busy || uploading} onRemove={(id) => changeAttachments(attachmentDraft.current.filter((ref) => ref.attachmentId !== id))} /></div>}
               </div>
               </TabsContent>
 
@@ -630,7 +648,7 @@ function TaskEditorSession({
                 <Button
                   type="submit"
                   size="sm"
-                  disabled={busy || !canSave}
+                  disabled={busy || uploading || !canSave}
                   aria-label="Create task"
                 >
                   Create task
@@ -646,7 +664,7 @@ function TaskEditorSession({
           open={confirmReset}
           onOpenChange={setConfirmReset}
           title="Reset task?"
-          description={`Reset “${editing.title}”? This deletes all comments, replies, chats, artifact references, run history, and usage records. The task returns to its board’s first column with automation off. The saved title, description, task ID, and artifact files remain. Unsaved edits are discarded. This cannot be undone.`}
+          description={`Reset “${editing.title}”? This deletes all comments, replies, chats, artifact references, run history, and usage records. The task returns to its board’s first column with automation off. The saved title, description, description attachments, task ID, and files remain. Unsaved edits are discarded. This cannot be undone.`}
           busy={busy}
           disabled={pendingRun || saving}
           confirmLabel="Reset task"

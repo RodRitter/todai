@@ -6,8 +6,8 @@ export const runtime = "nodejs";
 
 export async function POST(request: Request) {
   try {
-    const { taskId, body, artifacts, parentCommentId } = await request.json();
-    const task = withTaskStore(request, (store) => store.postComment(taskId, body, artifacts, parentCommentId));
+    const { taskId, body, artifacts, parentCommentId, attachments } = await request.json();
+    const task = withTaskStore(request, (store) => store.postComment(taskId, body, artifacts, parentCommentId, attachments));
     execution();
     return Response.json(task);
   } catch (error) {

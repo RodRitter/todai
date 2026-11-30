@@ -104,13 +104,25 @@ Use **Edit** to change an artifact. Select **Save changes** to replace its conte
 
 **Archive** removes an artifact from normal discovery. Select **Archived artifacts** to find it again. Archived content remains available for reading and download.
 
-In task details, the **Artifacts** tab lists artifacts linked through comments, the task description, or chat. Add links in those contexts. The Artifacts tab has no manual add control. Use the **paperclip** in a comment to attach a document. Task links and comment attachments open the current document. Removing a task link keeps comment attachments intact. Deleting a task preserves its artifacts. Use **Linked task** in the library to filter artifacts by task links and comment references.
+In task details, the **Artifacts** tab lists artifacts linked through comments, the task description, or chat. Add links in those contexts. The Artifacts tab has no manual add control.
+
+Use the **paperclip** in a task description, comment, or reply to upload files. Files attach to the whole description or comment. They appear as file rows, not inline links, and do not appear in the artifact library. Use **#** separately to link workspace artifacts.
+
+Select **Upload files** to choose one or more files. Comments can contain attachments without text. Removing a file row removes its association without changing the description or comment text. A failed comment submission keeps its attachments for retry.
+
+Task links and comment attachments open the current document. Removing a task link keeps comment attachments intact. Deleting a task preserves its artifacts. Use **Linked task** in the library to filter artifacts by task links and comment references.
 
 Type **#** in the comment editor to search artifacts and insert a citation. Hover or focus a saved citation to see its title and type. Click the citation to open the document. Agents use `[Artifact title](#artifact/ARTIFACT_ID)`. Old links with a revision ID also open the current document. Repeated citations share one association per comment and artifact.
 
 Open an artifact to preview its content. Text and Markdown are readable, raster images display inline, and PDFs have page controls. PDF pages render with PDF.js without document scripts or interactive forms. Unsupported files offer metadata and downloads. External links show metadata and an action to open the URL. Empty, unavailable, or damaged content has an explanatory state.
 
-During a run, Codex and Claude receive workspace-scoped artifact tools. Agents can create and edit documents, upload files, save external links, search artifacts, and manage task links. The starting prompt includes artifact metadata for the current task. Saved artifacts record their task and run and appear in the library immediately.
+During a run, Codex and Claude receive workspace-scoped artifact tools. Agents can create and edit documents, upload files, save external links, search artifacts, and manage task links. The starting prompt includes attachment metadata and up to 32,000 characters of extracted text. Attachments on the triggering comment have priority, followed by task attachments and earlier comments. Agents can read more text in sections and inspect JPG or PNG images. Discussion-only chats receive the same bounded text without tool access.
+
+Saved artifacts record their task and run and appear in the library immediately.
+
+File reading supports DOCX text, text-based PDFs, UTF-8 TXT, Markdown, JPG, and PNG. Scanned pages, embedded images, and document layout are not extracted. The upload menu shows **Text ready**, **Image ready**, **Download only**, or **Reading failed**. Use the information buttons for details. Other formats remain available for download.
+
+Document reading stops after 10 seconds, 1,000,000 characters, or 200 PDF pages. The system marks incomplete content. Agents receive images resized to a maximum of 1536 pixels per side. Images above 40 million pixels cannot be read. These limits do not change the stored original. Extracted text is cached and refreshed when the file changes.
 
 Agents can nominate documents for their final handover or feedback request. The system saves attachments with the comment and removes duplicate references. Tools expire when execution ends or is interrupted. Saved work survives failure or interruption. Nominations do not attach to failure or interruption notices. The tools cannot archive artifacts or choose a different workspace, task, creator, or run.
 

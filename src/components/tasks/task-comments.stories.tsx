@@ -73,8 +73,8 @@ const commentAgents = ["Refiner", "Implementor", "Reviewer"].map((name) => ({
 }));
 function CommentExample() {
   const [comments, setComments] = useState<TaskComment[]>([]);
-  return <TaskComments agents={commentAgents} comments={comments} onPostComment={async (body, artifacts) => {
-    setComments((current) => [...current, { id: crypto.randomUUID(), taskId: "task", body, artifacts, authorName: "Human", createdAt: new Date().toISOString() }]);
+  return <TaskComments agents={commentAgents} comments={comments} onPostComment={async (body, attachments) => {
+    setComments((current) => [...current, { id: crypto.randomUUID(), taskId: "task", body, attachments, authorName: "Human", createdAt: new Date().toISOString() }]);
   }} />;
 }
 export const HumanComment: Story = {
@@ -281,9 +281,9 @@ function ThreadExample({ fail = false }: { fail?: boolean }) {
     { id: "nested", taskId: "task", parentCommentId: "main", authorName: "Human", body: "Looks good. Please keep the **keyboard navigation** accessible.", createdAt: "2026-11-20T10:01:00Z" },
   ]);
   return <TaskComments agents={commentAgents} comments={comments} onDeleteComment={async (id) => setComments((items) => items.filter((item) => item.id !== id && item.parentCommentId !== id))}
-    onPostComment={async (body, artifacts, parentCommentId) => {
+    onPostComment={async (body, attachments, parentCommentId) => {
       if (fail) throw new Error("Connection lost. Try again.");
-      setComments((items) => [...items, { id: crypto.randomUUID(), taskId: "task", body, artifacts, parentCommentId, authorName: "Human", createdAt: new Date().toISOString() }]);
+      setComments((items) => [...items, { id: crypto.randomUUID(), taskId: "task", body, attachments, parentCommentId, authorName: "Human", createdAt: new Date().toISOString() }]);
     }} />;
 }
 export const ReplyThread: Story = {
