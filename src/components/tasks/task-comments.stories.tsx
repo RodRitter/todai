@@ -1224,3 +1224,23 @@ export const QuestionnaireTypingKeepsScroll: Story = {
     } finally { scroll.mockRestore(); }
   },
 };
+
+export const ComposerExpansionKeepsLatestVisible: Story = {
+  ...ScrollControls,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const viewport = canvasElement.querySelector<HTMLElement>('[data-slot="scroll-area-viewport"]')!;
+    await waitFor(() => expect(viewport.scrollHeight - viewport.clientHeight - viewport.scrollTop).toBeLessThan(2));
+    const height = viewport.clientHeight;
+    const editor = await canvas.findByRole("textbox", { name: "Your message" });
+    await userEvent.click(editor);
+    await waitFor(() => expect(viewport.clientHeight).toBeLessThan(height));
+    await waitFor(() => expect(viewport.scrollHeight - viewport.clientHeight - viewport.scrollTop).toBeLessThan(2));
+    await expect(editor).toHaveFocus();
+  },
+};
+export const ComposerExpansionNarrow: Story = {
+  ...ComposerExpansionKeepsLatestVisible,
+  decorators: ScrollControlsNarrow.decorators,
+};
+export const ComposerExpansionDark: Story = { ...ComposerExpansionKeepsLatestVisible, globals: { theme: "dark" } };

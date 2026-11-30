@@ -19,8 +19,9 @@ function fixture() {
       return selector.split(",").some(part => part.trim() === this.tag) ? this : null;
     }
   }
+  let insideViewport = true;
   const document = Object.assign(new EventTarget(), { activeElement: null as Element | null });
-  const viewport = { ownerDocument: document, dataset: {}, scrollTop: 180, scrollHeight: 1600, scrollTo({ top }: { top: number }) { this.scrollTop = top; } };
+  const viewport = { ownerDocument: document, dataset: {}, contains: (element: unknown) => element === document.activeElement && insideViewport, scrollTop: 180, scrollHeight: 1600, scrollTo({ top }: { top: number }) { this.scrollTop = top; } };
   const react = { useRef: () => { const ref = { current: null }; refs.push(ref); return ref; }, useEffect: (effect: () => void) => effects.push(effect) };
   const globals = {
     Element, window: { matchMedia: () => ({ matches: true }) },
@@ -44,7 +45,7 @@ function fixture() {
   const frame = () => { const callbacks = [...frames.values()]; frames.clear(); callbacks.forEach(callback => callback()); };
   frame();
   viewport.scrollTop = 180;
-  return { viewport, document, frame, resize: () => resize(), typing: () => mutate([{ target: new Element("textarea") }]), focus: () => { document.activeElement = new Element("textarea"); }, cleanup };
+  return { viewport, document, frame, resize: () => resize(), typing: () => mutate([{ target: new Element("textarea") }]), focus: (inside = true) => { insideViewport = inside; document.activeElement = new Element("textarea"); }, cleanup };
 }
 
 test("typing and field growth preserve the viewport while a feedback answer has focus", () => {
@@ -58,5 +59,14 @@ test("typing and field growth preserve the viewport while a feedback answer has 
     f.document.activeElement = null;
     f.typing(); f.frame();
     assert.equal(f.viewport.scrollTop, 1600, "new content still follows when no answer has focus");
+  } finally { f.cleanup?.(); }
+});
+
+test("expanding the comment composer follows the bottom while the composer has focus", () => {
+  const f = fixture();
+  try {
+    f.focus(false);
+    f.resize(); f.frame();
+    assert.equal(f.viewport.scrollTop, 1600, "composer expansion must keep the latest activity above the input");
   } finally { f.cleanup?.(); }
 });

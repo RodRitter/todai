@@ -16,7 +16,10 @@ export function useBottomScroll(active: boolean) {
       if (frame !== undefined) cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
         frame = undefined;
-        if (!node.dataset.scrollPreserving && !isConversationInputActive(node.ownerDocument)) {
+        // Inputs inside the feed keep their position. The external composer must
+        // still allow the feed to follow when its expansion shrinks the viewport.
+        const editingInFeed = node.contains(node.ownerDocument.activeElement) && isConversationInputActive(node.ownerDocument);
+        if (!node.dataset.scrollPreserving && !editingInFeed) {
           node.scrollTo({
             top: node.scrollHeight,
             behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
