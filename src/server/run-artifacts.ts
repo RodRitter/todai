@@ -1,3 +1,4 @@
+import { createImageGenerator, generateImageArtifact, imageGenerationDescription, type ImageRequest, type ImageGenerator } from "./image-generation.ts";
 import { attachmentContext, artifactImage, contentSlice, readArtifactContent, type AttachmentContext } from "./artifact-content.ts";
 import { parseFeedback, type FeedbackRequest } from "./feedback.ts";
 import { artifactPublicationPolicy } from "./artifact-policy.ts";
@@ -11,6 +12,7 @@ import { MAX_ARTIFACT_BYTES, type ArtifactInput, type ArtifactReference, type Ta
 export type RunArtifactConnection = { url: string; token: string; context: TaskArtifact[]; attachments?: AttachmentContext[] };
 const string = { type: "string" };
 const tools: { name: string; description: string; properties: Record<string, { type: string; enum?: string[]; items?: { type: string; properties?: Record<string, { type: string }>; required?: string[] }; maxItems?: number }>; required: string[] }[] = [
+  { name: "generate_image", description: imageGenerationDescription, properties: { title: string, prompt: string, transparent: { type: "boolean" } }, required: ["title", "prompt"] },
   { name: "publish_artifact", description: artifactPublicationPolicy + " Publish text, Markdown, a file (base64 bytes), or an HTTP/HTTPS link immediately. Supply artifactId to update the document. Ownership and creator come from this run. Returns a stable id; cite as [title](#artifact/ID).", properties: { title: string, description: string, type: { type: "string", enum: ["text", "markdown", "file", "link"] }, content: string, base64: string, filename: string, mediaType: string, url: string, artifactId: string }, required: ["title", "type"] },
   { name: "search_artifacts", description: "Search this workspace's artifact metadata. Content is read separately. Use archived to discover archived artifacts.", properties: { search: string, archived: { type: "boolean" } }, required: [] },
   { name: "read_artifact", description: "Read artifact metadata and up to 12000 characters of extracted text. Use read_artifact_text with nextOffset for more text, or read_artifact_image for images. External links return their URL without fetching it.", properties: { artifactId: string }, required: ["artifactId"] },
@@ -28,7 +30,7 @@ const memoryTools: typeof tools = [
 ];
 
 // A short-lived, stateless Streamable HTTP MCP server. No caller controls ownership.
-export async function openRunArtifacts(store: TaskStore, run: AgentRun, signal: AbortSignal, chat?: ChatArtifactScope) {
+export async function openRunArtifacts(store: TaskStore, run: AgentRun, signal: AbortSignal, chat?: ChatArtifactScope, generate: ImageGenerator = createImageGenerator(store)) {
   const library = new ArtifactStore(store.databasePath, run.workspaceId, chat ? undefined : run.id, chat);
   const pending: ArtifactReference[] = [];
   let feedback: FeedbackRequest | undefined;
@@ -65,6 +67,7 @@ export async function openRunArtifacts(store: TaskStore, run: AgentRun, signal: 
       case "request_feedback":
         feedback = parseFeedback(JSON.stringify({ type: "feedback_request", ...args }));
         return { requested: true, message: "Stop work and end your run. Wait for the Human answer before continuing." };
+      case "generate_image": return generateImageArtifact(args as ImageRequest, library, run.profile.name, signal, assertActive, generate);
       case "publish_artifact": {
         const { base64, artifactId: previous, ...fields } = args;
         const bytes = typeof base64 === "string" ? Buffer.from(base64, "base64") : undefined;

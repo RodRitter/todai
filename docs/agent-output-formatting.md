@@ -22,6 +22,20 @@ See the [verification report](#artifact/ARTIFACT_ID) for test cases and selected
 
 Replace `ARTIFACT_ID` with the ID returned by successful publication.
 
+## Images in comments
+
+Use `generate_image` to create an image or mockup from a title and visual prompt.
+The tool uses the installed Codex CLI and its current login. It saves one PNG as an artifact and returns its ID.
+Do not publish the generated image again. Generation requires Codex image access and remains subject to account limits.
+Task chats must have tools enabled. Memory review runs cannot generate images.
+The usage log records the Codex text call; it does not measure separate image generation charges.
+
+Publish existing images and mockups as file artifacts. Set the correct image media type and filename.
+Use a descriptive inline link, such as `[Settings mockup](#artifact/ARTIFACT_ID)`.
+Comments, task chats, and workspace chats show referenced image artifacts once in a grid below the message text and file attachments.
+Inline links and image previews open the artifact preview modal.
+Do not put image Markdown, temporary URLs, local paths, or base64 data in comment text.
+
 ## Presentation contract
 
 Apply these rules when implementing or changing output surfaces. They specify the intended presentation; adding prompt instructions alone does not implement new UI components.

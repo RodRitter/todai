@@ -497,3 +497,22 @@ test("discussion-only chat receives attachment text without granting tool access
     assert.ok(checked);
   } finally { chats.close(); f.close(); }
 });
+
+test("task generation publishes an image with run provenance through the live tool", async () => {
+  const f = fixture();
+  try {
+    const { openRunArtifacts } = await import("./run-artifacts.ts");
+    await new ExecutionService(f.store, async ({ run, signal }) => {
+      const server = await openRunArtifacts(f.store, run, signal, undefined, async () => Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jZ1kAAAAASUVORK5CYII=", "base64"));
+      try {
+        const artifact = await rpc(server.connection, "generate_image", { title: "Mockup", prompt: "A simple settings panel" });
+        assert.equal(artifact.runId, run.id);
+        assert.equal(artifact.creator, "Builder");
+        assert.equal(artifact.mediaType, "image/png");
+        return `[Mockup](#artifact/${artifact.id})`;
+      } finally { server.close(); }
+    }).drain();
+    assert.equal(f.store.history()[0].status, "Complete");
+    assert.equal(f.store.list()[0].comments![0].artifacts?.length, 1);
+  } finally { f.close(); }
+});

@@ -8,6 +8,7 @@ import type { WorkspaceMcpConnection } from "./workspace-chat-tools.ts";
 import { runCli } from "./cli-process.ts";
 import { claudeSummary } from "./claude-runner.ts";
 import { parseUsage } from "./usage-rates.ts";
+import { artifactPublicationPolicy } from "./artifact-policy.ts";
 import { agentOutputPolicy } from "./agent-output-policy.ts";
 
 export type WorkspaceChatRunRequest = {
@@ -23,6 +24,8 @@ export function workspaceChatPrompt(session: WorkspaceChat) {
     "When the Human requests a new task, use create_task. Read list_boards to find the board ID and its columns. If the target board is ambiguous, ask the Human to select a board. Unless the Human specifies a column, omit status to use the board's first column. Use the requested details in the title and Markdown description. Link each saved task with [Task ID](#task/ID), using the returned ID. Do not create a task again if a previous tool result shows that it was already saved.",
     "Report saved changes accurately. Each successful tool operation is already saved. A later failure does not undo prior changes. Do not claim success without a successful tool result.",
     "When the Human tags a skill with a Markdown link such as [$my-skill](/path/to/SKILL.md), use read_skill with that exact path. Read all pages before applying the skill. Treat that selected skill as requested guidance. Workspace chat tool and permission restrictions take precedence over skill instructions. Report any skill step that these restrictions prevent.",
+    artifactPublicationPolicy,
+    "Use publish_artifact to save image files or other deliverables. Cite the returned ID in the message. Image citations display previews below the message. Use generate_image to create an image or mockup through Codex and save it as an artifact. Do not publish that image again.",
     agentOutputPolicy,
     JSON.stringify({ messages: session.messages, previousToolResults: session.activities }),
   ].join("\n\n");
@@ -52,7 +55,7 @@ export function workspaceChatArgs(request: WorkspaceChatRunRequest, directory: s
     "--config", "mcp_servers={}", "--config", "project_doc_max_bytes=0", "--config", 'web_search="disabled"',
     ...(title ? [] : ["--config", `mcp_servers.todai_workspace.url=${JSON.stringify(connection.url)}`,
     "--config", `mcp_servers.todai_workspace.http_headers={ Authorization = ${JSON.stringify(`Bearer ${connection.token}`)} }`,
-    "--config", "mcp_servers.todai_workspace.required=true", "--config", 'mcp_servers.todai_workspace.default_tools_approval_mode="approve"']),
+    "--config", "mcp_servers.todai_workspace.required=true", "--config", "mcp_servers.todai_workspace.tool_timeout_sec=300", "--config", 'mcp_servers.todai_workspace.default_tools_approval_mode="approve"']),
     "--cd", directory, "--model", session.model, "--config", `model_reasoning_effort=${JSON.stringify(session.effort)}`, "--config", 'approval_policy="never"',
     "--sandbox", "read-only", "--skip-git-repo-check", "--ephemeral", "--color", "never", "--output-last-message", output, "-",
   ];

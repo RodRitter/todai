@@ -1,10 +1,12 @@
 "use client";
+import { CommentImageGrid } from "@/components/artifacts/comment-image-grid";
 import { FileAttachments } from "@/components/artifacts/artifact-attachments";
 import { MemoryChangePreview } from "@/components/memory/memory-preview";
 import { isHumanComment } from "@/domain/comment-author";
 
 
-import { useState, type ReactNode } from "react";
+import { artifactMentions } from "@/domain/comment-artifacts";
+import { useMemo, useState, type ReactNode } from "react";
 import type { TaskComment } from "@/domain/task";
 import { Markdown } from "@/components/ui/markdown";
 import { Bubble, BubbleContent } from "@/components/ui/bubble";
@@ -12,6 +14,12 @@ import { Message, MessageAvatar, MessageContent, MessageHeader, MessageAuthor, M
 import { Confirmation, ConfirmationStatus, QuestionnaireField } from "@/components/ui/confirmation";
 
 export function ConversationMessageBody({ message, feedback, embedded = false }: { message: Omit<TaskComment, "taskId"> & { taskId?: string }; feedback?: ReactNode; embedded?: boolean }) {
+  const references = useMemo(() => {
+    const fields = [message.body, message.recommendation ?? "", ...(message.questions?.flatMap((item) => [item.question, item.recommendation ?? ""]) ?? [])];
+    // Chat messages carry Markdown references without a comment association table.
+    const cited = fields.flatMap((field) => { try { return artifactMentions(field); } catch { return []; } });
+    return [...(message.artifacts ?? []), ...cited];
+  }, [message.body, message.recommendation, message.questions, message.artifacts]);
   const body = message.feedbackStatus ? <Confirmation layout={embedded ? "embedded" : "default"} state={message.feedbackStatus} statusPlacement={embedded ? "header" : "body"} question={<Markdown>{message.body}</Markdown>}
     recommendation={<div className="space-y-3">{message.recommendation && <Markdown>{message.recommendation}</Markdown>}{message.memoryChanges && <MemoryChangePreview changes={message.memoryChanges} />}</div>}>
     {feedback ?? (message.responseType === "questionnaire" && message.questions?.map((item, index) =>
@@ -19,7 +27,7 @@ export function ConversationMessageBody({ message, feedback, embedded = false }:
         question={<Markdown>{item.question}</Markdown>}
         recommendation={item.recommendation ? <Markdown>{item.recommendation}</Markdown> : undefined} />))}
   </Confirmation> : message.body ? <Markdown>{message.body}</Markdown> : null;
-  return <>{body}{!!message.attachments?.length && <FileAttachments references={message.attachments} />}</>;
+  return <>{body}{!!message.attachments?.length && <FileAttachments references={message.attachments} />}{!!references.length && <CommentImageGrid references={references} />}</>;
 }
 
 // Presentation changes belong here. Thread structure and chat optimism remain with their callers.

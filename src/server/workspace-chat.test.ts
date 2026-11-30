@@ -422,3 +422,47 @@ test("workspace chat reads tagged skills with pagination and rejects unrelated f
     assert.throws(() => callWorkspaceTool(f.tasks, "read_skill", { path: join(linked, "SKILL.md") }), /outside the skills directory/);
   } finally { f.close(); }
 });
+
+test("workspace chat publishes image artifacts with fixed ownership and omits file bytes from activity", async () => {
+  const f = fixture();
+  const records: import("../domain/workspace-chat.ts").WorkspaceChatActivity[] = [];
+  const server = await openWorkspaceChatTools(f.tasks, new AbortController().signal, () => {}, "turn", activity => records.push(activity));
+  try {
+    const base64 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jZ1kAAAAASUVORK5CYII=";
+    const input = { title: "Mockup", type: "file", filename: "mockup.png", mediaType: "image/png", base64 };
+    const response = await fetch(server.connection.url, { method: "POST", headers: { Authorization: `Bearer ${server.connection.token}`, "Content-Type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "publish_artifact", arguments: input } }) });
+    const result = await response.json();
+    assert.equal(result.result.isError, undefined);
+    const image = JSON.parse(result.result.content[0].text);
+    assert.equal(image.creator, "Assistant");
+    assert.equal(image.workspaceId, f.tasks.workspaceId);
+    const artifacts = new ArtifactStore(f.path, f.tasks.workspaceId);
+    try { assert.equal(artifacts.download(image.id).bytes.toString("base64"), base64); } finally { artifacts.close(); }
+    assert.equal(records.length, 2);
+    assert.equal(records[1].status, "complete");
+    assert.ok(!JSON.stringify(records).includes(base64));
+    assert.throws(() => callWorkspaceTool(f.tasks, "publish_artifact", { ...input, creator: "Human" }), /Unknown/);
+    assert.throws(() => callWorkspaceTool(f.tasks, "publish_artifact", { ...input, base64: "invalid" }), /valid base64/);
+  } finally { server.close(); f.close(); }
+});
+
+test("workspace image generation returns a saved artifact and rejects expired completion", async () => {
+  const f = fixture();
+  let active = true, expire = false;
+  const server = await openWorkspaceChatTools(f.tasks, new AbortController().signal, () => { if (!active) throw new Error("Expired"); }, "turn", () => {}, async () => {
+    if (expire) active = false;
+    return Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jZ1kAAAAASUVORK5CYII=", "base64");
+  });
+  try {
+    const call = async () => (await (await fetch(server.connection.url, { method: "POST", headers: { Authorization: `Bearer ${server.connection.token}`, "Content-Type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "generate_image", arguments: { title: "Mockup", prompt: "A settings panel" } } }) })).json()).result;
+    const result = await call();
+    assert.equal(result.isError, undefined);
+    const artifact = JSON.parse(result.content[0].text);
+    assert.equal(artifact.mediaType, "image/png");
+    assert.equal(artifact.creator, "Assistant");
+    expire = true;
+    assert.equal((await call()).isError, true);
+    const library = new ArtifactStore(f.path, f.tasks.workspaceId);
+    try { assert.equal(library.list().length, 1); } finally { library.close(); }
+  } finally { server.close(); f.close(); }
+});
