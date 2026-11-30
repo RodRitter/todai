@@ -248,7 +248,3 @@ export function memoryDocument(db: DatabaseSync, workspaceId: string): string {
   const entries = db.prepare("SELECT * FROM memory_entries WHERE workspaceId = ? AND removed = 0 ORDER BY category, title, id").all(workspaceId).map(entry);
   return memoryCategories.map((category) => `## ${category}\n\n${entries.filter((item) => item.category === category).map((item) => item.statement + (item.details ? `\n\n${item.details}` : "") + (item.scope === "See the accepted text." ? "" : `\n\nScope: ${item.scope}\n\nSource: ${item.source}`)).join("\n\n")}`.trim()).join("\n\n");
 }
-
-export function memoryChangesSummary(changes: MemoryChange[]): string {
-  return `${changes.filter((item) => item.operation === "add").length} added · ${changes.filter((item) => item.operation === "update").length} changed · ${changes.filter((item) => item.operation === "remove").length} removed`;
-}

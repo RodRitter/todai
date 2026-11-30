@@ -3,7 +3,7 @@ import type { CleanupConfirmation } from "../domain/workspace-cleanup.ts";
 import { exportMemory, importMemory } from "./memory-transfer.ts";
 import { discardWorktree, closeWorktree, openWorktree, planWorktree, validateBranchName, worktreeHead } from "./task-worktree.ts";
 import type { TaskWorktree } from "../domain/task.ts";
-import { searchMemoryEntries, readMemoryEntries, memoryContext, memoryHistory, prepareMemoryChanges, applyMemoryChanges, memoryDocument, memoryChangesSummary } from "./memory-entries.ts";
+import { searchMemoryEntries, readMemoryEntries, memoryContext, memoryHistory, prepareMemoryChanges, applyMemoryChanges, memoryDocument } from "./memory-entries.ts";
 import { readMemory, readMemorySnapshot, memoryProfile } from "./workspace-memory.ts";
 import { parseCredits } from "../domain/credit-settings.ts";
 import { UsageStore } from "./usage-store.ts";
@@ -1150,7 +1150,9 @@ export class TaskStore {
           this.db.prepare("UPDATE memory_reviews SET changes = ? WHERE runId = ?").run(JSON.stringify(changes), runId);
           this.db.prepare("INSERT INTO workspace_memory (workspaceId, revision, document, sourceTaskId, createdAt) VALUES (workspace_id(), ?, ?, ?, ?)")
             .run(this.workspaceMemory().revision + 1, memoryDocument(this.db, this.workspaceId), run.taskId, new Date().toISOString());
-          summary = `Workspace memory updated: ${memoryChangesSummary(changes)}.`;
+          summary = typeof output.summary === "string" && output.summary.trim() && output.summary.trim().length <= 600
+            ? output.summary.trim().replace(/\s*\n\s*/g, " ")
+            : "I have updated my memory with what I learned from this task.";
         } else summary = "No memory changes recorded.";
       }
       if (run.kind !== "memory" && (status === "Complete" || status === "Waiting")) {

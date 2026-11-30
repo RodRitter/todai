@@ -18,10 +18,10 @@ function setup() {
   return { store, path, directory, close: () => { store.close(); rmSync(directory, { recursive: true, force: true }); } };
 }
 function complete(store: TaskStore, id = "one") { return store.save({ id, title: "Document a release", description: "", status: "Done" }); }
-function review(store: TaskStore, changes: unknown[] = [change]) {
+function review(store: TaskStore, changes: unknown[] = [change], summary?: string) {
   const run = store.claimRun()!;
   assert.equal(run.kind, "memory");
-  store.finishRun(run.id, "Complete", JSON.stringify({ changes }));
+  store.finishRun(run.id, "Complete", JSON.stringify({ changes, summary }));
   return store.list().find((task) => task.id === run.taskId)!;
 }
 
@@ -30,11 +30,14 @@ test("completion queues one review and records memory automatically without movi
   try {
     const task = complete(f.store); f.store.save(task);
     assert.equal(f.store.history().length, 1);
-    const reviewed = review(f.store);
+    const summary = "I will remember how this workspace defines a release so I can use the term consistently.";
+    const reviewed = review(f.store, [change], summary);
     assert.equal(reviewed.status, "Done");
     assert.equal(reviewed.agentStatus, "Complete");
     assert.equal(reviewed.comments!.at(-1)!.feedbackStatus, null);
-    assert.match(reviewed.comments!.at(-1)!.body, /1 added/);
+    assert.equal(reviewed.comments!.at(-1)!.body, summary);
+    assert.equal(f.store.history()[0].summary, summary);
+    assert.equal(reviewed.comments!.at(-1)!.memoryChanges!.length, 1);
     assert.equal(f.store.searchMemory().total, 1);
     assert.equal(f.store.workspaceMemory().revision, 1);
     const reopened = new TaskStore(f.path);

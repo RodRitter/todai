@@ -60,7 +60,7 @@ test("one completed-task review records more than 20 useful memories", () => {
     store.finishRun(run.id, "Complete", JSON.stringify({ changes }));
     assert.equal(store.searchMemory().total, 45);
     assert.equal(store.searchMemory("", 40).entries.length, 5);
-    assert.match(store.list().find((task) => task.id === "many-memories")!.comments!.at(-1)!.body, /45 added/);
+    assert.equal(store.list().find((task) => task.id === "many-memories")!.comments!.at(-1)!.body, "I have updated my memory with what I learned from this task.");
   } finally { store.close(); }
 });
 
@@ -106,7 +106,7 @@ test("automatic memory updates are atomic, reject stale revisions, and support r
       return store.list().find((task) => task.id === taskId)!.comments!.at(-1)!;
     };
     const first = review("one", [addition]);
-    assert.match(first.body, /1 added/);
+    assert.equal(first.body, "I have updated my memory with what I learned from this task.");
     assert.equal(first.feedbackStatus, null);
     review("two", [{ ...addition, title: "Checks", statement: "Run checks." }]);
     const current = store.searchMemory("toast").entries[0];
