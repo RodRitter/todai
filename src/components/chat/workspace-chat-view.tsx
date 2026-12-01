@@ -43,9 +43,8 @@ export function WorkspaceChatView(props: WorkspaceChatViewProps) {
     </aside>
     <section aria-label="Workspace chat" className="mx-auto flex min-h-0 w-full min-w-0 max-w-4xl flex-1 flex-col gap-4 p-4 md:p-8">
       {failed && <Button variant="outline" onClick={onRetry}>Retry loading chat</Button>}
-      {session ? <WorkspaceConversation key={session.id} {...props} session={session} /> : !loading && <div className="flex flex-1 flex-col items-center justify-center gap-4">
-        <h2>Start a workspace conversation</h2><p>Ask a question or manage agents, boards, and columns.</p><Button onClick={onCreate} disabled={busy}><Plus />New chat</Button>
-      </div>}
+      {session ? <WorkspaceConversation key={session.id} {...props} session={session} /> : !loading && <ConversationEmptyState variant="workspace-chat"
+        action={<Button onClick={onCreate} disabled={busy}><Plus />New chat</Button>} />}
     </section>
   </main></TooltipProvider>;
 }

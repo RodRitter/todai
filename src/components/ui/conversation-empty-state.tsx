@@ -1,6 +1,7 @@
 import { MessageCircleDashed } from "lucide-react";
+import type { ReactNode } from "react";
 
-export function ConversationEmptyState({ variant }: { variant: "comments" | "chat" | "workspace-chat" }) {
+export function ConversationEmptyState({ variant, action }: { variant: "comments" | "chat" | "workspace-chat"; action?: ReactNode }) {
   const chat = variant === "chat";
   const workspaceChat = variant === "workspace-chat";
   return <div data-slot="conversation-empty-state" className="flex min-h-64 flex-col items-center justify-center gap-4 px-6 py-8 text-center">
@@ -17,5 +18,6 @@ export function ConversationEmptyState({ variant }: { variant: "comments" | "cha
       </p>}
       {chat && <p className="text-xs leading-5 text-muted-foreground">Agents reply only when your message needs a response.</p>}
     </div>
+    {action}
   </div>;
 }

@@ -32,6 +32,21 @@ export const Dark: Story = { ...ToolResults, globals: { theme: "dark" } };
 export const EmptyNarrow: Story = { decorators: [(Story) => <div className="max-w-sm"><Story /></div>] };
 export const EmptyDark: Story = { globals: { theme: "dark" } };
 
+export const NoConversations: Story = {
+  args: { chats: [], session: null },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const workspace = within(canvas.getByRole("region", { name: "Workspace chat" }));
+    await expect(workspace.getByRole("heading", { name: "Start a conversation" })).toBeVisible();
+    await expect(workspace.getByText("Ask a question or manage agents, boards, and columns.")).toBeVisible();
+    await userEvent.click(workspace.getByRole("button", { name: "New chat" }));
+    await expect(args.onCreate).toHaveBeenCalled();
+  },
+};
+export const NoConversationsNarrow: Story = { ...NoConversations, decorators: [(Story) => <div className="max-w-sm"><Story /></div>] };
+export const NoConversationsDark: Story = { ...NoConversations, globals: { theme: "dark" } };
+export const CreatingConversation: Story = { args: { chats: [], session: null, busy: true } };
+
 export const EffortSelection: Story = { play: async ({ canvasElement, args }) => {
   const canvas = within(canvasElement);
   await userEvent.click(canvas.getByRole("button", { name: "Effort: medium" }));
