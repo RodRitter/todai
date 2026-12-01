@@ -668,6 +668,43 @@ export const ChatCount: Story = {
 };
 export const ChatCountDark: Story = { ...ChatCount, globals: { theme: "dark" } };
 
+export const ArchiveTask: Story = {
+  args: { open: true, task: exampleTasks[3], onDelete: fn().mockResolvedValue(undefined) },
+  play: async ({ canvasElement, args }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(body.getByRole("button", { name: "Task actions" }));
+    await userEvent.click(body.getByRole("menuitem", { name: "Archive task" }));
+    const prompt = within(await body.findByRole("dialog", { name: "Archive task?" }));
+    await expect(prompt.getByRole("button", { name: "Cancel" })).toHaveFocus();
+    await userEvent.click(prompt.getByRole("button", { name: "Archive task" }));
+    await waitFor(() => expect(args.onDelete).toHaveBeenCalledTimes(1));
+    await expect(args.onDelete).toHaveBeenCalledWith(args.task!.id);
+    await waitFor(() => expect(args.onOpenChange).toHaveBeenCalledWith(false));
+    await waitFor(() => expect(body.queryByRole("dialog")).not.toBeInTheDocument());
+  },
+};
+
+export const ArchiveFailureRetry: Story = {
+  args: {
+    open: true,
+    task: exampleTasks[3],
+    onDelete: fn().mockRejectedValueOnce(new Error("Archive failed")).mockResolvedValue(undefined),
+  },
+  play: async ({ canvasElement, args }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(body.getByRole("button", { name: "Task actions" }));
+    await userEvent.click(body.getByRole("menuitem", { name: "Archive task" }));
+    const prompt = within(await body.findByRole("dialog", { name: "Archive task?" }));
+    await userEvent.click(prompt.getByRole("button", { name: "Archive task" }));
+    await body.findByText("Could not confirm the task was archived. Try again or reload to check.");
+    await expect(args.onOpenChange).not.toHaveBeenCalled();
+    await expect(prompt.getByRole("button", { name: "Archive task" })).toBeEnabled();
+    await userEvent.click(prompt.getByRole("button", { name: "Archive task" }));
+    await waitFor(() => expect(args.onDelete).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(body.queryByRole("dialog")).not.toBeInTheDocument());
+  },
+};
+
 export const ResetTask: Story = {
   args: { open: true, task: exampleTasks[3], onReset: fn().mockResolvedValue(undefined) },
   play: async ({ canvasElement, args }) => {

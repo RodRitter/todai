@@ -229,7 +229,10 @@ function TaskEditorSession({
       });
       draftId.current = null;
       setSelectedStatus(null);
-      if (deleting) onOpenChange(false);
+      if (deleting) {
+        setConfirmDelete(false);
+        onOpenChange(false);
+      }
     } catch {
       /* Keep the draft open; notifyOperation reports the failure. */
     } finally {
