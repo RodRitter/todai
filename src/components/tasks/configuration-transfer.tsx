@@ -5,6 +5,7 @@ import { useId, useRef, useState, type ReactNode } from "react";
 import { Download, Upload, FolderIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { notifyOperation, toast } from "@/components/ui/toast";
 import { SettingField } from "@/components/ui/setting-field";
@@ -42,6 +43,7 @@ export function ConfigurationTransfer({ onImported, scope = "all", boardId, disa
   const [operation, setOperation] = useState<"export" | "import">("export");
   const [mode, setMode] = useState<Mode>("both");
   const [agents, setAgents] = useState<string[]>([]);
+  const [excludeMemories, setExcludeMemories] = useState(false);
   const [memory, setMemory] = useState<string[]>([]);
   const [columns, setColumns] = useState<string[]>([]);
   const [columnMode, setColumnMode] = useState<"add" | "replace" | null>(null);
@@ -59,6 +61,7 @@ export function ConfigurationTransfer({ onImported, scope = "all", boardId, disa
     setSource(data);
     setOperation(operation);
     setMode("both");
+    setExcludeMemories(false);
     setMemory(data.memory?.entries.map((entry) => entry.id) ?? []);
     setAgents(data.agents.map((agent) => agent.id));
     setColumns(data.columns.map((column) => column.id));
@@ -85,12 +88,20 @@ export function ConfigurationTransfer({ onImported, scope = "all", boardId, disa
   const selected = source && selectConfiguration(source,
     operation === "export" || mode !== "columns" ? agents : [],
     operation === "export" ? source.columns.map((column) => column.id) : mode === "agents" ? [] : columns,
-    memory);
+    operation === "export" && excludeMemories ? [] : memory);
 
   const conflicts = operation === "import" && selected && existing ? [
     ...selected.agents.filter((agent) => existing.agents.some((item) => item.id === agent.id)).map((agent) => `Agent: ${agent.name} (${agent.id})`),
     ...selected.columns.filter((column) => existing.columns.some((item) => item.id === column.id)).map((column) => `Column: ${column.name} (${column.id})`),
   ] : [];
+
+  const memoryExportOption = (
+    <Label htmlFor={`${id}-exclude-memories`}>
+      <input id={`${id}-exclude-memories`} type="checkbox" checked={excludeMemories} disabled={busy}
+        onChange={(event) => setExcludeMemories(event.target.checked)} />
+      Exclude memories
+    </Label>
+  );
 
   const selection = source && selected && !source.boards && (
         <fieldset disabled={busy} className="space-y-4 rounded-lg border p-4">
@@ -111,7 +122,8 @@ export function ConfigurationTransfer({ onImported, scope = "all", boardId, disa
             {(operation === "export" || mode !== "columns") && <Selection title="Agents" items={source.agents.map((agent) => ({ id: agent.id, label: agent.name }))} selected={agents} onChange={setAgents} />}
             {operation === "import" && mode !== "agents" && <Selection title="Columns" items={source.columns.map((column) => ({ id: column.id, label: column.name, detail: column.id }))} selected={columns} onChange={setColumns} />}
           </div>
-          {source.memory && <Selection title="Memory" items={source.memory.entries.map((entry) => ({ id: entry.id, label: entry.title }))} selected={memory} onChange={setMemory} />}
+          {operation === "export" && memoryExportOption}
+          {source.memory && !(operation === "export" && excludeMemories) && <Selection title="Memory" items={source.memory.entries.map((entry) => ({ id: entry.id, label: entry.title }))} selected={memory} onChange={setMemory} />}
 
           {operation === "import" && selected.columns.length > 0 && (
             <fieldset className="space-y-2">
@@ -207,8 +219,9 @@ export function ConfigurationTransfer({ onImported, scope = "all", boardId, disa
           const [data, workspaces] = await Promise.all([configurationApi.exportWorkspace(), workspaceApi.list()]);
           const workspace = workspaces.find((workspace) => workspace.id === selectedWorkspaceId());
           if (!workspace) throw new Error("Could not find the workspace title. Reload the page and try again.");
-          downloadConfiguration(data, exportFilename("workspace", workspace.name));
-        }, true)}><Download aria-hidden="true" />Export workspace</Button>}
+          prepare(data, "export");
+          setWorkspaceName(workspace.name);
+        })}><Download aria-hidden="true" />Export workspace</Button>}
 
       </div>}
       {scope !== "board" && (scope !== "all" ? <Dialog open={importOpen} onOpenChange={open => { if (!pending.current) setImportOpen(open); }}>
@@ -220,8 +233,21 @@ export function ConfigurationTransfer({ onImported, scope = "all", boardId, disa
       </Dialog> : importControls)}
       <DialogContent aria-describedby={undefined} size="wide" closeDisabled={busy} onEscapeKeyDown={(event) => { if (busy) event.preventDefault(); }} onInteractOutside={(event) => { if (busy) event.preventDefault(); }}>
         <DialogHeader>
-          <DialogTitle>Export board configuration</DialogTitle>
+          <DialogTitle>{source?.boards ? "Export workspace" : "Export board configuration"}</DialogTitle>
         </DialogHeader>
+        {operation === "export" && source?.boards && <div className="space-y-4">
+          {memoryExportOption}
+          <p className="text-sm text-muted-foreground">Exclude memories and their saved source tasks and artifacts from this file.</p>
+          <div className="flex gap-2">
+            <Button disabled={busy} onClick={() => run(async () => {
+              const data = { ...source };
+              if (excludeMemories) delete data.memory;
+              downloadConfiguration(data, exportFilename("workspace", workspaceName));
+              setSource(null);
+            }, true)}>Export workspace</Button>
+            <Button variant="ghost" disabled={busy} onClick={() => setSource(null)}>Cancel</Button>
+          </div>
+        </div>}
         {operation === "export" && selection}
       </DialogContent>
     </section>

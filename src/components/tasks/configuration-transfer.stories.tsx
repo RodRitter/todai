@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
+import { selectedWorkspaceId } from "@/lib/workspace-fetch";
 import { ConfigurationTransfer } from "./configuration-transfer";
 import type { Configuration } from "@/domain/configuration";
 
@@ -14,6 +15,7 @@ const meta = {
   beforeEach: () => {
     const original = globalThis.fetch;
     globalThis.fetch = async (input, options) => {
+      if (String(input) === "/api/workspaces") return Response.json([{ id: selectedWorkspaceId(), name: "Example workspace" }]);
       if (String(input).startsWith("/api/directories")) return Response.json([]);
       if (String(input) === "/api/boards") return Response.json([
         { id: "planning", name: "Planning", description: "", columns: ["Ready"] },
@@ -21,6 +23,7 @@ const meta = {
       ]);
       if (String(input).startsWith("/api/configuration")) {
         if (options?.method === "POST") return Response.json({ agents: 0, columns: 0, assignments: 0, memory: 1 });
+        if (String(input).includes("scope=workspace")) return Response.json({ ...configuration, boards: [{ id: "planning", name: "Planning", columns: [{ id: "ready", name: "Ready" }], assignments: [] }], defaultBoardId: "planning" });
         const boardId = new Headers(options?.headers).get("X-Todai-Board");
         if (boardId === "planning") return Response.json({ ...configuration, columns: [{ id: "ready", name: "Ready" }] });
         if (boardId === "delivery") return Response.json({ ...configuration, columns: [{ id: "build", name: "Build" }, { id: "ship", name: "Ship" }] });
@@ -147,3 +150,40 @@ export const WorkspaceActions: Story = {
 export const BoardAction: Story = { args: { scope: "board" } };
 
 export const WorkspaceActionsDark: Story = { args: { scope: "workspace" }, globals: { theme: "dark" } };
+
+export const ExcludeWorkspaceMemories: Story = {
+  args: { scope: "workspace" },
+  beforeEach: ChooseBoard.beforeEach,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Export workspace" }));
+    let dialog = within(await within(document.body).findByRole("dialog"));
+    await expect(dialog.getByRole("checkbox", { name: "Exclude memories" })).not.toBeChecked();
+    await userEvent.click(dialog.getByRole("checkbox", { name: "Exclude memories" }));
+    await userEvent.click(dialog.getByRole("button", { name: "Export workspace" }));
+    await expect(downloaded).not.toBeNull();
+    const data = JSON.parse(await downloaded!.text());
+    await expect(data).not.toHaveProperty("memory");
+    await expect(data.boards[0].name).toBe("Planning");
+    await expect(data.defaultBoardId).toBe("planning");
+    await expect(downloadedFilename).toBe("todai-workspace-example_workspace.json");
+    await userEvent.click(canvas.getByRole("button", { name: "Export workspace" }));
+    dialog = within(await within(document.body).findByRole("dialog"));
+    await expect(dialog.getByRole("checkbox", { name: "Exclude memories" })).not.toBeChecked();
+    await userEvent.click(dialog.getByRole("button", { name: "Export workspace" }));
+    await expect(JSON.parse(await downloaded!.text()).memory).toEqual(configuration.memory);
+  },
+};
+export const ExcludeWorkspaceMemoriesDark: Story = { ...ExcludeWorkspaceMemories, globals: { theme: "dark" } };
+
+export const ExcludeBoardMemories: Story = {
+  beforeEach: ChooseBoard.beforeEach,
+  play: async ({ canvasElement }) => {
+    await userEvent.click(within(canvasElement).getByRole("button", { name: "Export board" }));
+    const dialog = within(await within(document.body).findByRole("dialog"));
+    await userEvent.click(dialog.getByRole("checkbox", { name: "Exclude memories" }));
+    await expect(dialog.getByRole("status")).toHaveTextContent("0 memory entries selected");
+    await userEvent.click(dialog.getByRole("button", { name: "Export selected" }));
+    await expect(JSON.parse(await downloaded!.text())).not.toHaveProperty("memory");
+  },
+};
