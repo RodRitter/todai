@@ -79,3 +79,6 @@ export const SmallVerticalFade: Story = {
   },
 };
 export const SmallVerticalFadeDark: Story = { ...SmallVerticalFade, globals: { theme: "dark" } };
+
+export const StableScrollbarGutter: Story = { ...Vertical, args: { ...Vertical.args, scrollbarGutter: "stable" } };
+export const StableScrollbarGutterShortContent: Story = { args: { ...ShortContent.args, scrollbarGutter: "stable" } };

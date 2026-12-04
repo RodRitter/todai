@@ -833,12 +833,13 @@ export const ReplyGutter: Story = {
     await expect(thread.contains(input)).toBe(false);
     await expect(input.getBoundingClientRect().top).toBeGreaterThanOrEqual(thread.getBoundingClientRect().bottom);
     const composer = input.closest('[data-slot="message-reply-composer"]')!;
-    const curve = getComputedStyle(composer, "::before");
+    const inputContainer = composer.querySelector<HTMLElement>('[data-slot="message-reply-input"]')!;
+    const curve = getComputedStyle(inputContainer, "::before");
     await expect(curve.borderLeftWidth).toBe("1px");
     await expect(curve.borderBottomWidth).toBe("1px");
     await expect(curve.borderBottomLeftRadius).toBe("8px");
     await expect(curve.borderLeftColor).toBe(gutter.borderLeftColor);
-    await expect(composer.getBoundingClientRect().top + parseFloat(curve.top)).toBe(thread.getBoundingClientRect().bottom);
+    await expect(inputContainer.getBoundingClientRect().top + parseFloat(curve.top)).toBe(thread.getBoundingClientRect().bottom);
   },
 };
 export const ReplyGutterDark: Story = { ...ReplyGutter, globals: { theme: "dark" } };
@@ -1023,7 +1024,11 @@ export const LiveExecutionActivity: Story = {
   args: { taskId: "activity-task", agentStatus: "Running", comments: [], loadActivity: async () => [activityRun] },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(await canvas.findByText("Running tests")).toBeVisible();
+    const trigger = await canvas.findByRole("button", { name: /^Builder is working/ });
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await expect(canvas.getByText("Running tests")).not.toBeVisible();
+    await userEvent.click(trigger);
+    await expect(canvas.getByText("Running tests")).toBeVisible();
     await expect(canvas.getByText("Checked memories for the sign-in page")).toBeVisible();
     await expect(canvas.queryByText("Run history")).not.toBeInTheDocument();
     await expect(canvas.queryByText(/runInBand|Raw CLI output/)).not.toBeInTheDocument();
@@ -1058,6 +1063,7 @@ export const ExecutionUpdatesLive: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByRole("button", { name: /^Builder is working/ }));
     await expect(await canvas.findByText("Checking memories for the sign-in page")).toBeVisible();
     await waitFor(() => expect(canvas.getByText("Running tests")).toBeVisible(), { timeout: 3000 });
     await expect(canvas.getByText("Created a worktree")).toBeVisible();
@@ -1070,6 +1076,7 @@ export const RecentExecutionSteps: Story = {
   }] },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByRole("button", { name: /^Builder is working/ }));
     await expect(await canvas.findByText("12+ more")).toBeVisible();
     await expect(canvas.queryByText("file-11.md")).not.toBeInTheDocument();
     await expect(canvas.getByText("file-12.md")).toBeVisible();
@@ -1084,6 +1091,7 @@ export const NamedToolActivity: Story = {
   ] }] },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    await userEvent.click(await canvas.findByRole("button", { name: /^Builder is working/ }));
     await expect(await canvas.findByText("myfile.md")).toBeVisible();
     await expect(canvas.getByText("myfile.md").tagName).toBe("CODE");
     await expect(canvas.getByText("my_tool").parentElement).toHaveTextContent("Used my_tool tool");
@@ -1092,24 +1100,22 @@ export const NamedToolActivity: Story = {
 };
 
 export const RunningTraceScroll: Story = {
-  args: { ...LiveExecutionActivity.args, embedded: true,
+  args: { ...LiveExecutionActivity.args, embedded: true, onPostComment: fn(),
     comments: Array.from({ length: 8 }, (_, index) => ({ id: `scroll-${index}`, taskId: "activity-task", authorName: "Human", body: `Earlier message ${index}`, createdAt: "2026-11-24T09:00:00Z" })),
   },
   decorators: [(Story) => <div className="flex h-80 flex-col"><Story /></div>],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const trigger = await canvas.findByRole("button", { name: /^Builder is working/ });
-    const viewport = canvasElement.querySelector<HTMLElement>('[data-slot="scroll-area-viewport"]')!;
-    const trace = trigger.closest<HTMLElement>('[data-slot="trace-collapsible"]')!;
+    const composer = canvasElement.querySelector<HTMLElement>('[data-slot="conversation-composer"]')!;
+    await expect(composer).toContainElement(trigger);
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await expect(canvas.getByText("Running tests")).not.toBeVisible();
     await userEvent.click(trigger);
-    await waitFor(() => expect(viewport.dataset.scrollPreserving).toBeUndefined());
-    const top = viewport.scrollTop;
-    const height = trace.getBoundingClientRect().height;
+    await expect(canvas.getByText("Running tests")).toBeVisible();
+    await expect(canvas.getByRole("textbox", { name: "Your message" })).toBeVisible();
     await userEvent.click(trigger);
-    await waitFor(() => expect(viewport.dataset.scrollPreserving).toBeUndefined());
-    const growth = trace.getBoundingClientRect().height - height;
-    await expect(growth).toBeGreaterThan(0);
-    await expect(Math.abs(viewport.scrollTop - Math.min(top + growth, viewport.scrollHeight - viewport.clientHeight))).toBeLessThan(2);
+    await expect(canvas.getByText("Running tests")).not.toBeVisible();
     const icon = trigger.querySelector<HTMLElement>('[data-slot="trace-icon"]')!;
     await expect(icon).toHaveClass("animate-spin");
   },
@@ -1290,3 +1296,118 @@ export const ComposerExpansionNarrow: Story = {
   decorators: ScrollControlsNarrow.decorators,
 };
 export const ComposerExpansionDark: Story = { ...ComposerExpansionKeepsLatestVisible, globals: { theme: "dark" } };
+
+export const ReplyExecutionActivity: Story = {
+  args: {
+    ...LiveExecutionActivity.args,
+    embedded: true,
+    onPostComment: fn(),
+    comments: [
+      { id: "reply-root", taskId: "activity-task", authorName: "Builder", body: "Review the changes.", createdAt: "2026-11-24T09:00:00Z" },
+      { id: "reply-request", parentCommentId: "reply-root", taskId: "activity-task", authorName: "Human", body: "Update the tests.", createdAt: "2026-11-24T09:01:00Z" },
+      { id: "other-root", taskId: "activity-task", authorName: "Builder", body: "Another thread.", createdAt: "2026-11-24T08:00:00Z" },
+      { id: "other-reply", parentCommentId: "other-root", taskId: "activity-task", authorName: "Human", body: "Thank you.", createdAt: "2026-11-24T08:01:00Z" },
+    ],
+    loadActivity: async () => [{ ...activityRun, commentId: "reply-request" }],
+  },
+  decorators: [(Story) => <div className="flex h-160 flex-col"><Story /></div>],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await waitFor(() => expect(canvas.getAllByRole("button", { name: /^Builder is working/ })).toHaveLength(2));
+    const replyComposer = canvasElement.querySelector<HTMLElement>('#comment-reply-root [data-slot="message-reply-composer"]')!;
+    const replyTrigger = within(replyComposer).getByRole("button", { name: /^Builder is working/ });
+    const mainComposer = canvasElement.querySelector<HTMLElement>('[data-slot="conversation-composer"]')!;
+    const mainTrigger = within(mainComposer).getByRole("button", { name: /^Builder is working/ });
+    await expect(replyTrigger).toHaveAttribute("aria-expanded", "false");
+    await expect(replyTrigger.querySelector('[data-slot="trace-line"]')).toHaveClass("text-xs");
+    await expect(canvasElement.querySelector('#comment-other-root [data-slot="message-reply-composer"] [data-slot="trace"]')).toBeNull();
+    const checkGutter = async () => {
+      const activity = replyComposer.querySelector<HTMLElement>('[data-slot="message-reply-activity"]')!;
+      const input = replyComposer.querySelector<HTMLElement>('[data-slot="message-reply-input"]')!;
+      const line = getComputedStyle(activity, "::before");
+      const curve = getComputedStyle(input, "::before");
+      await expect(activity.getBoundingClientRect().left).toBe(input.getBoundingClientRect().left);
+      await expect(line.borderLeftWidth).toBe("1px");
+      await expect(line.bottom).toBe("0px");
+      await expect(activity.getBoundingClientRect().bottom).toBe(input.getBoundingClientRect().top);
+      await expect(curve.top).toBe("0px");
+      await expect(Math.abs(parseFloat(curve.bottom) - input.getBoundingClientRect().height / 2)).toBeLessThan(1);
+    };
+    await checkGutter();
+    replyTrigger.focus();
+    await userEvent.keyboard("{Enter}");
+    await expect(within(replyComposer).getByText("Running tests")).toBeVisible();
+    await expect(mainTrigger).toHaveAttribute("aria-expanded", "false");
+    await checkGutter();
+    await userEvent.click(replyTrigger);
+    await expect(within(replyComposer).getByText("Running tests")).not.toBeVisible();
+  },
+};
+export const ReplyExecutionActivityDark: Story = { ...ReplyExecutionActivity, globals: { theme: "dark" } };
+export const QueuedReplyActivity: Story = {
+  ...ReplyExecutionActivity,
+  args: { ...ReplyExecutionActivity.args, agentStatus: "Queued", loadActivity: async () => [{ ...activityRun, commentId: "reply-request", status: "Queued" }] },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await waitFor(() => expect(canvas.getAllByRole("button", { name: /^Builder is queued/ })).toHaveLength(2));
+    for (const trigger of canvas.getAllByRole("button", { name: /^Builder is queued/ })) {
+      await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    }
+  },
+};
+
+export const ReplyActivityBeforeHistory: Story = {
+  args: { ...ReplyExecutionActivity.args, comments: [ReplyExecutionActivity.args!.comments![0]], agentStatus: "Complete" },
+  render: function PendingReply(args) {
+    const [sent, setSent] = useState(false);
+    const [loadActivity] = useState(() => async () => []);
+    return <>
+      <Button onClick={() => setSent(true)}>Queue reply</Button>
+      <TaskComments {...args} loadActivity={loadActivity} agentStatus={sent ? "Queued" : "Complete"}
+        comments={sent ? ReplyExecutionActivity.args!.comments : args.comments} />
+    </>;
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Queue reply" }));
+    await waitFor(() => expect(canvas.getAllByRole("button", { name: /^Agent is queued/ })).toHaveLength(2));
+    const composer = canvasElement.querySelector<HTMLElement>('#comment-reply-root [data-slot="message-reply-composer"]')!;
+    await expect(within(composer).getByRole("button", { name: /^Agent is queued/ })).toHaveAttribute("aria-expanded", "false");
+  },
+};
+
+
+export const CommentHeaderSpacing: Story = {
+  ...BusyDiscussion,
+  args: { ...BusyDiscussion.args, embedded: true },
+  decorators: [(Story) => <div className="flex h-160 flex-col"><Story /></div>],
+  play: async ({ canvasElement }) => {
+    const viewport = canvasElement.querySelector<HTMLElement>('[data-slot="scroll-area-viewport"]')!;
+    viewport.scrollTop = 0;
+    const header = canvasElement.querySelector<HTMLElement>('[data-slot="message"] [data-slot="card"]')!;
+    const reply = canvasElement.querySelector<HTMLElement>('[data-slot="message-reply"] [data-slot="card"]')!;
+    await expect(header.getBoundingClientRect().top - viewport.getBoundingClientRect().top).toBeGreaterThanOrEqual(8);
+    await expect(getComputedStyle(reply).backgroundColor).not.toBe(getComputedStyle(header).backgroundColor);
+  },
+};
+export const CommentHeaderSpacingDark: Story = { ...CommentHeaderSpacing, globals: { theme: "dark" } };
+
+
+export const CommentScrollbarClearance: Story = {
+  ...CommentHeaderSpacing,
+  decorators: [(Story) => <div className="flex h-80 w-80 flex-col"><Story /></div>],
+  play: async ({ canvasElement }) => {
+    const viewport = canvasElement.querySelector<HTMLElement>('[data-slot="scroll-area-viewport"]')!;
+    const scrollbar = canvasElement.querySelector<HTMLElement>('[data-slot="scroll-area-scrollbar"]')!;
+    await expect(viewport.scrollHeight).toBeGreaterThan(viewport.clientHeight);
+    for (const header of canvasElement.querySelectorAll<HTMLElement>('[data-variant="comment-header"]')) {
+      await expect(scrollbar.getBoundingClientRect().left - header.getBoundingClientRect().right).toBeGreaterThanOrEqual(4);
+    }
+    const header = canvasElement.querySelector<HTMLElement>('[data-variant="comment-header"]')!;
+    const width = header.getBoundingClientRect().width;
+    viewport.scrollTop = 100;
+    await waitFor(() => expect(viewport.scrollTop).toBeGreaterThan(0));
+    await expect(header.getBoundingClientRect().width).toBe(width);
+  },
+};
+export const CommentScrollbarClearanceDark: Story = { ...CommentScrollbarClearance, globals: { theme: "dark" } };

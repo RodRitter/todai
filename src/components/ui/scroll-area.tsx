@@ -9,11 +9,12 @@ type ScrollAreaProps = Omit<React.ComponentProps<typeof ScrollAreaPrimitive.Root
   orientation?: "vertical" | "horizontal" | "both";
   fade?: "none" | "bottom" | "vertical";
   fadeSize?: "sm" | "default";
+  scrollbarGutter?: "overlay" | "stable";
   variant?: "default" | "table" | "code" | "modal" | "preview";
   viewportProps?: Omit<React.ComponentProps<typeof ScrollAreaPrimitive.Viewport>, "className" | "children">;
 };
 
-function ScrollArea({ className, children, orientation = "vertical", fade = "none", fadeSize = "default", variant = "default", viewportProps, ...props }: ScrollAreaProps) {
+function ScrollArea({ className, children, orientation = "vertical", fade = "none", fadeSize = "default", variant = "default", scrollbarGutter = "overlay", viewportProps, ...props }: ScrollAreaProps) {
   return (
     <ScrollAreaPrimitive.Root data-slot="scroll-area" className={cn(
       "relative flex min-h-0 min-w-0 flex-col overflow-hidden",
@@ -36,6 +37,7 @@ function ScrollArea({ className, children, orientation = "vertical", fade = "non
           orientation === "vertical" ? "min-w-0!" : "w-max min-w-full!",
           variant === "modal" && "grid gap-4 p-4",
           variant === "preview" && "grid gap-6 px-6 pb-6 sm:px-8 sm:pb-8",
+          scrollbarGutter === "stable" && orientation !== "horizontal" && "pr-4",
         )}>{children}</ScrollAreaPrimitive.Content>
       </ScrollAreaPrimitive.Viewport>
       {orientation !== "horizontal" && <ScrollBar />}

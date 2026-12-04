@@ -7,18 +7,18 @@ import { runDuration } from "@/domain/run-duration";
 import { activityLabel } from "@/domain/activity-summary";
 import { Trace, TraceCollapsible, TraceCollapsibleContent, TraceCollapsibleTrigger, TraceIcon, TraceLine, TraceTitle, TraceCode, TraceDuration, runningTraceStepLimit } from "@/components/ui/trace";
 
-export function RunActivity({ activity, running, agentName, queued = false, startedAt, finishedAt, active = true }: { activity: Activity[]; running: boolean; agentName?: string; queued?: boolean; startedAt?: string | null; finishedAt?: string | null; active?: boolean }) {
+export function RunActivity({ activity, running, agentName, queued = false, startedAt, finishedAt, active = true, variant = "default" }: { variant?: "default" | "compact"; activity: Activity[]; running: boolean; agentName?: string; queued?: boolean; startedAt?: string | null; finishedAt?: string | null; active?: boolean }) {
   const hiddenCount = running ? Math.max(0, activity.length - runningTraceStepLimit) : 0;
   const visibleActivity = activity.slice(hiddenCount);
-  const [open, setOpen] = useState<boolean>();
+  const [open, setOpen] = useState(false);
   const status = running ? "running" : queued ? "pending" : "complete";
   const Icon = running ? LoaderCircle : queued ? Clock : List;
   const count = `${activity.length} ${activity.length === 1 ? "step" : "steps"}`;
   const summary = queued ? `${agentName ?? "Agent"} is queued` : running ? `${agentName ?? "Agent"} is working` : count;
   return <Trace>
-    <TraceCollapsible open={open ?? running} onOpenChange={setOpen} scrollBehavior={running ? "follow-expansion" : "preserve"}>
-      <TraceCollapsibleTrigger>
-        <TraceLine status={status}>
+    <TraceCollapsible open={open} onOpenChange={setOpen} scrollBehavior={running ? "follow-expansion" : "preserve"}>
+      <TraceCollapsibleTrigger size={variant === "compact" ? "xs" : "sm"}>
+        <TraceLine size={variant === "compact" ? "xs" : "sm"} status={status}>
           <TraceIcon motion={running ? "spin" : "none"}><Icon /></TraceIcon>
           <TraceTitle>{summary}</TraceTitle>
           <RunDuration startedAt={startedAt} finishedAt={finishedAt} running={running} active={active} />

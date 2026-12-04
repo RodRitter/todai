@@ -39,7 +39,7 @@ test("run history is workspace-scoped and exposes only display data in newest-fi
     assert.equal(history[1].activity[0].detail, "Tests passed.");
     assert.equal(history[1].activity[0].toolName, "Bash");
     assert.deepEqual(history[0].activity, []);
-    assert.deepEqual(Object.keys(history[1]).sort(), ["id", "agentName", "status", "createdAt", "startedAt", "finishedAt", "summary", "activity"].sort());
+    assert.deepEqual(Object.keys(history[1]).sort(), ["id", "agentId", "agentName", "status", "createdAt", "startedAt", "finishedAt", "summary", "activity"].sort());
     assert.equal(GET(request()).status, 400);
     assert.deepEqual(await GET(request(store.workspaceId, "missing")).json(), []);
     const other = store.createWorkspace("Other", directory);

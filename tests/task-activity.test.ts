@@ -31,7 +31,7 @@ test("live Activity renders ordered summaries without a history accordion or com
   const html = renderToStaticMarkup(createElement(loaded.exports.TaskComments, { taskId: "task", agentStatus: "Running" }));
   assert.match(html, /Builder is working/);
   assert.equal((html.match(/animate-spin motion-reduce:animate-none/g) ?? []).length, 2);
-  assert.match(html, /aria-expanded="true"/);
+  assert.match(html, /aria-expanded="false"/);
   assert.match(html, /Running tests/);
   assert.ok(html.indexOf("Checked memories for sign-in") < html.indexOf("Created a worktree"));
   assert.ok(html.indexOf("Created a worktree") < html.indexOf("Running tests"));
@@ -93,4 +93,42 @@ test("completed comments show the recorded final duration next to the step count
   assert.match(html, /dateTime="PT83S"/i);
   assert.match(html, /aria-label="Duration: 1m 23s"/);
   assert.ok(html.indexOf("3 steps") < html.indexOf("Duration: 1m 23s"));
+});
+
+
+test("reply activity is duplicated only for its thread and disappears when complete", () => {
+  const comments = [
+    { id: "root", taskId: "task", authorName: "Builder", body: "Review this.", createdAt: "2026-11-24T10:00:00Z" },
+    { id: "reply", taskId: "task", parentCommentId: "root", authorName: "Human", body: "Update this.", createdAt: "2026-11-24T10:01:00Z" },
+    { id: "other", taskId: "task", authorName: "Builder", body: "Other thread.", createdAt: "2026-11-24T09:00:00Z" },
+    { id: "other-reply", taskId: "task", parentCommentId: "other", authorName: "Human", body: "Thanks.", createdAt: "2026-11-24T09:01:00Z" },
+  ];
+  const render = () => renderToStaticMarkup(createElement(loaded.exports.TaskComments, {
+    taskId: "task", comments, onPostComment: async () => {}, embedded: true,
+  }));
+  for (const status of ["Running", "Queued"] as const) {
+    recorded.runs = [{ ...run, status, commentId: "reply" }];
+    const html = render();
+    assert.equal((html.match(/Builder is (working|queued)/g) ?? []).length, 2);
+    const first = html.indexOf("Builder is ");
+    assert.ok(first > html.indexOf('data-slot="message-reply-composer"', html.indexOf('id="comment-root"')));
+    assert.ok(first < html.indexOf('data-slot="conversation-composer"'));
+  }
+  recorded.runs = [{ ...run, commentId: "root" }];
+  assert.equal((render().match(/Builder is working/g) ?? []).length, 1);
+  recorded.runs = [{ ...run, status: "Complete", commentId: "reply" }];
+  assert.doesNotMatch(render(), /Builder is working/);
+});
+
+test("a newly queued reply shows activity before reply run history is available", () => {
+  recorded.runs = [];
+  const html = renderToStaticMarkup(createElement(loaded.exports.TaskComments, {
+    taskId: "task", agentStatus: "Queued", onPostComment: async () => {},
+    comments: [
+      { id: "root", taskId: "task", authorName: "Builder", body: "Review this.", createdAt: "2026-11-24T10:00:00Z" },
+      { id: "reply", taskId: "task", parentCommentId: "root", authorName: "Human", body: "Update this.", createdAt: "2026-11-24T10:01:00Z" },
+    ],
+  }));
+  const reply = html.slice(html.indexOf('data-slot="message-reply-composer"'), html.indexOf('data-slot="conversation-composer"'));
+  assert.match(reply, /Agent is queued/);
 });

@@ -13,7 +13,7 @@ function Card({
 }: React.ComponentProps<"div"> & {
   variant?: "default" | "compact" | "task" | "flush" | "comment-header";
   elevation?: "default" | "flat";
-  tone?: "default" | "muted" | "contrast";
+  tone?: "default" | "muted" | "contrast" | "reply";
   interactive?: boolean;
   dragging?: boolean;
   attention?: boolean;
@@ -30,6 +30,7 @@ function Card({
         attention && "relative before:absolute before:inset-x-0 before:top-0 before:h-1 before:bg-destructive",
         elevation === "flat" && "shadow-none",
         tone === "contrast" && "border-comment-header/20 bg-comment-header text-background dark:border-border/60 dark:text-foreground",
+        tone === "reply" && "border-border/60 bg-reply-header text-foreground",
         tone === "muted" && "bg-muted/50 text-foreground",
         variant === "comment-header" && "rounded-lg",
         variant === "comment-header" || variant === "flush" ? "gap-0 overflow-hidden py-0" : variant === "compact"

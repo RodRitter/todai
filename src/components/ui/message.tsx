@@ -155,12 +155,12 @@ export function MessageDisclosure({ open, onOpenChange, label, createdAt, action
   const attentionRef = useMessageAttention(attention);
   const trigger = <CollapsibleTrigger asChild>
     <button type="button" aria-label={`${open ? "Collapse" : "Expand"} comment by ${label}`}
-      className="absolute inset-0 z-0 cursor-pointer rounded-lg outline-none transition-colors hover:bg-background/10 dark:hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-background dark:focus-visible:ring-ring motion-reduce:transition-none" />
+      className={cn("absolute inset-0 z-0 cursor-pointer rounded-lg outline-none transition-colors dark:hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-inset dark:focus-visible:ring-ring motion-reduce:transition-none", nested ? "hover:bg-foreground/5 focus-visible:ring-ring" : "hover:bg-background/10 focus-visible:ring-background")} />
   </CollapsibleTrigger>;
   return <Collapsible open={open} onOpenChange={onOpenChange} asChild>
     <MessageGroup ref={attentionRef} variant={nested ? "reply" : "comment"} data-attention={attention || undefined} {...props}>
       <div data-slot={nested ? "message-reply" : "message"}>
-        <Card variant="comment-header" elevation="flat" tone="contrast">
+        <Card variant="comment-header" elevation="flat" tone={nested ? "reply" : "contrast"}>
           <MessageHeader variant={nested ? "reply" : "disclosure"}>
             {createdAt ? <TooltipProvider><Tooltip><TooltipTrigger asChild>{trigger}</TooltipTrigger><TooltipContent><time dateTime={createdAt}>{new Date(createdAt).toLocaleString()}</time></TooltipContent></Tooltip></TooltipProvider> : trigger}
             <span data-slot="message-author" className="pointer-events-none relative min-w-0 text-sm font-semibold wrap-anywhere">{label}</span>
@@ -185,12 +185,18 @@ export function MessageDisclosure({ open, onOpenChange, label, createdAt, action
   </Collapsible>;
 }
 
-export function MessageReplyComposer({ className, connected = false, ...props }: React.ComponentProps<"div"> & { connected?: boolean }) {
-  return <div data-slot="message-reply-composer" className={cn(
-    "relative min-w-0",
-    connected && "before:pointer-events-none before:absolute before:-top-3 before:-left-2 before:h-7 before:w-2 before:rounded-bl-lg before:border-b before:border-l before:border-border",
-    className,
-  )} {...props} />;
+export function MessageReplyComposer({ className, connected = false, activity, children, ...props }: React.ComponentProps<"div"> & { connected?: boolean; activity?: React.ReactNode }) {
+  return <div data-slot="message-reply-composer" className={cn("relative min-w-0", className)} {...props}>
+    {activity && <div data-slot="message-reply-activity" className={cn(
+      "relative min-w-0 space-y-2 pb-2",
+      connected && "before:pointer-events-none before:absolute before:-top-3 before:bottom-0 before:-left-2 before:border-l before:border-border",
+    )}>{activity}</div>}
+    <div data-slot="message-reply-input" className={cn(
+      "relative min-w-0",
+      connected && "before:pointer-events-none before:absolute before:bottom-1/2 before:-left-2 before:w-2 before:rounded-bl-lg before:border-b before:border-l before:border-border",
+      connected && (activity ? "before:top-0" : "before:-top-3"),
+    )}>{children}</div>
+  </div>;
 }
 
 export function MessageAuthor({ className, createdAt, ...props }: React.ComponentProps<"span"> & { createdAt?: string }) {

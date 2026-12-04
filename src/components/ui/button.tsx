@@ -21,7 +21,7 @@ const buttonVariants = cva(
         ghost:
           "hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50",
         "ghost-primary": "text-primary hover:bg-primary/10 hover:text-primary",
-        "comment-header": "text-background hover:bg-background/15 focus-visible:ring-background/70 dark:text-foreground dark:hover:bg-accent dark:focus-visible:ring-ring",
+        "comment-header": "text-inherit hover:bg-foreground/10 focus-visible:ring-current dark:hover:bg-accent dark:focus-visible:ring-ring",
         "drag-handle": "cursor-grab touch-none text-muted-foreground/50 hover:text-muted-foreground active:cursor-grabbing",
         sidebar: "rounded-md text-muted-foreground transition-colors hover:bg-background/60 hover:text-foreground motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-ring",
         "ghost-muted": "text-muted-foreground hover:bg-accent hover:text-accent-foreground",

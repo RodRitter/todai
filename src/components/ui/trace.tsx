@@ -30,8 +30,10 @@ function Trace({ className, ...props }: React.ComponentProps<"div">) {
 function TraceLine({
   className,
   status,
+  size = "sm",
   ...props
 }: React.ComponentProps<"span"> & {
+  size?: "xs" | "sm";
   status?: "running" | "error" | "pending" | "complete"
 }) {
   return (
@@ -39,7 +41,8 @@ function TraceLine({
       data-slot="trace-line"
       data-status={status === "complete" ? undefined : status}
       className={cn(
-        "flex w-fit max-w-full min-w-0 items-center gap-2 text-sm text-muted-foreground transition-colors in-[a,button]:cursor-pointer in-[a:hover,button:hover]:text-foreground data-[status=error]:text-destructive data-[status=error]:in-[a:hover,button:hover]:text-destructive data-[status=pending]:opacity-60 data-[status=running]:*:data-[slot=trace-title]:shimmer",
+        "flex w-fit max-w-full min-w-0 items-center gap-2 text-muted-foreground transition-colors in-[a,button]:cursor-pointer in-[a:hover,button:hover]:text-foreground data-[status=error]:text-destructive data-[status=error]:in-[a:hover,button:hover]:text-destructive data-[status=pending]:opacity-60 data-[status=running]:*:data-[slot=trace-title]:shimmer",
+        size === "xs" ? "text-xs [&_[data-slot=trace-icon]]:size-3 [&_[data-slot=trace-icon]_svg]:size-3" : "text-sm",
         className
       )}
       {...props}
