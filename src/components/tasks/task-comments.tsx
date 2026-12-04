@@ -69,7 +69,7 @@ export function TaskComments({ taskId, active = true, onChat, embedded = false, 
     setObserved({ taskId, comments, active });
     if (latest || !active || observed.taskId !== taskId) setAttentionId(latest?.id);
   }
-  const activity = <div ref={content} className={embedded ? "space-y-6 pb-4" : "space-y-6"}>
+  const activity = <div ref={content} className="space-y-6 pb-12">
       {!comments.length && agentStatus !== "Running" && agentStatus !== "Queued" && <ConversationEmptyState variant="comments" />}
       {comments.length ? (
         <ol aria-label="Activity, oldest first" className="space-y-4">
@@ -153,7 +153,7 @@ function ActivityMessage({ runsById, agents, attentionId, onChat, comment, repli
       createdAt={comment.createdAt} actions={actions}
       status={comment.feedbackStatus && <ConfirmationStatus state={comment.feedbackStatus} />} replyCount={replies.length}
       composer={(replies.length > 0 || replying) && onPostComment && <MessageReplyComposer ref={replyInput} connected={!nested && replies.length > 0}>
-        <CommentInput replyAgent={requestedAgent} replyRequest={replyRequest} variant="reply" id={`reply-${comment.id}`} agents={agents} agentStatus={agentStatus} autoFocus={replying}
+        <CommentInput replyAgent={replyRequest ? requestedAgent : replyAgent} replyRequest={replyRequest} variant="reply" id={`reply-${comment.id}`} agents={agents} agentStatus={agentStatus} autoFocus={replying}
           onPost={(body, attachments) => onPostComment(body, attachments, comment.id)}
           onSent={() => setReplying(false)}
           onCancel={replies.length ? undefined : () => { setReplying(false); replyButton.current?.focus(); }} />
@@ -311,6 +311,7 @@ function CommentInput({ agents, onPost, agentStatus, variant = "default", id = "
       placeholder={reply ? "Reply" : "Send comment"}
       variant={reply ? "reply" : "prompt"}
       autoFocus={autoFocus}
+      emptyFocusValue={reply && replyAgent ? `[@${replyAgent.name.replace(/[\\[\]]/g, "\\$&")}](${agentMentionPath(replyAgent.id)}) ` : undefined}
       onSubmit={() => void submit()}
       compact
       value={body}

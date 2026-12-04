@@ -26,10 +26,11 @@ import { Bold, Italic, Heading2, List, ListOrdered, Code, AtSign, Hash } from "l
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
-export function DescriptionEditor({ value, onChange, disabled: externallyDisabled = false, autoFocus = false, agents, artifacts = false, onArtifactSelect, onFileAttach, onAttachmentsBusyChange, label = "Description", describedBy, labelledBy, required = false, invalid = false, id = "task-description", actions, footer, toolbarActions, controlsOnFocus = false, collapseOnBlur = true, compact = false, variant = "default", placeholder, onSubmit, onBlur }: {
+export function DescriptionEditor({ value, onChange, disabled: externallyDisabled = false, autoFocus = false, agents, artifacts = false, onArtifactSelect, onFileAttach, onAttachmentsBusyChange, label = "Description", describedBy, labelledBy, required = false, invalid = false, id = "task-description", actions, footer, toolbarActions, controlsOnFocus = false, collapseOnBlur = true, compact = false, variant = "default", placeholder, onSubmit, onBlur, emptyFocusValue }: {
   onFileAttach?: (file: Artifact) => void;
   onAttachmentsBusyChange?: (busy: boolean) => void;
   onBlur?: () => void;
+  emptyFocusValue?: string;
   describedBy?: string; labelledBy?: string; required?: boolean; invalid?: boolean;
   placeholder?: string;
   collapseOnBlur?: boolean;
@@ -80,6 +81,12 @@ export function DescriptionEditor({ value, onChange, disabled: externallyDisable
         class: `${variant !== "default" ? "[&:has(>p:only-child>br:only-child)]:before:content-[attr(data-placeholder)] [&:has(>p:only-child>br:only-child)]:before:text-muted-foreground [&:has(>p:only-child>br:only-child)]:before:pointer-events-none [&:has(>p:only-child>br:only-child)]:before:float-left [&:has(>p:only-child>br:only-child)]:before:h-0" : ""} ${richTextClassName} p-3 outline-none [&_.tableWrapper]:my-3 [&_.tableWrapper]:overflow-x-auto [&_.tableWrapper]:rounded-lg [&_.tableWrapper]:border [&_ul[data-type=taskList]]:list-none [&_li[data-type=taskItem]]:flex [&_li[data-type=taskItem]]:gap-2 [&_li[data-type=taskItem]>label]:mt-1 [&_li[data-type=taskItem]>div]:min-w-0 [&_li[data-type=taskItem]>div]:flex-1 [&_li[data-type=taskItem]>div>p]:my-1`,
       },
       handleKeyDown: (_view, event) => keyboard.current(event),
+    },
+    onFocus: ({ editor }) => {
+      if (!disabled && emptyFocusValue && !editor.getText().trim() && editor.isEmpty) {
+        editor.commands.setContent(emptyFocusValue, { contentType: "markdown" });
+        editor.commands.setTextSelection(editor.state.doc.content.size - 1);
+      }
     },
     onUpdate: ({ editor }) => onChange(editor.getMarkdown()),
     onTransaction: ({ editor, transaction }) => {

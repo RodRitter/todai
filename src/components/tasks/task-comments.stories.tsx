@@ -84,6 +84,8 @@ export const HumanComment: Story = {
     const editor = await canvas.findByRole("textbox", { name: "Your message" });
     await userEvent.click(editor);
     await expect(canvas.getByRole("button", { name: "Send message" })).toBeDisabled();
+    await userEvent.click(editor);
+    await userEvent.clear(editor);
     await userEvent.type(editor, "@Rev");
     await userEvent.click(await canvas.findByRole("option", { name: /@Reviewer/ }));
     await userEvent.type(editor, "please review this.");
@@ -307,6 +309,8 @@ export const ReplyTagging: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const editor = await canvas.findByRole("textbox", { name: "Your reply" });
+    await userEvent.click(editor);
+    await userEvent.clear(editor);
     await userEvent.type(editor, "@Rev");
     await expect(await canvas.findByRole("option", { name: /@Reviewer/ })).toBeVisible();
     await userEvent.keyboard("{Enter}");
@@ -318,6 +322,20 @@ export const ReplyTagging: Story = {
     await expect(canvas.getByRole("textbox", { name: "Your reply" })).toHaveTextContent(/^$/);
   },
 };
+export const ReplyFocusAddsAuthorTag: Story = {
+  render: () => <ThreadExample />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const editor = await canvas.findByRole("textbox", { name: "Your reply" });
+    await userEvent.click(editor);
+    await expect(editor.querySelector('a[href="#agent/reviewer"]')).toHaveTextContent("@Reviewer");
+    await userEvent.type(editor, "Keep this draft.");
+    await userEvent.click(canvas.getAllByRole("button", { name: "Reply" })[0]);
+    await expect(editor).toHaveTextContent("Keep this draft.");
+    await expect(editor.querySelectorAll('a[href="#agent/reviewer"]')).toHaveLength(1);
+  },
+};
+
 export const ReplyAddsAuthorTag: Story = {
   render: () => <ThreadExample />,
   play: async ({ canvasElement }) => {
@@ -1170,6 +1188,34 @@ export const ScrollControlsNarrow: Story = {
   decorators: [(Story) => <div className="flex h-96 w-80 flex-col"><Story /></div>],
 };
 export const ScrollControlsDark: Story = { ...ScrollControls, globals: { theme: "dark" } };
+
+export const ScrollControlsWithReply: Story = {
+  ...ScrollControls,
+  args: {
+    ...ScrollControls.args,
+    comments: [
+      ...ScrollControls.args!.comments!,
+      { id: "scroll-reply", taskId: "task", parentCommentId: "scroll-control-19", authorName: "Human",
+        body: "Reply here.", createdAt: "2026-11-20T11:00:00Z" },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.type(canvas.getByRole("textbox", { name: "Your reply" }), "Reply draft.");
+    await userEvent.click(canvas.getByRole("button", { name: "Scroll to bottom" }));
+    await waitFor(() => {
+      const reply = canvas.getByRole("button", { name: "Send reply" }).getBoundingClientRect();
+      const scroll = canvas.getByRole("button", { name: "Scroll to bottom" }).getBoundingClientRect();
+      expect(reply.bottom).toBeLessThan(scroll.top);
+    });
+  },
+};
+export const ScrollControlsWithReplyNarrow: Story = {
+  ...ScrollControlsWithReply,
+  decorators: ScrollControlsNarrow.decorators,
+};
+export const ScrollControlsWithReplyDark: Story = { ...ScrollControlsWithReply, globals: { theme: "dark" } };
+
 
 // Based on the latest TASK-15 activity comment.
 const questionnaireRequest: TaskComment = {
