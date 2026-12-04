@@ -20,6 +20,57 @@ function fixture() {
 const model = { tool: "codex", model: "gpt-6.1-sol", effort: "high" };
 const profile = { name: "Reviewer", tool: "codex", model: "gpt-6.1-sol", effort: "medium", permissions: "read-only", instructions: "Review tasks." };
 
+test("task updates preserve other fields and reject invalid or foreign tasks", () => {
+  const f = fixture();
+  try {
+    const board = f.tasks.saveBoard("Planning");
+    const task = callWorkspaceTool(f.tasks, "create_task", { boardId: board.id, title: "Original", description: "Original scope" }) as Task;
+    const renamed = callWorkspaceTool(f.tasks, "task_update", { id: task.id, title: "  Revised  " }) as Task;
+    assert.deepEqual(renamed, { ...task, title: "Revised" });
+    const described = callWorkspaceTool(f.tasks, "task_update", { id: task.id, description: "## Scope\n\nRevised scope." }) as Task;
+    assert.deepEqual(described, { ...renamed, description: "## Scope\n\nRevised scope." });
+    const cleared = callWorkspaceTool(f.tasks, "task_update", { id: task.id, title: "Final", description: "" }) as Task;
+    assert.deepEqual(cleared, { ...task, title: "Final", description: "" });
+    for (const input of [
+      { id: task.id }, { id: "missing", title: "Missing" }, { title: "Missing ID" },
+      { id: task.id, title: " " }, { id: task.id, description: null },
+      { id: task.id, title: "Invalid", status: "Done" },
+      { id: task.id, title: "Invalid", boardId: f.tasks.boardId },
+      { id: task.id, title: "Invalid", autoRun: true },
+    ]) assert.throws(() => callWorkspaceTool(f.tasks, "task_update", input));
+    assert.deepEqual(f.tasks.readTask(task.id), cleared);
+    assert.deepEqual(f.tasks.history(), []);
+    const foreign = f.tasks.createWorkspace("Other", f.directory);
+    const other = new TaskStore(f.path, foreign.id);
+    try {
+      assert.throws(() => callWorkspaceTool(other, "task_update", { id: task.id, title: "Foreign" }));
+      assert.deepEqual(other.list(), []);
+    } finally { other.close(); }
+    assert.match(workspaceChatPrompt(f.chats.create()), /Use task_update/);
+  } finally { f.close(); }
+});
+
+test("chat exposes task_update through MCP and records the saved update", async () => {
+  const f = fixture();
+  try {
+    const task = callWorkspaceTool(f.tasks, "create_task", { boardId: f.tasks.boardId, title: "Original" }) as Task;
+    const response = await sendWorkspaceChat(f.tasks, f.chats, f.chats.create().id, "Rename the task", model, async request => {
+      const call = async (method: string, params?: unknown) => (await fetch(request.connection.url, {
+        method: "POST", headers: { Authorization: `Bearer ${request.connection.token}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+      })).json();
+      const list = await call("tools/list");
+      assert.equal(list.result.tools.find((tool: { name: string }) => tool.name === "task_update").annotations.readOnlyHint, false);
+      const result = await call("tools/call", { name: "task_update", arguments: { id: task.id, title: "Revised" } });
+      assert.equal(result.result.isError, undefined);
+      assert.equal(JSON.parse(result.result.content[0].text).title, "Revised");
+      return "Updated the task title.";
+    });
+    assert.equal(f.tasks.readTask(task.id)?.title, "Revised");
+    assert.deepEqual(response.activities.map(activity => [activity.name, activity.mutation, activity.status]), [["task_update", true, "complete"]]);
+  } finally { f.close(); }
+});
+
 test("task creation uses board defaults, validates input, and preserves workspace boundaries", () => {
   const f = fixture();
   try {

@@ -31,6 +31,7 @@ export const workspaceChatTools = [
   tool("search_project_files", "Search project text for a literal string, ignoring case. Returns paths and line numbers. Narrow path if truncated.", { path: string, query: string }, ["query"]),
   tool("list_tasks", "Search workspace tickets, including descriptions and comments. Optionally filter by board and include archived tickets. Returns paginated summaries.", { query: string, boardId: string, includeArchived: { type: "boolean" }, ...paging }, []),
   tool("read_task", "Read a workspace ticket with its description, comments, feedback, and artifact references.", { id: string }, ["id"]),
+  tool("task_update", "Update a workspace task title or Markdown description. Supply at least one field. Omitted fields remain unchanged. An empty description clears it. Returns the saved task.", { id: string, title: string, description: string }, ["id"], true),
   tool("create_task", "Create a task on an explicit workspace board. Supply a title and optional Markdown description and status (column name). Defaults to an empty description and the board's first column. Auto-run and automatic workflow are disabled. Completion columns retain the standard memory review behavior. Returns the saved task and ID.", { boardId: string, title: string, description: string, status: string }, ["boardId", "title"], true),
   tool("search_memories", "Search workspace memory entries. An empty query lists entries. Supports pagination.", { query: string, ...paging }, []),
   tool("read_memory", "Read a memory entry with its history and source tickets.", { id: string }, ["id"]),
@@ -113,6 +114,15 @@ export function callWorkspaceTool(store: TaskStore, name: string, input: unknown
           .map(({ id, taskNumber, boardId, title, status, agentStatus, archivedAt }) => ({ id, taskNumber, boardId, title, status, agentStatus, archivedAt })));
       }
       case "read_task": { const task = store.readTask(args.id as string); if (!task) throw new Error("Choose a ticket in this workspace."); return task; }
+      case "task_update": {
+        if (args.title === undefined && args.description === undefined) throw new Error("Supply a title or description to update.");
+        const task = store.readTask(args.id as string);
+        if (!task) throw new Error("Choose a ticket in this workspace.");
+        return store.save({
+          id: task.id, boardId: task.boardId, status: task.status,
+          title: args.title ?? task.title, description: args.description ?? task.description,
+        });
+      }
       case "create_task": return target.save({
         id: randomUUID(), boardId: args.boardId, title: args.title,
         description: args.description ?? "", status: args.status ?? target.listColumns()[0],
