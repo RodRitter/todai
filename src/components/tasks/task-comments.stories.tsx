@@ -1181,8 +1181,9 @@ export const ScrollControls: Story = {
     const down = canvas.getByRole("button", { name: "Scroll to bottom" });
     const controls = down.closest('[data-slot="conversation-scroll-controls"]')!;
     const composer = down.closest('[data-slot="conversation-composer"]')!;
-    await expect(getComputedStyle(controls).position).toBe("absolute");
-    await expect(controls.getBoundingClientRect().bottom).toBeLessThanOrEqual(composer.getBoundingClientRect().top);
+    await expect(getComputedStyle(controls).position).toBe("static");
+    await expect(controls.getBoundingClientRect().top).toBeGreaterThanOrEqual(composer.getBoundingClientRect().top);
+    await expect(controls.getBoundingClientRect().bottom).toBeLessThanOrEqual(canvas.getByRole("textbox", { name: "Your message" }).getBoundingClientRect().top);
     down.focus();
     await userEvent.keyboard("{Enter}");
     await waitFor(() => expect(viewport.scrollHeight - viewport.clientHeight - viewport.scrollTop).toBeLessThan(1));
@@ -1194,6 +1195,25 @@ export const ScrollControlsNarrow: Story = {
   decorators: [(Story) => <div className="flex h-96 w-80 flex-col"><Story /></div>],
 };
 export const ScrollControlsDark: Story = { ...ScrollControls, globals: { theme: "dark" } };
+
+export const ScrollControlsWithAgentStatus: Story = {
+  ...ScrollControls,
+  args: { ...ScrollControls.args, agentStatus: "Running" },
+  play: async (context) => {
+    await ScrollControls.play!(context);
+    const canvas = within(context.canvasElement);
+    const status = canvas.getByRole("button", { name: /Agent is working/ }).getBoundingClientRect();
+    const controls = canvas.getByRole("button", { name: "Scroll to top" }).getBoundingClientRect();
+    await expect(controls.left).toBeGreaterThanOrEqual(status.right);
+    await expect(controls.top).toBeLessThan(status.bottom);
+    await expect(controls.bottom).toBeGreaterThan(status.top);
+  },
+};
+export const ScrollControlsWithAgentStatusNarrow: Story = {
+  ...ScrollControlsWithAgentStatus,
+  decorators: ScrollControlsNarrow.decorators,
+};
+export const ScrollControlsWithAgentStatusDark: Story = { ...ScrollControlsWithAgentStatus, globals: { theme: "dark" } };
 
 export const ScrollControlsWithReply: Story = {
   ...ScrollControls,

@@ -95,7 +95,7 @@ export function TaskComments({ taskId, active = true, onChat, embedded = false, 
   return (
     <section aria-label="Task activity" className={embedded ? "flex min-h-0 flex-1 flex-col" : "mt-8 space-y-6"}>
       {embedded ? <ScrollArea scrollbarGutter="stable" fade="vertical" fadeSize="sm" className="min-h-0 flex-1" viewportProps={{ ref: viewport }}>{activity}</ScrollArea> : activity}
-      {onPostComment && <ConversationComposer activity={liveActivity} variant={embedded ? "fixed" : "inline"} floatingActions={<>
+      {onPostComment && <ConversationComposer activity={liveActivity} variant={embedded ? "fixed" : "inline"} activityActions={<>
           <Button type="button" variant="ghost-muted" size="icon-xs" aria-label="Scroll to top" title="Scroll to top" onClick={() => scrollComments("top")}><ArrowUp aria-hidden="true" /></Button>
           <Button type="button" variant="ghost-muted" size="icon-xs" aria-label="Scroll to bottom" title="Scroll to bottom" onClick={() => scrollComments("bottom")}><ArrowDown aria-hidden="true" /></Button>
         </>}>
