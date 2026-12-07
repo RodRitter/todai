@@ -11,6 +11,7 @@
 .masthead { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 1.5rem; padding-block: 0 1rem; border-bottom: 2px solid var(--foreground); }
 .editionControls { display: flex; align-items: center; gap: .75rem; min-width: 0; }
 .headerActions { flex-shrink: 0; }
+.journalHeading, .dateBadges { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem; }
 .identity { min-width: 0; overflow-wrap: anywhere; }
 .kicker { color: var(--muted-foreground); font-size: .6875rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; }
 .masthead h2 { font-size: clamp(1.5rem, 2.8cqi, 2rem); line-height: 1.2; font-weight: 650; letter-spacing: -.045em; margin-top: .25rem; }

@@ -124,3 +124,14 @@ export const StablePaginationHeight: Story = {
     await expect(region.getBoundingClientRect().height).toBe(initialHeight);
   },
 };
+
+export const DateBadges: Story = {
+  args: { edition: { ...edition, startDate: "2026-11-07" }, headerActions },
+  play: async ({ canvasElement }) => {
+    const badges = await within(canvasElement).findByRole("group", { name: "Edition dates" });
+    await expect(within(badges).getByText("1 month")).toBeVisible();
+    await expect(badges.children).toHaveLength(2);
+  },
+};
+export const DateBadgesDark: Story = { ...DateBadges, globals: { theme: "dark" } };
+export const DateBadgesNarrow: Story = { ...DateBadges, decorators: [Story => <div style={{ maxWidth: 380 }}><Story /></div>] };

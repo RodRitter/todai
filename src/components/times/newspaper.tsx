@@ -1,11 +1,13 @@
 "use client";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import { unified } from "unified";
 import remarkParse from "remark-parse";
 import type { Root, RootContent } from "mdast";
 import { articleAuthors, type NewsArticle, type NewspaperEdition } from "@/domain/newspaper";
 import { Markdown } from "@/components/ui/markdown";
+import { CountBadge } from "@/components/ui/count-badge";
+import { journalDateLabels } from "@/lib/journal-date-labels";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
 import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -51,10 +53,25 @@ function BriefNavigation({ page, pages, onChange }: { page: number; pages: numbe
     <Button variant="ghost-muted" size="icon-xs" disabled={page + 1 >= pages} onClick={() => onChange(page + 1)} aria-label="Next minor stories"><ArrowRight /></Button>
   </nav>;
 }
+function EditionBadges({ edition }: { edition: NewspaperEdition }) {
+  const [now, setNow] = useState<Date | null>(null);
+  useEffect(() => {
+    const update = () => setNow(new Date());
+    const initial = setTimeout(update, 0);
+    const timer = setInterval(update, 60_000);
+    return () => { clearTimeout(initial); clearInterval(timer); };
+  }, []);
+  if (!now) return null;
+  const labels = journalDateLabels(edition.startDate, edition.endDate, edition.timezone, now);
+  return <div className={styles.dateBadges} role="group" aria-label="Edition dates">
+    <span title="Date range duration"><CountBadge count={labels.range} /></span>
+    <span title="Time since the date range ended"><CountBadge count={labels.age} /></span>
+  </div>;
+}
 export function Newspaper({ edition, workspaceName, headerActions }: { edition: NewspaperEdition | null; workspaceName: string; headerActions?: ReactNode }) {
   return <section className={styles.paper} aria-label="Latest newspaper edition">
     <header className={styles.masthead}>
-      <div className={styles.identity}><span className={styles.kicker}>Dev Journal</span><h2>{workspaceName}</h2></div>
+      <div className={styles.identity}><div className={styles.journalHeading}><span className={styles.kicker}>Dev Journal</span>{edition && <EditionBadges edition={edition} />}</div><h2>{workspaceName}</h2></div>
       <div className={styles.editionControls}>
       {edition && <div className={styles.edition}>
         <p className={styles.dates}>{formatEditionDate(edition.startDate)} - {formatEditionDate(edition.endDate)}</p>
