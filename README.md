@@ -13,7 +13,7 @@ Turn an idea into a task, take it through review, and keep what your team learns
 
 </div>
 
-![Todai task board with custom agents, workflow columns, and task status badges.](docs/images/todai-board.png)
+![Todai workspace with Product delivery, Bug fixes, and Research boards, custom agents, and task status badges.](docs/images/todai-board.png)
 
 ## From idea to reviewed work
 
