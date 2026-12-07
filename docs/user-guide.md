@@ -2,7 +2,7 @@
 
 [← Back to the README](../README.md)
 
-For installation and your first task, see the [quick start](../README.md#-quick-start).
+For installation and your first task, see the [quick start](../README.md#try-todai).
 
 ## Workspaces and task execution
 
@@ -162,9 +162,21 @@ The reviewer searches recorded memory and automatically saves supported entry ad
 
 These updates do not move the task. If there is no useful change, Todai posts **No memory changes recorded**. If a review fails, use the task's run action to retry it. Revision checks prevent stale changes from overwriting newer entries.
 
-Task, reply, and chat runs receive up to five relevant entries within a 4,000-character budget. Agents with tools can search memory and read selected entries. Search returns short excerpts; reading returns exact content and revisions. The reviewer has only read-only memory tools. Memory does not grant permissions or override current instructions.
+Agents with tools can search memory and read selected entries. Search returns short excerpts; reading returns exact content and revisions. The reviewer has only read-only memory tools. Memory does not grant permissions or override current instructions.
 
 Old pending memory approvals are cancelled and replaced with fresh automatic reviews. Clearing memory cancels these reviews too.
+
+### Memory search and record maintenance
+
+Memory records have a short summary and optional details of up to 12,000 characters. Keep critical exceptions in the summary or scope. Agents can read the details and original source tasks through the memory tools.
+
+Search ranks matching words and a local list of related concepts. For example, a search for “login” can find “authentication”. Search also includes detailed evidence. This is deterministic concept matching, not embedding-based semantic search.
+
+Automatic task context uses an 8,000-character budget for record summaries. Set `TODAI_MEMORY_CONTEXT_CHARACTERS` to change this budget, from 0 to 64,000 characters. Agents can retrieve more records through the memory tools. Run history lists records supplied during setup and records read through those tools. These events show access, not proof that a record influenced a decision.
+
+Use the memory page to correct records, mark them for review, inspect history, or retire them. The **Include retired records** control gives access to retired history. Review flags exclude records from automatic context. The page marks records older than 180 days for a source check; age alone does not invalidate a record.
+
+Memory rejects normalized duplicates. Different statements with the same title and scope trigger review flags on both records. This detects likely conflicts, not every contradiction. An explicit replacement can retire the previous decision and preserve its history. Clear memory deletes these saved versions too.
 
 ## Archived tasks and references
 
