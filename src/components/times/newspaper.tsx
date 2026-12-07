@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, type ReactNode } from "react";
-import { ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, GitBranch } from "lucide-react";
 import { unified } from "unified";
 import remarkParse from "remark-parse";
 import type { Root, RootContent } from "mdast";
@@ -63,9 +63,10 @@ function EditionBadges({ edition }: { edition: NewspaperEdition }) {
   }, []);
   if (!now) return null;
   const labels = journalDateLabels(edition.startDate, edition.endDate, edition.timezone, now);
-  return <div className={styles.dateBadges} role="group" aria-label="Edition dates">
+  return <div className={styles.dateBadges} role="group" aria-label="Edition details">
     <span title="Date range duration"><CountBadge count={labels.range} /></span>
     <span title="Time since the date range ended"><CountBadge count={labels.age} /></span>
+    <span className="min-w-0 max-w-full" title={`Branch: ${edition.branch}`}><CountBadge count={edition.branch} icon={<GitBranch aria-hidden="true" />} /></span>
   </div>;
 }
 export function Newspaper({ edition, workspaceName, headerActions }: { edition: NewspaperEdition | null; workspaceName: string; headerActions?: ReactNode }) {

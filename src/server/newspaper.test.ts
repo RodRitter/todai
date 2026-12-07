@@ -28,9 +28,10 @@ test("reads only the selected branch and date range; tools restrict commit acces
   try {
     git("init", "-b", "main"); git("config", "user.name", "Test"); git("config", "user.email", "test@example.com");
     writeFileSync(join(root, "feature.txt"), "Feature\n"); git("add", "."); git("commit", "-m", "Add feature");
+    git("init", "--bare", "remote.git"); git("remote", "add", "origin", "./remote.git"); git("push", "origin", "main");
     const history = await readHistory(root, input); assert.equal(history.commits.length, 1); assert.equal(history.commits[0].author, "Test");
     assert.equal((await readHistory(root, { ...input, startDate: "2027-01-01", endDate: "2027-01-02" })).commits.length, 0);
-    await assert.rejects(readHistory(root, { ...input, branch: "prod_mob" }), { message: 'Local branch "prod_mob" was not found. Choose another branch in Generation settings.' });
+    await assert.rejects(readHistory(root, { ...input, branch: "prod_mob" }), { message: 'Cannot fetch branch "prod_mob" from origin. Check the branch name, remote access, and network connection.' });
     const tools = await openNewspaperTools(root, history.commits, new AbortController().signal);
     try {
       const call = async (id: string) => (await fetch(tools.connection.url, { method: "POST", headers: { Authorization: `Bearer ${tools.connection.token}` }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "read_commit", arguments: { id } } }) })).json();
@@ -38,6 +39,37 @@ test("reads only the selected branch and date range; tools restrict commit acces
       assert.match((await call(history.head)).result.content[0].text, /Feature/);
       assert.equal((await fetch(tools.connection.url, { method: "POST" })).status, 403);
     } finally { tools.close(); }
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+test("generation fetches remote history and excludes local-only commits", async () => {
+  const root = mkdtempSync(join(tmpdir(), "times-remote-"));
+  const remote = join(root, "remote.git"), local = join(root, "local");
+  const git = (cwd: string, ...args: string[]) => execFileSync("git", args, { cwd, env: { ...process.env, GIT_AUTHOR_DATE: "2026-12-02T12:00:00Z", GIT_COMMITTER_DATE: "2026-12-02T12:00:00Z" }, stdio: "pipe" }).toString().trim();
+  try {
+    git(root, "init", "--bare", remote);
+    git(root, "init", "-b", "main", local);
+    git(local, "config", "user.name", "Test"); git(local, "config", "user.email", "test@example.com");
+    git(local, "remote", "add", "origin", remote);
+    git(local, "commit", "--allow-empty", "-m", "Published change");
+    git(local, "push", "origin", "main");
+    const published = git(local, "rev-parse", "HEAD");
+    git(local, "commit", "--allow-empty", "-m", "Local-only change");
+    assert.equal((await readHistory(local, input)).head, published);
+    // Advance the remote without updating this checkout's tracking reference.
+    const writer = join(root, "writer");
+    git(root, "clone", "-b", "main", remote, writer);
+    git(writer, "config", "user.name", "Test"); git(writer, "config", "user.email", "test@example.com");
+    git(writer, "commit", "--allow-empty", "-m", "New remote change");
+    git(writer, "push", "origin", "main");
+    const history = await readHistory(local, input);
+    assert.equal(history.head, git(writer, "rev-parse", "HEAD"));
+    assert.deepEqual(history.commits.map(c => c.subject), ["New remote change", "Published change"]);
+    git(writer, "push", "origin", "main:remote-only");
+    assert.equal((await readHistory(local, { ...input, branch: "remote-only" })).head, history.head);
+    git(writer, "push", "origin", "--delete", "remote-only");
+    await assert.rejects(readHistory(local, { ...input, branch: "remote-only" }));
+    git(local, "remote", "set-url", "origin", join(root, "missing.git"));
+    await assert.rejects(readHistory(local, input));
   } finally { rmSync(root, { recursive: true, force: true }); }
 });
 test("serializes generation and preserves the last edition after failure", () => {
@@ -76,7 +108,7 @@ test("generation loads the skill, saves validated output, and preserves it after
   try {
     git("init", "-b", "main"); git("config", "user.name", "Test"); git("config", "user.email", "test@example.com");
     writeFileSync(join(root, "feature.txt"), "A new feature\n"); git("add", "feature.txt"); git("commit", "-m", "Add feature");
-    git("branch", "prod_mob");
+    git("init", "--bare", "remote.git"); git("remote", "add", "origin", "./remote.git"); git("push", "origin", "main:prod_mob");
     const head = git("rev-parse", "HEAD").toString().trim();
     startNewspaper(path, tasks.workspaceId, { ...input, branch: "prod_mob" }, { runner: async request => {
       assert.equal(request.kind, "newspaper"); if (request.kind === "newspaper") assert.match(request.prompt, /newspaper-chronicle/);

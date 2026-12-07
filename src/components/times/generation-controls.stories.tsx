@@ -17,12 +17,12 @@ export const HeaderButton: Story = {
     await userEvent.keyboard("{Enter}");
     const dialog = await body.findByRole("dialog", { name: "Generation settings" });
     await expect(within(dialog).getByLabelText("Start date")).toBeVisible();
-    await userEvent.clear(within(dialog).getByLabelText("Local branch"));
-    await userEvent.type(within(dialog).getByLabelText("Local branch"), "main");
+    await userEvent.clear(within(dialog).getByLabelText("Branch on origin"));
+    await userEvent.type(within(dialog).getByLabelText("Branch on origin"), "main");
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(trigger).toHaveFocus());
     await userEvent.click(trigger);
-    await expect(within(await body.findByRole("dialog")).getByLabelText("Local branch")).toHaveValue("main");
+    await expect(within(await body.findByRole("dialog")).getByLabelText("Branch on origin")).toHaveValue("main");
     await userEvent.click(within(await body.findByRole("dialog")).getByRole("button", { name: "Close" }));
     await waitFor(() => expect(trigger).toHaveFocus());
   },

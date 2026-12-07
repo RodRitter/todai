@@ -20,12 +20,12 @@ export function GenerationControls({ input, busy, onChange, onGenerate, defaultO
       </Button>
     </DialogTrigger></TooltipTrigger><TooltipContent>Generation settings</TooltipContent></Tooltip></TooltipProvider>
     <DialogContent size="wide" layout="prompt">
-      <DialogHeader><DialogTitle>Generation settings</DialogTitle><DialogDescription>Choose the dates, local branch, and model for this workspace.</DialogDescription></DialogHeader>
+      <DialogHeader><DialogTitle>Generation settings</DialogTitle><DialogDescription>Choose the dates, branch on origin, and model. Generation fetches the latest remote history.</DialogDescription></DialogHeader>
     <form className="space-y-4" onSubmit={e => { e.preventDefault(); setOpen(false); onGenerate(); }} aria-label="Journal generation">
       <fieldset disabled={busy} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div><Label htmlFor="times-start">Start date</Label><Input id="times-start" type="date" required max={input.endDate} value={input.startDate} onChange={e => onChange({ ...input, startDate: e.target.value })} /></div>
         <div><Label htmlFor="times-end">End date</Label><Input id="times-end" type="date" required min={input.startDate} value={input.endDate} onChange={e => onChange({ ...input, endDate: e.target.value })} /></div>
-        <div><Label htmlFor="times-branch">Local branch</Label><Input id="times-branch" required value={input.branch} onChange={e => onChange({ ...input, branch: e.target.value })} /></div>
+        <div><Label htmlFor="times-branch">Branch on origin</Label><Input id="times-branch" required value={input.branch} onChange={e => onChange({ ...input, branch: e.target.value })} /></div>
         <div><Label htmlFor="times-model">Model ID</Label><Input id="times-model" required value={input.model} onChange={e => onChange({ ...input, model: e.target.value })} /></div>
         <div className="flex flex-wrap items-center gap-2 sm:col-span-2"><ModelSelection selection={input} locked={busy} onChange={model => onChange({ ...input, ...model })} onCustom={tool => onChange({ ...input, tool, model: "", effort: "medium" })} /></div>
       </fieldset>

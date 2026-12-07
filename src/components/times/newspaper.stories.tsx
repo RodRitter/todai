@@ -128,10 +128,13 @@ export const StablePaginationHeight: Story = {
 export const DateBadges: Story = {
   args: { edition: { ...edition, startDate: "2026-11-07" }, headerActions },
   play: async ({ canvasElement }) => {
-    const badges = await within(canvasElement).findByRole("group", { name: "Edition dates" });
+    const badges = await within(canvasElement).findByRole("group", { name: "Edition details" });
     await expect(within(badges).getByText("1 month")).toBeVisible();
-    await expect(badges.children).toHaveLength(2);
+    await expect(badges.children).toHaveLength(3);
   },
 };
 export const DateBadgesDark: Story = { ...DateBadges, globals: { theme: "dark" } };
 export const DateBadgesNarrow: Story = { ...DateBadges, decorators: [Story => <div style={{ maxWidth: 380 }}><Story /></div>] };
+
+export const LongBranchBadge: Story = { args: { edition: { ...edition, branch: "feature/a-very-long-remote-branch-name-for-journal-generation" }, headerActions }, decorators: [Story => <div style={{ maxWidth: 380 }}><Story /></div>] };
+export const LongBranchBadgeDark: Story = { ...LongBranchBadge, globals: { theme: "dark" } };
