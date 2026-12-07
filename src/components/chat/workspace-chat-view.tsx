@@ -13,7 +13,7 @@ import { Label } from "@/components/ui/label";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { MessageFooter, MessageAgentStatus } from "@/components/ui/message";
 import { DescriptionEditor } from "@/components/tasks/description-editor";
-import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuGroup, DropdownMenuLabel, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { ModelSelection } from "@/components/ui/model-selection";
 import { Dialog, DialogContent, DialogTitle, DialogHeader, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { DeleteConfirmation } from "@/components/ui/delete-confirmation";
 import { MessageScrollerProvider, MessageScroller, MessageScrollerViewport, MessageScrollerContent, MessageScrollerItem, MessageScrollerButton } from "@/components/ui/message-scroller";
@@ -128,18 +128,7 @@ function WorkspaceConversation({ session, statuses, busy, onSend, onRename, onDe
       <DescriptionEditor key={draftVersion} id="workspace-chat-input" label="Your chat message" variant="prompt" compact collapseOnBlur={false}
         placeholder="Send a message" value={body} onChange={setBody} disabled={!!locked}
         onSubmit={() => void send()} actions={<>
-          <DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost-muted" size="xs" weight="normal" className="ml-auto min-w-0 max-w-full" disabled={locked} aria-label={`Model: ${selection.tool}, ${selection.model}`}><span className="truncate">{selection.model}</span><ChevronDown /></Button></DropdownMenuTrigger>
-            <DropdownMenuContent align="start"><DropdownMenuRadioGroup value={`${selection.tool}:${selection.model}`} onValueChange={value => { const [tool, ...model] = value.split(":"); void changeModel({ tool: tool as ChatModel["tool"], model: model.join(":"), effort: (executionTools.find(item => item.value === tool)!.efforts as readonly string[]).includes(selection.effort) ? selection.effort : "medium" }); }}>
-              {executionTools.map(tool => <DropdownMenuGroup key={tool.value}><DropdownMenuLabel>{tool.label}</DropdownMenuLabel>{tool.models.map(model => <DropdownMenuRadioItem key={model} value={`${tool.value}:${model}`}>{model}</DropdownMenuRadioItem>)}
-              <DropdownMenuItem onSelect={() => { setCustomTool(tool.value); setCustomModel(""); setCustom(true); }}>Custom {tool.label} model…</DropdownMenuItem></DropdownMenuGroup>)}
-            </DropdownMenuRadioGroup></DropdownMenuContent>
-          </DropdownMenu>
-          <DropdownMenu><DropdownMenuTrigger asChild><Button variant="ghost-muted" size="xs" weight="normal" disabled={locked} aria-label={`Effort: ${selection.effort}`}>Effort {selection.effort}<ChevronDown /></Button></DropdownMenuTrigger>
-            <DropdownMenuContent align="start"><DropdownMenuRadioGroup value={selection.effort} onValueChange={effort => void changeModel({ ...selection, effort: effort as ChatModel["effort"] })}>
-              <DropdownMenuLabel>Reasoning effort</DropdownMenuLabel>
-              {executionTools.find(tool => tool.value === selection.tool)!.efforts.map(effort => <DropdownMenuRadioItem key={effort} value={effort}>{effort}</DropdownMenuRadioItem>)}
-            </DropdownMenuRadioGroup></DropdownMenuContent>
-          </DropdownMenu>
+          <ModelSelection selection={selection} locked={locked} onChange={changeModel} onCustom={tool => { setCustomTool(tool); setCustomModel(""); setCustom(true); }} />
           <PromptSend type="button" onClick={() => void send()} aria-label="Send message" disabled={locked || !body.trim() || body.length > 100000 || !!unavailable}><ArrowUp /></PromptSend>
       </>} />
       {unavailable && <p className="mt-2">{unavailable.message} <WorkspaceLink href="/settings?tab=executors">Open executor settings</WorkspaceLink></p>}

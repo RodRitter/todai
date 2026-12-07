@@ -95,7 +95,7 @@ export function WorkspaceSwitcher({ layout = "shell", disabled = false }: { layo
           error: "Could not open the workspace. Try again.",
         });
         const url = new URL(window.location.href);
-        url.pathname = "/";
+        if (url.pathname.startsWith("/tasks/")) url.pathname = "/";
         url.search = new URLSearchParams({ workspace: workspaceId, board: board.id }).toString();
         url.hash = "";
         window.location.assign(url.href);

@@ -76,3 +76,7 @@ export const CountsMobile: Story = {
   ...Counts,
   globals: { viewport: { value: "mobile1", isRotated: false } },
 };
+
+export const DevJournal: Story = {
+  args: { screen: "times", headerTitle: "Todai", navigationCounts: {}, children: <main className="p-4 md:p-8">Journal content</main> },
+};

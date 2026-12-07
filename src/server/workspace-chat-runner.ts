@@ -14,7 +14,7 @@ import { agentOutputPolicy } from "./agent-output-policy.ts";
 export type WorkspaceChatRunRequest = {
   session: WorkspaceChat; connection: WorkspaceMcpConnection;
   signal: AbortSignal; onUsage: (usage: TokenUsage) => void;
-} & ({ kind: "workspace-chat" | "workspace-chat-title" } | { kind: "text-refinement"; refinement: TextRefinement });
+} & ({ kind: "workspace-chat" | "workspace-chat-title" } | { kind: "text-refinement"; refinement: TextRefinement } | { kind: "newspaper"; prompt: string });
 export type WorkspaceChatRunner = (request: WorkspaceChatRunRequest) => Promise<string>;
 export function workspaceChatPrompt(session: WorkspaceChat) {
   return [
@@ -44,7 +44,7 @@ export function workspaceChatTitlePrompt(session: WorkspaceChat) {
 // These settings restrict both providers to this response's workspace MCP server.
 export function workspaceChatArgs(request: WorkspaceChatRunRequest, directory: string, output: string) {
   const { session, connection } = request;
-  const title = request.kind !== "workspace-chat";
+  const title = request.kind !== "workspace-chat" && request.kind !== "newspaper";
   if (session.tool === "claude") return [
     "--tools", "", "--strict-mcp-config", "--mcp-config", JSON.stringify({ mcpServers: title ? {} : { todai_workspace: { type: "http", url: connection.url, headers: { Authorization: `Bearer ${connection.token}` } } } }),
     ...(title ? [] : ["--allowedTools", "mcp__todai_workspace"]), "--setting-sources", "", "--disable-slash-commands",
@@ -67,8 +67,8 @@ export function createWorkspaceChatRunner(executables = { codex: "codex", claude
     const output = join(directory, "response.txt"); let result = "";
     try {
       await runCli({ executable: executables[request.session.tool], label: request.session.tool === "codex" ? "Codex CLI" : "Claude Code",
-        cwd: directory, stopChildren: true, signal: request.signal, onStart: () => {}, timeout: request.kind !== "workspace-chat" ? 30000 : 300000,
-        input: request.kind === "text-refinement" ? textRefinementPrompt(request.refinement) : request.kind === "workspace-chat-title" ? workspaceChatTitlePrompt(request.session) : workspaceChatPrompt(request.session), args: workspaceChatArgs(request, directory, output),
+        cwd: directory, stopChildren: true, signal: request.signal, onStart: () => {}, timeout: request.kind === "newspaper" ? 600000 : request.kind !== "workspace-chat" ? 30000 : 300000,
+        input: request.kind === "newspaper" ? request.prompt : request.kind === "text-refinement" ? textRefinementPrompt(request.refinement) : request.kind === "workspace-chat-title" ? workspaceChatTitlePrompt(request.session) : workspaceChatPrompt(request.session), args: workspaceChatArgs(request, directory, output),
         onStdoutLine: line => {
           let event; try { event = JSON.parse(line); } catch { return; }
           if (event.type === "result") result = line;

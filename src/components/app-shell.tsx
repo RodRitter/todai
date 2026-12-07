@@ -6,7 +6,7 @@ import { SidebarDivider, SidebarPanel } from "./ui/sidebar-panel";
 import { BoardNavigation } from "./tasks/board-navigation";
 import { WorkspaceLink as Link } from "@/components/workspace-selection";
 import { useState, type ReactNode } from "react";
-import { BookOpen, Bot, MessageSquare, Brain, Files, PanelLeft, Settings } from "lucide-react";
+import { Newspaper, BookOpen, Bot, MessageSquare, Brain, Files, PanelLeft, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { WorkspaceSwitcher } from "@/components/workspace-selection";
 import { ExecutionActivity } from "@/components/execution-activity";
@@ -18,13 +18,15 @@ import { ThemeSwitcher } from "@/components/theme-switcher";
 export function AppShell({
   children,
   headerActions,
+  headerTitle,
   screen = "board",
   navigationCounts,
 }: {
   children: ReactNode;
   navigationCounts?: NavigationCounts;
   headerActions?: ReactNode;
-  screen?: "chat" | "board" | "agents" | "skills" | "artifacts" | "memory" | "settings";
+  headerTitle?: string;
+  screen?: "times" | "chat" | "board" | "agents" | "skills" | "artifacts" | "memory" | "settings";
 }) {
   const counts = useNavigationCounts(navigationCounts);
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -106,6 +108,10 @@ export function AppShell({
                 <span className="hidden md:inline">Settings</span>
               </Link>
             </Button>
+            <SidebarDivider />
+            <Button align="navigation" variant={screen === "times" ? "secondary" : "ghost"} className="mt-1" asChild>
+              <Link href="/dev-journal" aria-current={screen === "times" ? "page" : undefined} aria-label="Dev Journal"><Newspaper /><span className="hidden md:inline">Dev Journal</span></Link>
+            </Button>
           </nav>
         </SidebarPanel>
       </aside>
@@ -121,8 +127,8 @@ export function AppShell({
           >
             <PanelLeft />
           </Button>
-          {screen !== "board" && <h1 className="text-sm font-medium">
-            {screen === "chat" ? "Chat" : screen === "settings"
+          {screen !== "board" && <h1 className="min-w-0 truncate text-sm font-medium" title={headerTitle}>
+            {headerTitle ?? (screen === "times" ? "Dev Journal" : screen === "chat" ? "Chat" : screen === "settings"
               ? "Settings"
               : screen === "agents"
                 ? "Agents"
@@ -132,7 +138,7 @@ export function AppShell({
                     ? "Artifacts"
                     : screen === "memory"
                       ? "Memory"
-                      : "Task board"}
+                      : "Task board")}
           </h1>}
           <TrackedCredits />
           <div className="ml-auto flex items-center gap-2">
