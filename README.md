@@ -21,8 +21,6 @@ Turn an idea into a task, take it through review, and keep what your team learns
   <em>From planning to review, each task has a place.</em>
 </p>
 
-<p align="center"><sub>Select any screenshot to view the full-size image. Screenshots show demo data.</sub></p>
-
 ## From idea to reviewed work
 
 Todai is a local workspace for developers who use AI agents. Bring your project folder and your installed coding tools.
