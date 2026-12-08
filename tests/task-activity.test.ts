@@ -26,15 +26,13 @@ const steps = [
 ];
 const run: RunHistoryEntry = { id: "run", agentName: "Builder", status: "Running", activity: steps, createdAt: "", startedAt: null, finishedAt: null, summary: null };
 
-test("live Activity renders ordered summaries without a history accordion or commands", () => {
+test("live Activity defers closed steps without a history accordion or commands", () => {
   recorded.runs = [run];
   const html = renderToStaticMarkup(createElement(loaded.exports.TaskComments, { taskId: "task", agentStatus: "Running" }));
   assert.match(html, /Builder is working/);
-  assert.equal((html.match(/animate-spin motion-reduce:animate-none/g) ?? []).length, 2);
+  assert.equal((html.match(/animate-spin motion-reduce:animate-none/g) ?? []).length, 1);
   assert.match(html, /aria-expanded="false"/);
-  assert.match(html, /Running tests/);
-  assert.ok(html.indexOf("Checked memories for sign-in") < html.indexOf("Created a worktree"));
-  assert.ok(html.indexOf("Created a worktree") < html.indexOf("Running tests"));
+  assert.doesNotMatch(html, /Running tests|Checked memories|Created a worktree/);
   assert.doesNotMatch(html, /Run history|npm test|runInBand|Secret raw/);
 });
 
@@ -55,22 +53,17 @@ test("operation summaries do not mistake search arguments for commands", () => {
   assert.equal(activitySummary({ id: "a", title: "npm test", status: "error" }), "Failed to run tests");
 });
 
-test("live activity keeps five recent steps and completed comments keep every step", () => {
+test("live and completed activity defer closed steps", () => {
   const activity = Array.from({ length: 17 }, (_, index) => ({ ...steps[0], id: `step-${index}`, title: `Read: file-${index}.md` }));
   recorded.runs = [{ ...run, activity }];
   const live = renderToStaticMarkup(createElement(loaded.exports.TaskComments, { taskId: "task", agentStatus: "Running" }));
-  assert.match(live, /12\+ more/);
-  assert.doesNotMatch(live, /file-0\.md|file-11\.md/);
-  assert.match(live, /<code[^>]*>file-12\.md<\/code>/);
-  assert.match(live, /file-16\.md/);
-  assert.equal((live.match(/data-slot="trace-line"[^>]*role="listitem"/g) ?? []).length, 6);
+  assert.doesNotMatch(live, /file-\d+\.md/);
   recorded.runs = [{ ...run, status: "Complete", activity }];
   const finished = renderToStaticMarkup(createElement(loaded.exports.TaskComments, {
     taskId: "task", agentStatus: "Complete", comments: [{ id: "final", taskId: "task", runId: "run", authorName: "Builder", body: "Done.", createdAt: "2026-11-24T10:00:00Z" }],
   }));
   assert.match(finished, /17 steps/);
-  assert.match(finished, /file-0\.md/);
-  assert.match(finished, /file-16\.md/);
+  assert.doesNotMatch(finished, /file-\d+\.md/);
   assert.doesNotMatch(finished, /\+ more/);
 });
 

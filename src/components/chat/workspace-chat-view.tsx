@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, memo, useEffect, useMemo, useState } from "react";
 import { ArrowUp, ChevronDown, MessageSquare, Pencil, Plus, Trash2, Wrench, Check, X, Copy, LoaderCircle } from "lucide-react";
 import type { WorkspaceChat, WorkspaceChatSummary, WorkspaceChatActivity, ChatModel } from "@/domain/workspace-chat";
 import { executionTools, type ExecutorStatus } from "@/domain/column-agent";
@@ -106,20 +106,7 @@ function WorkspaceConversation({ session, statuses, busy, onSend, onRename, onDe
     <MessageScrollerProvider autoScroll>
       <MessageScroller className="min-h-0 flex-1"><MessageScrollerViewport><MessageScrollerContent className="pr-3 pb-4">
         {!session.messages.length && !locked && !session.error && <ConversationEmptyState variant="workspace-chat" />}
-        {session.messages.map((message, index) => {
-          if (message.authorRole !== "human") return null;
-          const reply = session.messages[index + 1]?.authorRole === "agent" ? session.messages[index + 1] : undefined;
-          const activities = session.activities.filter(activity => activity.turnId === message.id);
-          const running = session.running && index === session.messages.length - 1;
-          return <Fragment key={message.id}>
-            <MessageScrollerItem messageId={message.id} scrollAnchor><ConversationMessage message={message} variant="chat" /></MessageScrollerItem>
-            {(reply || activities.length > 0) && <MessageScrollerItem messageId={`${message.id}:response`}>
-              <ConversationMessage message={reply ?? { id: `${message.id}:pending`, authorRole: "agent", authorName: "Assistant", body: "", createdAt: message.createdAt }} variant="chat"
-                activity={activities.length > 0 && <WorkspaceToolTrace activities={activities} running={running} />}
-                footer={reply && <ReplyFooter body={reply.body} model={reply.model} effort={reply.effort} />} />
-            </MessageScrollerItem>}
-          </Fragment>;
-        })}
+        <WorkspaceMessages session={session} />
         {(session.running || submitting) && <MessageAgentStatus status="Running" />}
         {session.error && <Markdown>{session.error}</Markdown>}
       </MessageScrollerContent></MessageScrollerViewport><MessageScrollerButton /></MessageScroller>
@@ -146,3 +133,31 @@ function WorkspaceConversation({ session, statuses, busy, onSend, onRename, onDe
     <DeleteConfirmation open={remove} onOpenChange={setRemove} title="Delete chat?" description="This deletes the conversation. Saved workspace changes remain." busy={editing} onConfirm={async () => { setEditing(true); try { await onDelete(session.id); } catch {} finally { setEditing(false); } }} />
   </>;
 }
+
+const WorkspaceMessages = memo(function WorkspaceMessages({ session }: { session: WorkspaceChat }) {
+  const activitiesByTurn = useMemo(() => {
+    const grouped = new Map<string, WorkspaceChatActivity[]>();
+    for (const activity of session.activities) {
+      const turn = grouped.get(activity.turnId);
+      if (turn) turn.push(activity);
+      else grouped.set(activity.turnId, [activity]);
+    }
+    return grouped;
+  }, [session.activities]);
+  return <>
+        {session.messages.map((message, index) => {
+          if (message.authorRole !== "human") return null;
+          const reply = session.messages[index + 1]?.authorRole === "agent" ? session.messages[index + 1] : undefined;
+          const activities = activitiesByTurn.get(message.id) ?? [];
+          const running = session.running && index === session.messages.length - 1;
+          return <Fragment key={message.id}>
+            <MessageScrollerItem messageId={message.id} scrollAnchor><ConversationMessage message={message} variant="chat" /></MessageScrollerItem>
+            {(reply || activities.length > 0) && <MessageScrollerItem messageId={`${message.id}:response`}>
+              <ConversationMessage message={reply ?? { id: `${message.id}:pending`, authorRole: "agent", authorName: "Assistant", body: "", createdAt: message.createdAt }} variant="chat"
+                activity={activities.length > 0 && <WorkspaceToolTrace activities={activities} running={running} />}
+                footer={reply && <ReplyFooter body={reply.body} model={reply.model} effort={reply.effort} />} />
+            </MessageScrollerItem>}
+          </Fragment>;
+        })}
+  </>;
+});

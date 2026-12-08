@@ -24,8 +24,10 @@ function Collapsible({ open: controlled, defaultOpen = false, onOpenChange, chil
 }
 const CollapsibleTrigger = CollapsiblePrimitive.Trigger;
 
-function CollapsibleContent({ className, ...props }: React.ComponentProps<typeof CollapsiblePrimitive.Content>) {
+function CollapsibleContent({ className, lazyMount = false, ...props }: React.ComponentProps<typeof CollapsiblePrimitive.Content> & { lazyMount?: boolean }) {
   const open = React.useContext(OpenContext);
+  const [mounted, setMounted] = React.useState(open);
+  if (open && !mounted) setMounted(true);
   const [previous, setPrevious] = React.useState(open);
   const [animating, setAnimating] = React.useState(false);
   if (open !== previous) {
@@ -37,6 +39,8 @@ function CollapsibleContent({ className, ...props }: React.ComponentProps<typeof
     const timer = setTimeout(() => setAnimating(false), window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 220);
     return () => clearTimeout(timer);
   }, [open, animating]);
+  // Keep visited content mounted so nested expansion and loaded summaries survive collapse.
+  if (lazyMount && !open && !mounted) return null;
   return <CollapsiblePrimitive.Content {...props} forceMount hidden={!open && !animating} inert={!open} aria-hidden={!open}
     data-slot="collapsible-content" className={cn(className,
       animating && "overflow-hidden data-[state=open]:animate-[collapse-open_200ms_ease-out_both] data-[state=closed]:animate-[collapse-close_200ms_ease-out_both] motion-reduce:animate-none",

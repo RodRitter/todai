@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { parseTaskReference } from "@/domain/task-reference";
 import { ReferenceChip } from "./reference-chip";
 import { parseCommentReference } from "@/domain/comment-reference";
@@ -9,7 +10,7 @@ import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { richTextClassName } from "./rich-text-styles";
 
-export function Markdown({
+export const Markdown = memo(function Markdown({
   children,
   compact = false,
 }: {
@@ -27,7 +28,7 @@ export function Markdown({
       </ReactMarkdown>
     </div>
   );
-}
+});
 
 // Stable component identities keep citation preview state during parent polling.
 function markdownComponents(compact: boolean): Components {

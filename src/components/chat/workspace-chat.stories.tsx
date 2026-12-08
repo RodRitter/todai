@@ -131,3 +131,41 @@ export const SendFailureRestoresDraft: Story = {
     await expect(canvas.getByRole("textbox", { name: "Your chat message" })).toHaveTextContent("Keep this draft");
   },
 };
+
+export const DeferredActivity: Story = {
+  ...ToolResults,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.queryByText("create board — complete")).toBeNull();
+    const history = canvas.getByRole("button", { name: "Completed · 1 step" });
+    await userEvent.click(history);
+    const tool = canvas.getByRole("button", { name: "create board — complete" });
+    await userEvent.click(tool);
+    const output = canvas.getByText(/"name": "Review"/);
+    await expect(output).toBeVisible();
+    await userEvent.click(history);
+    await expect(output).not.toBeVisible();
+    await userEvent.click(history);
+    await expect(output).toBeVisible();
+    await expect(tool).toHaveAttribute("aria-expanded", "true");
+  },
+};
+
+export const TypingWithLongHistory: Story = {
+  args: { session: { ...session, messages: Array.from({ length: 200 }, (_, index) => ({
+    id: `message-${index}`, authorRole: index % 2 ? "agent" : "human", authorName: index % 2 ? "Assistant" : "Human",
+    body: `## Message ${index}\n\n- Review **the configuration**.\n- Check the next step.`, createdAt: session.createdAt,
+  })) } },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const message = args.session!.messages[0];
+    const body = message.body;
+    let reads = 0;
+    Object.defineProperty(message, "body", { configurable: true, get() { reads++; return body; } });
+    try {
+      await userEvent.type(canvas.getByRole("textbox", { name: "Your chat message" }), "Check the next step");
+      await expect(reads).toBe(0);
+      await expect(canvas.getByRole("textbox", { name: "Your chat message" })).toHaveTextContent("Check the next step");
+    } finally { Object.defineProperty(message, "body", { configurable: true, writable: true, value: body }); }
+  },
+};

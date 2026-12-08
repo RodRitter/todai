@@ -1026,7 +1026,7 @@ export const LiveExecutionActivity: Story = {
     const canvas = within(canvasElement);
     const trigger = await canvas.findByRole("button", { name: /^Builder is working/ });
     await expect(trigger).toHaveAttribute("aria-expanded", "false");
-    await expect(canvas.getByText("Running tests")).not.toBeVisible();
+    await expect(canvas.queryByText("Running tests")).not.toBeInTheDocument();
     await userEvent.click(trigger);
     await expect(canvas.getByText("Running tests")).toBeVisible();
     await expect(canvas.getByText("Checked memories for the sign-in page")).toBeVisible();
@@ -1110,7 +1110,7 @@ export const RunningTraceScroll: Story = {
     const composer = canvasElement.querySelector<HTMLElement>('[data-slot="conversation-composer"]')!;
     await expect(composer).toContainElement(trigger);
     await expect(trigger).toHaveAttribute("aria-expanded", "false");
-    await expect(canvas.getByText("Running tests")).not.toBeVisible();
+    await expect(canvas.queryByText("Running tests")).not.toBeInTheDocument();
     await userEvent.click(trigger);
     await expect(canvas.getByText("Running tests")).toBeVisible();
     await expect(canvas.getByRole("textbox", { name: "Your message" })).toBeVisible();

@@ -8,8 +8,6 @@ import { activityLabel } from "@/domain/activity-summary";
 import { Trace, TraceCollapsible, TraceCollapsibleContent, TraceCollapsibleTrigger, TraceIcon, TraceLine, TraceTitle, TraceCode, TraceDuration, runningTraceStepLimit } from "@/components/ui/trace";
 
 export function RunActivity({ activity, running, agentName, queued = false, startedAt, finishedAt, active = true, variant = "default" }: { variant?: "default" | "compact"; activity: Activity[]; running: boolean; agentName?: string; queued?: boolean; startedAt?: string | null; finishedAt?: string | null; active?: boolean }) {
-  const hiddenCount = running ? Math.max(0, activity.length - runningTraceStepLimit) : 0;
-  const visibleActivity = activity.slice(hiddenCount);
   const [open, setOpen] = useState(false);
   const status = running ? "running" : queued ? "pending" : "complete";
   const Icon = running ? LoaderCircle : queued ? Clock : List;
@@ -25,6 +23,16 @@ export function RunActivity({ activity, running, agentName, queued = false, star
         </TraceLine>
       </TraceCollapsibleTrigger>
       <TraceCollapsibleContent keepMounted>
+        <ActivitySteps activity={activity} running={running} />
+      </TraceCollapsibleContent>
+    </TraceCollapsible>
+  </Trace>;
+}
+
+function ActivitySteps({ activity, running }: { activity: Activity[]; running: boolean }) {
+  const hiddenCount = running ? Math.max(0, activity.length - runningTraceStepLimit) : 0;
+  const visibleActivity = activity.slice(hiddenCount);
+  return (
         <Trace role="list" aria-label="Agent activity">
           {hiddenCount > 0 && <TraceLine role="listitem" status="pending"><TraceTitle>{hiddenCount}+ more</TraceTitle></TraceLine>}
           {visibleActivity.map(step => {
@@ -39,9 +47,7 @@ export function RunActivity({ activity, running, agentName, queued = false, star
           })}
           {!activity.length && <TraceLine status="pending"><TraceTitle>{running ? "Waiting for activity…" : "No steps were recorded."}</TraceTitle></TraceLine>}
         </Trace>
-      </TraceCollapsibleContent>
-    </TraceCollapsible>
-  </Trace>;
+  );
 }
 
 function RunDuration({ startedAt, finishedAt, running, active }: {

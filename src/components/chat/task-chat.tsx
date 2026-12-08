@@ -1,7 +1,7 @@
 "use client";
 import { isHumanComment } from "@/domain/comment-author";
 
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { useBottomScroll } from "@/components/conversation/use-bottom-scroll";
 import { ConversationComposer } from "@/components/conversation/conversation-composer";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -64,15 +64,7 @@ export function ChatConversation({ session, busy, onSend, onDelete, onClear, age
   }
   return <section ref={region} aria-label="Task chat" className="flex min-h-0 flex-1 flex-col">
     <ScrollArea fade="vertical" className="min-h-0 flex-1" viewportProps={{ ref: viewport }}><div ref={content} className="space-y-6 pr-4 pb-4">
-    {messages.length ? <ol aria-label="Chat messages, oldest first" className="space-y-6">
-      {messages.map((message) => {
-        const deleteButton = <Button type="button" variant="ghost-destructive" size="icon-xs" reveal="hover" aria-label="Delete chat message" disabled={locked}
-          onClick={(event) => deletion.request(message.id, event.currentTarget)}><Trash2 aria-hidden="true" /></Button>;
-        return <li key={message.id}>
-          <ConversationMessage message={message} variant="chat" actions={deleteButton} />
-        </li>;
-      })}
-    </ol> : null}
+    <ChatMessages messages={messages} locked={locked} onDelete={deletion.request} />
     {agentStatus && <MessageAgentStatus status={agentStatus} />}
     {(error || session.error) && <p role="alert">{error || session.error}</p>}
     {!messages.length && !locked && !error && !session.error && <ConversationEmptyState variant="chat" />}
@@ -138,3 +130,19 @@ export function TaskChat({ taskId, active, onNavigateComment, onCountChange, ...
     {session ? <ChatConversation active={active} session={session} busy={busy} onSend={(body) => mutate({ body })} onDelete={(messageId) => mutate({ messageId }, "DELETE")} onClear={() => mutate({ clear: true }, "DELETE")} {...composer} /> : !error && <p role="status">Loading chat…</p>}
   </CommentReferenceProvider>;
 }
+
+const ChatMessages = memo(function ChatMessages({ messages, locked, onDelete }: {
+  messages: ChatMessage[]; locked: boolean; onDelete: (id: string, trigger: HTMLElement) => void;
+}) {
+  return <>
+    {messages.length ? <ol aria-label="Chat messages, oldest first" className="space-y-6">
+      {messages.map((message) => {
+        const deleteButton = <Button type="button" variant="ghost-destructive" size="icon-xs" reveal="hover" aria-label="Delete chat message" disabled={locked}
+          onClick={(event) => onDelete(message.id, event.currentTarget)}><Trash2 aria-hidden="true" /></Button>;
+        return <li key={message.id}>
+          <ConversationMessage message={message} variant="chat" actions={deleteButton} />
+        </li>;
+      })}
+    </ol> : null}
+  </>;
+});

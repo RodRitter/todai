@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 
 // Both presentations use the same confirmation, retry, and focus lifecycle.
 export function useMessageDeletion<T>({ disabled, onDelete, onDeleted }: {
@@ -12,11 +12,11 @@ export function useMessageDeletion<T>({ disabled, onDelete, onDeleted }: {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const pending = useRef(false);
-  function request(target: T, trigger: HTMLElement | null) {
+  const request = useCallback((target: T, trigger: HTMLElement | null) => {
     if (disabled || pending.current) return;
     setError("");
     setSelection({ target, trigger });
-  }
+  }, [disabled]);
   function onOpenChange(open: boolean) {
     if (open || pending.current) return;
     setSelection(null);

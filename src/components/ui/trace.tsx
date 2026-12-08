@@ -134,6 +134,7 @@ function TraceCollapsibleContent({
   return (
     <CollapsibleContent
       data-slot="trace-collapsible-content"
+      lazyMount
       forceMount={keepMounted ? true : undefined}
       className="min-w-0"
       {...props}

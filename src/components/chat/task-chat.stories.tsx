@@ -231,3 +231,22 @@ export const ScrollOnArrivalAndTab: Story = {
     await waitFor(atBottom);
   },
 };
+
+export const TypingWithLongHistory: Story = {
+  args: { session: { ...session, messages: Array.from({ length: 200 }, (_, index) => ({
+    id: `message-${index}`, taskId: "task", authorName: index % 2 ? "Reviewer" : "Human",
+    body: `## Message ${index}\n\n- Review **the configuration**.\n- Check the next step.`, createdAt: session.createdAt,
+  })) } },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const message = args.session.messages[0];
+    const body = message.body;
+    let reads = 0;
+    Object.defineProperty(message, "body", { configurable: true, get() { reads++; return body; } });
+    try {
+      await userEvent.type(canvas.getByRole("textbox", { name: "Your chat message" }), "Check the next step");
+      await expect(reads).toBe(0);
+      await expect(canvas.getByRole("textbox", { name: "Your chat message" })).toHaveTextContent("Check the next step");
+    } finally { Object.defineProperty(message, "body", { configurable: true, writable: true, value: body }); }
+  },
+};
