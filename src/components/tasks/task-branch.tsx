@@ -14,10 +14,14 @@ export function TaskBranch({ worktree, onCleanup, mergeActions, disabled = false
   const [mergeOpen, setMergeOpen] = useState(false);
   const [pending, setPending] = useState(false);
   if (!worktree) return null;
-  const state = worktree.mergedInto ? `Merged into ${worktree.mergedInto}; task branch removed` : worktree.status === "removed" ? "Worktree removed; local branch retained"
+  if (worktree.mergedInto) return <div className="flex items-center gap-2">
+    <TaskMetadataText weight="normal">No Worktree</TaskMetadataText>
+    <TaskMetadataText variant="badge" role="status" aria-label={`Merged into ${worktree.mergedInto}`} title={`Merged into ${worktree.mergedInto}`}>Merged</TaskMetadataText>
+  </div>;
+  const state = worktree.status === "removed" ? "Worktree removed; local branch retained"
     : worktree.status === "error" ? "Worktree needs attention"
       : worktree.status === "creating" ? "Creating worktree" : "Worktree active";
-  const compactState = worktree.mergedInto ? "Merged" : worktree.status === "removed" ? "Removed"
+  const compactState = worktree.status === "removed" ? "Removed"
     : worktree.status === "error" ? "Needs attention"
       : worktree.status === "creating" ? "Creating…" : "Active";
   const copy = async (value: string, kind: "Branch name" | "Worktree path") => {
@@ -51,7 +55,7 @@ export function TaskBranch({ worktree, onCleanup, mergeActions, disabled = false
             <VSCodeIcon aria-hidden="true" />Open worktree in VS Code
           </a>
         </DropdownMenuItem>
-        {!worktree.mergedInto && mergeActions && <DropdownMenuItem disabled={pending || disabled} onSelect={() => setMergeOpen(true)}>Merge branch</DropdownMenuItem>}
+        {mergeActions && <DropdownMenuItem disabled={pending || disabled} onSelect={() => setMergeOpen(true)}>Merge branch</DropdownMenuItem>}
         {worktree.status !== "removed" && onCleanup && <DropdownMenuItem disabled={pending || disabled} onSelect={async () => {
           setPending(true);
           try {
@@ -61,6 +65,6 @@ export function TaskBranch({ worktree, onCleanup, mergeActions, disabled = false
         }}>{worktree.status === "error" ? "Retry cleanup" : "Clean up worktree"}</DropdownMenuItem>}
       </DropdownMenuContent>
     </DropdownMenu>
-    {mergeOpen && mergeActions && !worktree.mergedInto && <TaskMergeDialog source={worktree.branch} actions={mergeActions} disabled={disabled} onClose={() => setMergeOpen(false)} />}
+    {mergeOpen && mergeActions && <TaskMergeDialog source={worktree.branch} actions={mergeActions} disabled={disabled} onClose={() => setMergeOpen(false)} />}
   </div>;
 }

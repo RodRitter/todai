@@ -892,3 +892,17 @@ export const ManualWorktreeCleanup: Story = {
     await expect(args.onCleanupWorktree).toHaveBeenCalled();
   },
 };
+
+export const MergedWorktree: Story = {
+  args: { worktreesEnabled: true, open: true, task: { ...exampleTasks[2], status: "Done", worktree: { ...taskWorktree, status: "removed", mergedInto: "master" } } },
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    await expect(page.getByText("No Worktree", { exact: true })).toBeVisible();
+    await expect(page.getByRole("status", { name: "Merged into master" })).toHaveTextContent("Merged");
+    await expect(page.queryByRole("button", { name: `Copy branch name: ${taskWorktree.branch}` })).not.toBeInTheDocument();
+    await expect(page.queryByRole("button", { name: "Branch and worktree actions" })).not.toBeInTheDocument();
+    await expect(page.queryByText(taskWorktree.branch, { exact: true })).not.toBeInTheDocument();
+  },
+};
+export const MergedWorktreeDark: Story = { ...MergedWorktree, globals: { theme: "dark" } };
+export const MergedWorktreeNarrow: Story = { ...MergedWorktree, globals: { viewport: { value: "mobile1" } } };
