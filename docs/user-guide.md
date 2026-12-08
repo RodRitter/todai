@@ -148,7 +148,7 @@ Select **Clear memory** to remove all accepted entries and saved memory versions
 
 Workspace memory stores accepted terms, practices, decisions, and preferences. All boards in the same workspace share this memory. Other workspaces have separate memory.
 
-To review a single task, open its **Task actions** menu and select **Commit to memory**.
+To review a single task, open its **Task actions** menu and select **Commit to Memory**.
 Todai queues a memory review and keeps the task in its current column. This action does not require a column agent or a column setting.
 Wait for active runs to finish and answer pending feedback before starting the review.
 
@@ -164,7 +164,7 @@ When a task enters the column with **Commit to memory** enabled, Todai queues a 
 
 The reviewer searches recorded memory and automatically saves supported entry additions, changes, and removals. It posts a short change count on the task. No approval feedback is required.
 
-These updates do not move the task. If there is no useful change, Todai posts **No memory changes recorded**. If a review fails, select **Commit to memory** from the task menu to retry it. Revision checks prevent stale changes from overwriting newer entries.
+These updates do not move the task. If there is no useful change, Todai posts **No memory changes recorded**. If a review fails, select **Commit to Memory** from the task menu to retry it. Revision checks prevent stale changes from overwriting newer entries.
 
 Agents with tools can search memory and read selected entries. Search returns short excerpts; reading returns exact content and revisions. The reviewer has only read-only memory tools. Memory does not grant permissions or override current instructions.
 
@@ -184,9 +184,9 @@ Memory rejects normalized duplicates. Different statements with the same title a
 
 ## Archived tasks and references
 
-Select **Archive task** from the task actions menu to remove a task from its board. Its ID, comments, chats, artifacts, usage, and task history remain stored. Tasks with queued or running work must finish or stop before archiving.
+Select **Archive** from the task actions menu to remove a task from its board. Its ID, comments, chats, artifacts, usage, and task history remain stored. Tasks with queued or running work must finish or stop before archiving.
 
-Select **Copy task reference** to copy a reference based on the task ID. References use `[Task ID](#task/ID)`. They open a read-only task page, including archived tasks. Existing local task links continue to resolve. Archived tasks cannot be edited or reused as new tasks.
+Select **Copy Ref** to copy a reference based on the task ID. References use `[Task ID](#task/ID)`. They open a read-only task page, including archived tasks. Existing local task links continue to resolve. Archived tasks cannot be edited or reused as new tasks.
 
 ## Workspace cleanup
 

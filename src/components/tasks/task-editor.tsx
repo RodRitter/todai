@@ -378,9 +378,9 @@ function TaskEditorSession({
                     () => toast.success("Task reference copied."),
                     () => toast.error("Could not copy the task reference."),
                   );
-                }}>Copy task reference</DropdownMenuItem>}
+                }}>Copy Ref</DropdownMenuItem>}
                 <DropdownMenuItem onSelect={() => setExpanded((value) => !value)}>
-                  {expanded ? "Collapse task panel" : "Expand task panel"}
+                  {expanded ? "Collapse" : "Expand"}
                 </DropdownMenuItem>
                 {editing && onCommitToMemory && (
                   <DropdownMenuItem
@@ -399,7 +399,7 @@ function TaskEditorSession({
                         setBusy(false);
                       }
                     }}
-                  >Commit to memory</DropdownMenuItem>
+                  >Commit to Memory</DropdownMenuItem>
                 )}
                 {editing && onReset && (
                   <DropdownMenuItem
@@ -407,7 +407,7 @@ function TaskEditorSession({
                     disabled={busy || pendingRun || saving}
                     onSelect={() => setConfirmReset(true)}
                   >
-                    Reset task
+                    Reset
                   </DropdownMenuItem>
                 )}
                 {editing && onDelete && (
@@ -416,7 +416,7 @@ function TaskEditorSession({
                     disabled={busy || pendingRun || saving}
                     onSelect={() => setConfirmDelete(true)}
                   >
-                    Archive task
+                    Archive
                   </DropdownMenuItem>
                 )}
               </DropdownMenuContent>

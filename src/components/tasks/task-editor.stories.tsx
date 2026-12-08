@@ -482,7 +482,7 @@ export const ExpandedTaskPanelByDefault: Story = {
     const expand = dialog.getByRole("button", { name: "Task actions" });
     expand.focus();
     await userEvent.keyboard("{Enter}");
-    await userEvent.click(await page.findByRole("menuitem", { name: "Collapse task panel" }));
+    await userEvent.click(await page.findByRole("menuitem", { name: "Collapse" }));
     await waitFor(() => {
       const width = panel.getBoundingClientRect().width;
       expect(width).toBeLessThanOrEqual(originalWidth);
@@ -494,7 +494,7 @@ export const ExpandedTaskPanelByDefault: Story = {
     await expect(dialog.getByRole("button", { name: "Edit title" })).toHaveTextContent("Retained expanded draft");
     await userEvent.click(dialog.getByRole("tab", { name: "Activity" }));
     await userEvent.click(dialog.getByRole("button", { name: "Task actions" }));
-    await userEvent.click(await page.findByRole("menuitem", { name: "Expand task panel" }));
+    await userEvent.click(await page.findByRole("menuitem", { name: "Expand" }));
     await waitFor(() => expect(panel.getBoundingClientRect().width).toBe(originalWidth));
     await expect(dialog.getByRole("tab", { name: "Activity" })).toHaveAttribute("aria-selected", "true");
     await userEvent.click(dialog.getByRole("tab", { name: "Detail" }));
@@ -589,7 +589,7 @@ export const HeaderWithLongTitle: Story = {
     await expect(titleStyle.whiteSpace).toBe("nowrap");
     await expect(titleStyle.textOverflow).toBe("ellipsis");
     await userEvent.click(expand);
-    await userEvent.click(await within(canvasElement.ownerDocument.body).findByRole("menuitem", { name: "Collapse task panel" }));
+    await userEvent.click(await within(canvasElement.ownerDocument.body).findByRole("menuitem", { name: "Collapse" }));
     await waitFor(() => {
       const headerBounds = panel.querySelector('[data-slot="dialog-header"]')!.getBoundingClientRect();
       const contentBounds = panel.querySelector("form")!.getBoundingClientRect();
@@ -673,7 +673,7 @@ export const ArchiveTask: Story = {
   play: async ({ canvasElement, args }) => {
     const body = within(canvasElement.ownerDocument.body);
     await userEvent.click(body.getByRole("button", { name: "Task actions" }));
-    await userEvent.click(body.getByRole("menuitem", { name: "Archive task" }));
+    await userEvent.click(body.getByRole("menuitem", { name: "Archive" }));
     const prompt = within(await body.findByRole("dialog", { name: "Archive task?" }));
     await expect(prompt.getByRole("button", { name: "Cancel" })).toHaveFocus();
     await userEvent.click(prompt.getByRole("button", { name: "Archive task" }));
@@ -693,7 +693,7 @@ export const ArchiveFailureRetry: Story = {
   play: async ({ canvasElement, args }) => {
     const body = within(canvasElement.ownerDocument.body);
     await userEvent.click(body.getByRole("button", { name: "Task actions" }));
-    await userEvent.click(body.getByRole("menuitem", { name: "Archive task" }));
+    await userEvent.click(body.getByRole("menuitem", { name: "Archive" }));
     const prompt = within(await body.findByRole("dialog", { name: "Archive task?" }));
     await userEvent.click(prompt.getByRole("button", { name: "Archive task" }));
     await body.findByText("Could not confirm the task was archived. Try again or reload to check.");
@@ -710,14 +710,14 @@ export const ResetTask: Story = {
   play: async ({ canvasElement, args }) => {
     const body = within(canvasElement.ownerDocument.body);
     await userEvent.click(body.getByRole("button", { name: "Task actions" }));
-    await userEvent.click(body.getByRole("menuitem", { name: "Reset task" }));
+    await userEvent.click(body.getByRole("menuitem", { name: "Reset" }));
     const prompt = within(await body.findByRole("dialog", { name: "Reset task?" }));
     await expect(prompt.getByRole("button", { name: "Cancel" })).toHaveFocus();
     await expect(args.onReset).not.toHaveBeenCalled();
     await userEvent.click(prompt.getByRole("button", { name: "Cancel" }));
     await expect(args.onReset).not.toHaveBeenCalled();
     await userEvent.click(body.getByRole("button", { name: "Task actions" }));
-    await userEvent.click(body.getByRole("menuitem", { name: "Reset task" }));
+    await userEvent.click(body.getByRole("menuitem", { name: "Reset" }));
     await userEvent.click(within(await body.findByRole("dialog", { name: "Reset task?" })).getByRole("button", { name: "Reset task" }));
     await waitFor(() => expect(args.onReset).toHaveBeenCalledWith(args.task!.id));
     await waitFor(() => expect(body.queryByRole("dialog", { name: "Reset task?" })).not.toBeInTheDocument());
@@ -729,7 +729,7 @@ export const ResetPending: Story = {
   play: async ({ canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body);
     await userEvent.click(body.getByRole("button", { name: "Task actions" }));
-    await userEvent.click(body.getByRole("menuitem", { name: "Reset task" }));
+    await userEvent.click(body.getByRole("menuitem", { name: "Reset" }));
     const prompt = within(await body.findByRole("dialog", { name: "Reset task?" }));
     await userEvent.click(prompt.getByRole("button", { name: "Reset task" }));
     await expect(await prompt.findByRole("button", { name: "Resetting…" })).toBeDisabled();
@@ -742,7 +742,7 @@ export const ResetFailure: Story = {
   play: async ({ canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body);
     await userEvent.click(body.getByRole("button", { name: "Task actions" }));
-    await userEvent.click(body.getByRole("menuitem", { name: "Reset task" }));
+    await userEvent.click(body.getByRole("menuitem", { name: "Reset" }));
     const prompt = within(await body.findByRole("dialog", { name: "Reset task?" }));
     await userEvent.click(prompt.getByRole("button", { name: "Reset task" }));
     await waitFor(() => expect(prompt.getByRole("button", { name: "Reset task" })).toBeEnabled());
@@ -755,7 +755,7 @@ export const ResetWhileRunning: Story = {
   play: async ({ canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body);
     await userEvent.click(body.getByRole("button", { name: "Task actions" }));
-    await expect(body.getByRole("menuitem", { name: "Reset task" })).toHaveAttribute("aria-disabled", "true");
+    await expect(body.getByRole("menuitem", { name: "Reset" })).toHaveAttribute("aria-disabled", "true");
   },
 };
 
@@ -864,7 +864,7 @@ export const CommitToMemory: Story = {
   play: async ({ canvasElement, args }) => {
     const body = within(canvasElement.ownerDocument.body);
     await userEvent.click(body.getByRole("button", { name: "Task actions" }));
-    await userEvent.click(body.getByRole("menuitem", { name: "Commit to memory" }));
+    await userEvent.click(body.getByRole("menuitem", { name: "Commit to Memory" }));
     await expect(args.onCommitToMemory).toHaveBeenCalledTimes(1);
     await expect(await body.findByText("Memory review queued.")).toBeVisible();
   },
@@ -879,6 +879,6 @@ export const CommitToMemoryRunning: Story = {
   play: async ({ canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body);
     await userEvent.click(body.getByRole("button", { name: "Task actions" }));
-    await expect(body.getByRole("menuitem", { name: "Commit to memory" })).toHaveAttribute("aria-disabled", "true");
+    await expect(body.getByRole("menuitem", { name: "Commit to Memory" })).toHaveAttribute("aria-disabled", "true");
   },
 };
