@@ -8,7 +8,7 @@ import { commentChatDraft } from "@/domain/comment-reference";
 import { FileAttachments, TaskArtifacts } from "@/components/artifacts/artifact-attachments";
 import type { Artifact, AttachmentReference } from "@/domain/artifact";
 import { useId, useRef, useState, type ComponentProps, type FormEvent } from "react";
-import { Bot, Ellipsis, LayoutGrid, CircleDot, CirclePlay, CircleStop, Workflow, Zap } from "lucide-react";
+import { Archive, Brain, RotateCcw, Bot, Ellipsis, LayoutGrid, CircleDot, CirclePlay, CircleStop, Workflow, Zap } from "lucide-react";
 import { Tabs, TabsContent, TabsCount, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TaskUsage } from "./task-usage";
 import { ActivityTabTrigger } from "./activity-tab-trigger";
@@ -399,7 +399,7 @@ function TaskEditorSession({
                         setBusy(false);
                       }
                     }}
-                  >Commit to Memory</DropdownMenuItem>
+                  ><Brain aria-hidden="true" />Commit to Memory</DropdownMenuItem>
                 )}
                 {editing && onReset && (
                   <DropdownMenuItem
@@ -407,7 +407,7 @@ function TaskEditorSession({
                     disabled={busy || pendingRun || saving}
                     onSelect={() => setConfirmReset(true)}
                   >
-                    Reset
+                    <RotateCcw aria-hidden="true" />Reset
                   </DropdownMenuItem>
                 )}
                 {editing && onDelete && (
@@ -416,7 +416,7 @@ function TaskEditorSession({
                     disabled={busy || pendingRun || saving}
                     onSelect={() => setConfirmDelete(true)}
                   >
-                    Archive
+                    <Archive aria-hidden="true" />Archive
                   </DropdownMenuItem>
                 )}
               </DropdownMenuContent>
