@@ -50,7 +50,7 @@ test("task worktrees isolate files, preserve the workspace subdirectory, and reu
   } finally { f.close(); }
 });
 
-test("Done commits new and changed files, removes caches, retains the branch, and supports reopening", () => {
+test("Explicit cleanup commits new and changed files, removes caches, retains the branch, and supports reopening", () => {
   const f = fixture();
   try {
     const path = f.store.taskWorkspace(f.task.id, f.workspace);
@@ -58,7 +58,10 @@ test("Done commits new and changed files, removes caches, retains the branch, an
     writeFileSync(join(path, "new.txt"), "new\n");
     mkdirSync(join(path, "node_modules"));
     writeFileSync(join(path, "node_modules", "cache"), "ignored");
-    const done = f.store.save({ ...f.task, status: "Done" });
+    f.store.save({ ...f.task, status: "Done" });
+    f.store.stopTask(f.task.id);
+    f.store.cleanupWorktree(f.task.id);
+    const done = f.store.readTask(f.task.id)!;
     assert.equal(done.worktree?.status, "removed");
     assert.equal(existsSync(path), false);
     assert.equal(f.git("show", `${done.worktree!.branch}:src/app/source.txt`), "task edit");
@@ -79,13 +82,15 @@ test("commit failure preserves files and permits explicit retry without bypassin
     writeFileSync(join(path, "source.txt"), "keep this\n");
     const hook = join(f.repository, ".git", "hooks", "pre-commit");
     writeFileSync(hook, "#!/bin/sh\nexit 1\n", { mode: 0o755 });
-    const done = f.store.save({ ...f.task, status: "Done" });
+    f.store.save({ ...f.task, status: "Done" });
+    f.store.stopTask(f.task.id);
+    f.store.cleanupWorktree(f.task.id);
+    const done = f.store.readTask(f.task.id)!;
     assert.equal(done.worktree?.status, "error");
     assert.ok(existsSync(path));
     rmSync(hook);
-    f.store.cleanupWorktrees();
     assert.ok(existsSync(path), "Failed cleanup waits for an explicit retry");
-    f.store.cleanupWorktrees(f.task.id);
+    f.store.cleanupWorktree(f.task.id);
     assert.equal(f.store.readTask(f.task.id)?.worktree?.status, "removed");
     assert.equal(f.git("show", `${done.worktree!.branch}:src/app/source.txt`), "keep this");
   } finally { f.close(); }
@@ -96,7 +101,9 @@ test("cleanup waits for an active run and execution uses the isolated directory"
   try {
     f.store.saveAgent({ id: "builder", name: "Builder", tool: "codex", model: "test", effort: "high", instructions: "Build", permissions: "workspace-write" });
     f.store.assignColumnAgent({ column: "In progress", agentId: "builder" });
+    f.store.taskWorkspace(f.task.id, f.workspace);
     f.store.runTask(f.task.id);
+    assert.throws(() => f.store.cleanupWorktree(f.task.id), /Wait for this agent run/);
     let path = "";
     const service = new ExecutionService(f.store, async ({ workspace, run }) => {
       if (run.kind === "memory") return "No memory changes.";
@@ -104,18 +111,21 @@ test("cleanup waits for an active run and execution uses the isolated directory"
       assert.notEqual(workspace, f.workspace);
       writeFileSync(join(workspace, "source.txt"), "run change\n");
       const done = f.store.save({ ...f.task, status: "Done" });
+      assert.throws(() => f.store.cleanupWorktree(f.task.id), /Wait for this agent run/);
       assert.equal(done.worktree?.status, "active");
       assert.ok(existsSync(workspace));
       return "Finished";
     });
     await service.drain();
     assert.ok(path);
+    assert.ok(existsSync(path), "Finishing runs does not clean up worktrees");
+    f.store.cleanupWorktree(f.task.id);
     assert.equal(existsSync(path), false, JSON.stringify({task: f.store.readTask(f.task.id), runs: f.store.history()}));
     assert.equal(f.store.readTask(f.task.id)?.worktree?.status, "removed");
   } finally { f.close(); }
 });
 
-test("restart completes pending cleanup and repeated cleanup leaves the retained branch intact", () => {
+test("restart preserves worktrees until explicit cleanup and repeated cleanup leaves the retained branch intact", () => {
   const f = fixture();
   try {
     const path = f.store.taskWorkspace(f.task.id, f.workspace);
@@ -126,10 +136,11 @@ test("restart completes pending cleanup and repeated cleanup leaves the retained
     db.close();
     const restarted = new TaskStore(f.store.databasePath, f.store.workspaceId);
     try {
-      restarted.cleanupWorktrees();
+      assert.ok(existsSync(path), "Restart does not clean up a completed task");
+      restarted.cleanupWorktree(f.task.id);
       const record = restarted.readTask(f.task.id)!.worktree!;
       assert.equal(record.status, "removed");
-      restarted.cleanupWorktrees();
+      restarted.cleanupWorktree(f.task.id);
       assert.equal(f.git("show", `${record.branch}:src/app/new.txt`), "recover me");
     } finally { restarted.close(); }
   } finally { f.close(); }
@@ -139,7 +150,10 @@ test("deleted retained branches are not silently replaced", () => {
   const f = fixture();
   try {
     f.store.taskWorkspace(f.task.id, f.workspace);
-    const done = f.store.save({ ...f.task, status: "Done" });
+    f.store.save({ ...f.task, status: "Done" });
+    f.store.stopTask(f.task.id);
+    f.store.cleanupWorktree(f.task.id);
+    const done = f.store.readTask(f.task.id)!;
     f.git("branch", "-D", done.worktree!.branch);
     f.store.save({ ...done, status: "In progress" });
     assert.throws(() => f.store.taskWorkspace(f.task.id, f.workspace), /branch was deleted/);
@@ -153,7 +167,10 @@ test("a switched branch blocks removal without deleting files", () => {
     const path = f.store.taskWorkspace(f.task.id, f.workspace);
     execFileSync("git", ["-C", path, "switch", "-c", "manual-branch"], { stdio: "pipe" });
     writeFileSync(join(path, "new.txt"), "preserve me");
-    const done = f.store.save({ ...f.task, status: "Done" });
+    f.store.save({ ...f.task, status: "Done" });
+    f.store.stopTask(f.task.id);
+    f.store.cleanupWorktree(f.task.id);
+    const done = f.store.readTask(f.task.id)!;
     assert.equal(done.worktree?.status, "error");
     assert.match(done.worktree!.error!, /worktree changed/);
     assert.equal(readFileSync(join(path, "new.txt"), "utf8"), "preserve me");
@@ -168,13 +185,16 @@ test("active processes block cleanup until they stop", async () => {
     const path = f.store.taskWorkspace(f.task.id, f.workspace);
     child = spawn(process.execPath, ["-e", "setInterval(() => {}, 1000)"], { cwd: path, stdio: "ignore" });
     await new Promise<void>((resolve, reject) => { child!.once("spawn", resolve); child!.once("error", reject); });
-    const done = f.store.save({ ...f.task, status: "Done" });
+    f.store.save({ ...f.task, status: "Done" });
+    f.store.stopTask(f.task.id);
+    f.store.cleanupWorktree(f.task.id);
+    const done = f.store.readTask(f.task.id)!;
     assert.equal(done.worktree?.status, "error");
     assert.match(done.worktree!.error!, /process still uses/);
     assert.ok(existsSync(path));
     const exited = new Promise<void>((resolve) => child!.once("exit", () => resolve()));
     child.kill("SIGKILL"); await exited;
-    f.store.cleanupWorktrees(f.task.id);
+    f.store.cleanupWorktree(f.task.id);
     assert.equal(f.store.readTask(f.task.id)?.worktree?.status, "removed");
   } finally { child?.kill("SIGKILL"); f.close(); }
 });
@@ -185,7 +205,10 @@ test("a missing directory after removal recovers only its own Git registration",
     f.store.taskWorkspace(f.task.id, f.workspace);
     const record = f.store.readTask(f.task.id)!.worktree!;
     rmSync(record.path, { recursive: true });
-    const done = f.store.save({ ...f.task, status: "Done" });
+    f.store.save({ ...f.task, status: "Done" });
+    f.store.stopTask(f.task.id);
+    f.store.cleanupWorktree(f.task.id);
+    const done = f.store.readTask(f.task.id)!;
     assert.equal(done.worktree?.status, "removed");
     f.store.save({ ...done, status: "In progress" });
     assert.ok(existsSync(f.store.taskWorkspace(f.task.id, f.workspace)));
@@ -201,7 +224,10 @@ test("cleanup retains unresolved merge conflicts", () => {
     writeFileSync(join(f.workspace, "source.txt"), "main version\n");
     f.git("commit", "-am", "Main change");
     assert.throws(() => execFileSync("git", ["-C", path, "merge", "main"], { stdio: "pipe" }));
-    const done = f.store.save({ ...f.task, status: "Done" });
+    f.store.save({ ...f.task, status: "Done" });
+    f.store.stopTask(f.task.id);
+    f.store.cleanupWorktree(f.task.id);
+    const done = f.store.readTask(f.task.id)!;
     assert.equal(done.worktree?.status, "error");
     assert.ok(existsSync(path));
     assert.match(readFileSync(join(path, "source.txt"), "utf8"), /<<<<<<< HEAD/);
@@ -216,12 +242,16 @@ test("task chat uses the worktree and completion chat has no code tools", async 
   try {
     const result = await sendChat(f.store, chats, f.task.id, "Change the file", async (request) => {
       assert.equal(request.privateChat?.toolsEnabled, true);
+      assert.throws(() => f.store.cleanupWorktree(f.task.id), /Wait for the chat response/);
       assert.notEqual(request.workspace, f.workspace);
       writeFileSync(join(request.workspace, "source.txt"), "chat change\n");
       return "Changed the file.";
     });
     assert.equal(result.error, null);
-    const done = f.store.save({ ...f.task, status: "Done" });
+    f.store.save({ ...f.task, status: "Done" });
+    f.store.stopTask(f.task.id);
+    f.store.cleanupWorktree(f.task.id);
+    const done = f.store.readTask(f.task.id)!;
     assert.equal(f.git("show", `${done.worktree!.branch}:src/app/source.txt`), "chat change");
     const discussion = await sendChat(f.store, chats, f.task.id, "Explain the result", async (request) => {
       assert.equal(request.privateChat?.toolsEnabled, false);
@@ -243,7 +273,7 @@ test("managed runs stop child processes even when they inherit output pipes", { 
   assert.throws(() => process.kill(pid, 0));
 });
 
-test("automatic workflow keeps managed changes unstaged until an explicit move to Done", async () => {
+test("automatic workflow and memory column preserve changes until explicit cleanup", async () => {
   const f = fixture();
   try {
     f.store.saveAgent({ id: "builder", name: "Builder", tool: "codex", model: "test", effort: "high", instructions: "Build", permissions: "workspace-write" });
@@ -265,6 +295,9 @@ test("automatic workflow keeps managed changes unstaged until an explicit move t
     assert.match(execFileSync("git", ["-C", path, "diff"], { encoding: "utf8" }), /review this/);
     assert.equal(f.git("rev-parse", task.worktree!.branch), task.worktree!.baseCommit);
     f.store.save({ ...task, status: "Done" });
+    assert.ok(existsSync(path));
+    f.store.stopTask(f.task.id);
+    f.store.cleanupWorktree(f.task.id);
     assert.equal(existsSync(path), false);
     assert.equal(f.git("show", `${task.worktree!.branch}:src/app/source.txt`), "review this");
   } finally { f.close(); }
@@ -423,7 +456,7 @@ for (const existing of [false, true]) {
         return "Complete";
       }).drain();
       f.store.save({ ...f.task, status: "Done" });
-      f.store.cleanupWorktrees(f.task.id);
+      assert.throws(() => f.store.cleanupWorktree(f.task.id), /Enable task worktrees/);
       assert.equal(f.git("rev-parse", "HEAD"), base);
       assert.equal(f.git("diff", "--cached"), "");
       assert.equal(readFileSync(join(f.workspace, "source.txt"), "utf8"), "direct edit\n");
@@ -432,3 +465,85 @@ for (const existing of [false, true]) {
     } finally { f.close(); }
   });
 }
+
+test("explicit cleanup works outside the memory column and preserves task status", () => {
+  const f = fixture();
+  try {
+    const path = f.store.taskWorkspace(f.task.id, f.workspace);
+    writeFileSync(join(path, "source.txt"), "saved change\n");
+    f.store.cleanupWorktree(f.task.id);
+    const task = f.store.readTask(f.task.id)!;
+    assert.equal(task.status, "In progress");
+    assert.equal(task.worktree?.status, "removed");
+    assert.equal(f.git("show", `${task.worktree!.branch}:src/app/source.txt`), "saved change");
+    assert.equal(readFileSync(join(f.store.taskWorkspace(task.id, f.workspace), "source.txt"), "utf8"), "saved change\n");
+  } finally { f.close(); }
+});
+
+for (const target of ["main", "release"]) {
+  test(`merge task branch into ${target} and remove only its worktree and branch`, () => {
+    const f = fixture();
+    try {
+      if (target === "release") f.git("branch", target);
+      const path = f.store.taskWorkspace(f.task.id, f.workspace);
+      const source = f.store.readTask(f.task.id)!.worktree!.branch;
+      writeFileSync(join(path, "source.txt"), "merged change\n");
+      assert.equal(f.store.mergeOptions(f.task.id).currentBranch, "main");
+      assert.ok(!f.store.mergeOptions(f.task.id).branches.includes(source));
+      const merged = f.store.mergeWorktree(f.task.id, target);
+      assert.equal(merged.worktree?.mergedInto, target);
+      assert.equal(existsSync(path), false);
+      assert.equal(f.git("branch", "--list", source), "");
+      assert.equal(f.git("branch", "--show-current"), target);
+      assert.equal(readFileSync(join(f.workspace, "source.txt"), "utf8"), "merged change\n");
+      assert.throws(() => f.store.taskWorkspace(f.task.id, f.workspace), /merged and removed/);
+    } finally { f.close(); }
+  });
+}
+
+test("merge conflict aborts target merge and preserves task files and branch", () => {
+  const f = fixture();
+  try {
+    const path = f.store.taskWorkspace(f.task.id, f.workspace);
+    const source = f.store.readTask(f.task.id)!.worktree!.branch;
+    writeFileSync(join(path, "source.txt"), "task version\n");
+    writeFileSync(join(f.workspace, "source.txt"), "main version\n");
+    f.git("commit", "-am", "Main change");
+    const head = f.git("rev-parse", "HEAD");
+    assert.throws(() => f.store.mergeWorktree(f.task.id, "main"), /Merge failed/);
+    assert.equal(f.git("rev-parse", "HEAD"), head);
+    assert.equal(f.git("status", "--porcelain"), "");
+    assert.ok(existsSync(path));
+    assert.equal(readFileSync(join(path, "source.txt"), "utf8"), "task version\n");
+    assert.ok(f.git("branch", "--list", source));
+  } finally { f.close(); }
+});
+
+test("merge rejects dirty workspace, invalid targets, and disabled worktrees", () => {
+  const f = fixture();
+  try {
+    const path = f.store.taskWorkspace(f.task.id, f.workspace);
+    const source = f.store.readTask(f.task.id)!.worktree!.branch;
+    for (const target of [source, "missing", "--help", null])
+      assert.throws(() => f.store.mergeWorktree(f.task.id, target));
+    writeFileSync(join(f.workspace, "source.txt"), "unsaved main\n");
+    assert.throws(() => f.store.mergeWorktree(f.task.id, "main"), /Commit or stash/);
+    assert.ok(existsSync(path));
+    assert.equal(readFileSync(join(f.workspace, "source.txt"), "utf8"), "unsaved main\n");
+    f.store.setWorktreesEnabled(false);
+    assert.throws(() => f.store.mergeOptions(f.task.id), /Enable task worktrees/);
+    assert.throws(() => f.store.mergeWorktree(f.task.id, "main"), /Enable task worktrees/);
+  } finally { f.close(); }
+});
+
+test("merge accepts a retained branch after worktree cleanup", () => {
+  const f = fixture();
+  try {
+    const path = f.store.taskWorkspace(f.task.id, f.workspace);
+    writeFileSync(join(path, "source.txt"), "retained change\n");
+    f.store.cleanupWorktree(f.task.id);
+    const merged = f.store.mergeWorktree(f.task.id, "main");
+    assert.equal(merged.worktree?.mergedInto, "main");
+    assert.equal(f.git("show", "main:src/app/source.txt"), "retained change");
+  } finally { f.close(); }
+});

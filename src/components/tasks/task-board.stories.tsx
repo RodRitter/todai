@@ -24,7 +24,7 @@ export const CommitToMemory: Story = {
     label.focus();
     const tooltip = await page.findByRole("tooltip");
     await expect(tooltip).toHaveTextContent("automatic memory review");
-    await expect(tooltip).toHaveTextContent("removes the worktree");
+    await expect(tooltip).toHaveTextContent("Worktree cleanup is a separate task action");
     await userEvent.keyboard("{Escape}");
     await expect(page.queryByRole("tooltip")).not.toBeInTheDocument();
   },

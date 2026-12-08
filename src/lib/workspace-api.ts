@@ -36,9 +36,11 @@ async function request<T>(
 }
 
 export const taskApi = {
+  mergeOptions: (taskId: string) => request<import("@/components/tasks/task-merge-dialog").TaskMergeOptions>(`/api/tasks/merge?taskId=${encodeURIComponent(taskId)}`),
+  mergeWorktree: (taskId: string, targetBranch: string) => request<Task>("/api/tasks/merge", { method: "POST", body: { taskId, targetBranch } }),
   commitToMemory: (taskId: string) =>
     request<Task>("/api/tasks/memory", { method: "POST", body: { taskId } }),
-  retryWorktree: (taskId: string) =>
+  cleanupWorktree: (taskId: string) =>
     request<Task>("/api/tasks/worktree", { method: "POST", body: { taskId } }),
   reset: (taskId: string) =>
     request<Task>("/api/tasks/reset", { method: "POST", body: { taskId } }),

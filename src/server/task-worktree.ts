@@ -78,6 +78,7 @@ function assertNoProcesses(path: string) {
 }
 
 export function openWorktree(record: TaskWorktree): string {
+  if (record.mergedInto) throw new Error("This task branch was merged and removed. Reset the task before starting new code work.");
   if (!existsSync(record.path)) {
     mkdirSync(dirname(record.path), { recursive: true });
     let branchExists = false;
@@ -112,6 +113,7 @@ function assertRemovableWorktree(record: TaskWorktree) {
 // Archive and reset discard the task checkout, including unfinished changes.
 // Missing resources are allowed so a partially completed cleanup can be retried.
 export function discardWorktree(record: TaskWorktree) {
+  if (record.mergedInto) return;
   if (existsSync(record.path)) {
     assertRemovableWorktree(record);
     git(record.repository, "worktree", "remove", "--force", record.path);
@@ -143,4 +145,55 @@ export function closeWorktree(record: TaskWorktree, task: Task): TaskWorktree {
 
 export function worktreeHead(record: TaskWorktree) {
   return git(record.repository, "rev-parse", `refs/heads/${record.branch}`);
+}
+
+export type MergeOptions = { sourceBranch: string; currentBranch: string | null; branches: string[] };
+
+export function worktreeMergeOptions(record: TaskWorktree): MergeOptions {
+  if (record.mergedInto) throw new Error("This task branch was already merged and removed.");
+  git(record.repository, "show-ref", "--verify", `refs/heads/${record.branch}`);
+  let currentBranch: string | null = null;
+  try { currentBranch = git(record.repository, "symbolic-ref", "--short", "HEAD"); } catch { /* Detached HEAD has no default. */ }
+  return { sourceBranch: record.branch, currentBranch,
+    branches: git(record.repository, "for-each-ref", "--format=%(refname:strip=2)", "refs/heads").split("\n").filter(branch => branch && branch !== record.branch) };
+}
+
+export function mergeTaskWorktree(record: TaskWorktree, task: Task, target: unknown): TaskWorktree {
+  const branch = validateBranchName(target);
+  const options = worktreeMergeOptions(record);
+  if (!branch || !options.branches.includes(branch)) throw new Error("Choose an existing target branch other than the task branch.");
+  const repository = record.repository;
+  for (const state of ["MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "rebase-merge", "rebase-apply", "BISECT_LOG"]) {
+    if (existsSync(git(repository, "rev-parse", "--path-format=absolute", "--git-path", state)))
+      throw new Error("Finish the current Git operation in the workspace before merging.");
+  }
+  if (git(repository, "status", "--porcelain")) throw new Error("Commit or stash workspace changes before merging.");
+  if (git(repository, "submodule", "status")) throw new Error("Merge projects with submodules manually.");
+  // Git refuses to switch to a branch checked out in another worktree.
+  if (options.currentBranch !== branch) git(repository, "switch", "--", branch);
+  if (existsSync(record.path)) {
+    assertRemovableWorktree(record);
+    git(record.path, "add", "--all");
+    if (git(record.path, "diff", "--cached", "--name-only"))
+      git(record.path, "commit", "-m", `Complete TASK-${task.taskNumber ?? task.id}: ${task.title}`);
+    if (git(record.path, "status", "--porcelain")) throw new Error("The task still has uncommitted changes. Save them before merging.");
+  }
+  const sourceHead = worktreeHead(record);
+  try {
+    git(repository, "-c", "merge.autoStash=false", "merge", "--no-edit", "--no-squash", "--", `refs/heads/${record.branch}`);
+  } catch (error) {
+    if (existsSync(git(repository, "rev-parse", "--path-format=absolute", "--git-path", "MERGE_HEAD"))) {
+      try { git(repository, "merge", "--abort"); }
+      catch { throw new Error("Merge failed and could not be aborted. Resolve the merge in the workspace. The task branch remains."); }
+    }
+    const detail = String((error as { stderr?: string }).stderr || (error as { stdout?: string }).stdout || "").trim();
+    throw new Error(`Merge failed. The task branch and worktree remain. ${detail}`);
+  }
+  git(repository, "merge-base", "--is-ancestor", sourceHead, `refs/heads/${branch}`);
+  if (worktreeHead(record) !== sourceHead) throw new Error("The task branch changed during the merge. Retry before cleanup.");
+  const closed = closeWorktree(record, task);
+  if (closed.headCommit !== sourceHead) throw new Error("New task changes remain on the branch. Merge again before removing it.");
+  // Delete only the exact source revision that was merged.
+  git(repository, "update-ref", "-d", `refs/heads/${record.branch}`, sourceHead);
+  return { ...closed, mergedInto: branch };
 }

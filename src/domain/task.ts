@@ -26,6 +26,7 @@ export type TaskWorktree = {
   baseBranch: string;
   baseCommit: string;
   headCommit?: string;
+  mergedInto?: string;
   status: "creating" | "active" | "removed" | "error";
   error?: string;
 };

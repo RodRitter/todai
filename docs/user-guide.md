@@ -62,7 +62,17 @@ Existing worktrees remain intact, and cleanup stops while the setting is off. St
 
 When enabled, Git tasks use a separate worktree. Agents receive instructions to leave their changes unstaged unless you explicitly request a Git operation.
 Automatic workflow stops before the column with **Commit to memory** enabled for these tasks. Review the changes, then move the task to that column yourself.
-Todai commits the changes, removes the worktree, and retains the local branch. Archiving or resetting a task removes its worktree and local task branch, including uncommitted changes.
+Moving a task to **Commit to memory** does not clean up its worktree.
+In the task, open **Branch and worktree actions** and select **Clean up worktree**.
+This action commits changes, removes the worktree and its caches, and retains the local branch.
+Wait for queued agents, running agents, and task chats to finish before cleanup.
+
+With worktrees enabled, select **Merge branch** in the same menu to merge the task into another local branch.
+The target defaults to the workspace’s checked-out branch. You can select another existing local branch.
+**Merge and clean up** commits task changes, switches the workspace to the target, and attempts the merge.
+After success, Todai removes the task worktree and source branch. Ignored files and caches are also removed.
+Commit or stash workspace changes first. If a conflict occurs, Todai attempts to abort the merge and keeps the task branch.
+A merged task cannot start new code work until you reset it. Archiving or resetting a task removes its worktree and local task branch, including uncommitted changes.
 If cleanup fails, the operation stops and preserves the task history. Correct the reported problem, then retry.
 
 Select **Open in VS Code** beside the task branch to open an active worktree. Use Source Control to inspect the changes.

@@ -1,5 +1,6 @@
 "use client";
 
+import { TaskMergeDialog, type TaskMergeActions } from "./task-merge-dialog";
 import { useState } from "react";
 import { Copy, Ellipsis, GitBranch } from "lucide-react";
 import type { TaskWorktree } from "@/domain/task";
@@ -9,13 +10,14 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 import { notifyOperation } from "@/components/ui/toast";
 import { TaskMetadataText } from "./task-id";
 
-export function TaskBranch({ worktree, onRetry }: { worktree?: TaskWorktree | null; onRetry?: () => Promise<void> }) {
+export function TaskBranch({ worktree, onCleanup, mergeActions, disabled = false }: { worktree?: TaskWorktree | null; onCleanup?: () => Promise<void>; disabled?: boolean; mergeActions?: TaskMergeActions }) {
+  const [mergeOpen, setMergeOpen] = useState(false);
   const [pending, setPending] = useState(false);
   if (!worktree) return null;
-  const state = worktree.status === "removed" ? "Worktree removed; local branch retained"
+  const state = worktree.mergedInto ? `Merged into ${worktree.mergedInto}; task branch removed` : worktree.status === "removed" ? "Worktree removed; local branch retained"
     : worktree.status === "error" ? "Worktree needs attention"
       : worktree.status === "creating" ? "Creating worktree" : "Worktree active";
-  const compactState = worktree.status === "removed" ? "Removed"
+  const compactState = worktree.mergedInto ? "Merged" : worktree.status === "removed" ? "Removed"
     : worktree.status === "error" ? "Needs attention"
       : worktree.status === "creating" ? "Creating…" : "Active";
   const copy = async (value: string, kind: "Branch name" | "Worktree path") => {
@@ -38,6 +40,7 @@ export function TaskBranch({ worktree, onRetry }: { worktree?: TaskWorktree | nu
       <DropdownMenuContent align="start" className="max-w-80">
         <DropdownMenuLabel>
           <TaskMetadataText weight="normal" variant="badge" role="status" aria-label={state}>{compactState}</TaskMetadataText>
+          <TaskMetadataText weight="normal">Cleanup commits changes and removes the worktree and its caches. The local branch remains.</TaskMetadataText>
           {worktree.error && <TaskMetadataText weight="normal">{worktree.error}</TaskMetadataText>}
         </DropdownMenuLabel>
         <DropdownMenuItem disabled={pending || worktree.status !== "active"} onSelect={() => { void copy(worktree.path, "Worktree path"); }}>
@@ -48,14 +51,16 @@ export function TaskBranch({ worktree, onRetry }: { worktree?: TaskWorktree | nu
             <VSCodeIcon aria-hidden="true" />Open worktree in VS Code
           </a>
         </DropdownMenuItem>
-        {worktree.status === "error" && onRetry && <DropdownMenuItem disabled={pending} onSelect={async () => {
+        {!worktree.mergedInto && mergeActions && <DropdownMenuItem disabled={pending || disabled} onSelect={() => setMergeOpen(true)}>Merge branch</DropdownMenuItem>}
+        {worktree.status !== "removed" && onCleanup && <DropdownMenuItem disabled={pending || disabled} onSelect={async () => {
           setPending(true);
           try {
-            await notifyOperation(onRetry, { loading: "Removing worktree…", success: "Worktree cleanup checked.", error: "Could not remove the worktree." });
+            await notifyOperation(onCleanup, { loading: "Removing worktree…", success: "Worktree removed. Local branch retained.", error: error => error instanceof Error ? error.message : "Could not remove the worktree." });
           } catch { /* The toast reports the failure. */ }
           finally { setPending(false); }
-        }}>Retry cleanup</DropdownMenuItem>}
+        }}>{worktree.status === "error" ? "Retry cleanup" : "Clean up worktree"}</DropdownMenuItem>}
       </DropdownMenuContent>
     </DropdownMenu>
+    {mergeOpen && mergeActions && !worktree.mergedInto && <TaskMergeDialog source={worktree.branch} actions={mergeActions} disabled={disabled} onClose={() => setMergeOpen(false)} />}
   </div>;
 }

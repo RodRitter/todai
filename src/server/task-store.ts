@@ -1,7 +1,7 @@
 import { previewCleanup, executeCleanup } from "./workspace-cleanup.ts";
 import type { CleanupConfirmation } from "../domain/workspace-cleanup.ts";
 import { exportMemory, importMemory } from "./memory-transfer.ts";
-import { discardWorktree, closeWorktree, openWorktree, planWorktree, validateBranchName, worktreeHead } from "./task-worktree.ts";
+import { worktreeMergeOptions, mergeTaskWorktree, discardWorktree, closeWorktree, openWorktree, planWorktree, validateBranchName, worktreeHead } from "./task-worktree.ts";
 import type { TaskWorktree } from "../domain/task.ts";
 import { searchMemoryEntries, readMemoryEntries, memoryContext, memoryHistory, prepareMemoryChanges, applyMemoryChanges, memoryDocument } from "./memory-entries.ts";
 import { readMemory, readMemorySnapshot, memoryProfile } from "./workspace-memory.ts";
@@ -771,25 +771,44 @@ export class TaskStore {
     }
   }
 
-  cleanupWorktrees(retryTaskId?: string) {
-    if (!this.getWorktreesEnabled()) return;
-    for (const candidate of this.list(true)) {
-      if (retryTaskId && candidate.id !== retryTaskId) continue;
-      if (!candidate.worktree || candidate.worktree.status === "removed") continue;
-      // Keep task moves and run claims out of the cleanup window across app processes.
-      this.transaction(() => {
-        const task = this.readTask(candidate.id);
-        if (!task?.worktree || task.worktree.status === "removed" || (task.worktree.status === "error" && !retryTaskId)) return;
-        if (task.archivedAt || task.status !== this.completionColumn(task.boardId)) return;
-        if (this.history(task.id).some((run) => run.status === "Running")) return;
-        if (this.db.prepare("SELECT id FROM chat_sessions WHERE workspaceId = workspace_id() AND taskId = ? AND lease > ?")
-          .get(task.id, new Date().toISOString())) return;
-        try { this.recordWorktree(task.id, closeWorktree(task.worktree, task)); }
-        catch (error) {
-          this.recordWorktree(task.id, { ...task.worktree, status: "error", error: error instanceof Error ? error.message : String(error) });
-        }
-      });
-    }
+  mergeOptions(taskId: string) {
+    this.assertOwnership("tasks", taskId);
+    if (!this.getWorktreesEnabled()) throw new RunValidationError("Enable task worktrees before merging.");
+    const task = this.readTask(taskId);
+    if (!task?.worktree || task.archivedAt) throw new RunValidationError("Choose a task with a worktree branch.");
+    return worktreeMergeOptions(task.worktree);
+  }
+
+  mergeWorktree(taskId: string, target: unknown) {
+    return this.transaction(() => {
+      this.mergeOptions(taskId);
+      this.assertIdle(taskId, "merging the task branch");
+      if (this.db.prepare("SELECT id FROM chat_sessions WHERE workspaceId = workspace_id() AND lease > ?")
+        .get(new Date().toISOString())) throw new PendingRunError("Wait for workspace chats to finish before merging.");
+      if (this.db.prepare("SELECT id FROM runs WHERE status IN ('Queued', 'Running')").get())
+        throw new PendingRunError("Wait for queued and running agents to finish before merging.");
+      const task = this.readTask(taskId)!;
+      this.recordWorktree(taskId, mergeTaskWorktree(task.worktree!, task, target));
+      return this.readTask(taskId)!;
+    });
+  }
+
+  cleanupWorktree(taskId: string) {
+    this.assertOwnership("tasks", taskId);
+    this.transaction(() => {
+      if (!this.getWorktreesEnabled()) throw new RunValidationError("Enable task worktrees before cleanup.");
+      const task = this.readTask(taskId);
+      if (!task || task.archivedAt) throw new RunValidationError("Choose an active task.");
+      if (!task.worktree || task.worktree.status === "removed") return;
+      this.assertIdle(taskId, "cleaning up the worktree");
+      if (this.db.prepare("SELECT id FROM chat_sessions WHERE workspaceId = workspace_id() AND taskId = ? AND lease > ?")
+        .get(taskId, new Date().toISOString()))
+        throw new PendingRunError("Wait for the chat response before cleaning up the worktree.");
+      try { this.recordWorktree(taskId, closeWorktree(task.worktree, task)); }
+      catch (error) {
+        this.recordWorktree(taskId, { ...task.worktree, status: "error", error: error instanceof Error ? error.message : String(error) });
+      }
+    });
   }
 
   save(input: unknown): Task {
@@ -885,7 +904,6 @@ export class TaskStore {
       }
       return this.list().find((item) => item.id === task.id)!;
     });
-    this.cleanupWorktrees(task.id);
     return this.readTask(task.id)!;
   }
 
@@ -1406,7 +1424,6 @@ export class TaskStore {
       this.db.prepare("UPDATE comments SET feedbackStatus = 'cancelled' WHERE workspaceId = workspace_id() AND taskId = ? AND feedbackStatus = 'pending'").run(id);
       this.db.prepare("UPDATE runs SET status = 'Stopped', finishedAt = ? WHERE workspaceId = workspace_id() AND taskId = ? AND status = 'Waiting'").run(new Date().toISOString(), id);
     });
-    this.cleanupWorktrees(id);
   }
 
   private assertIdle(taskId: string, action = "deleting the task") {

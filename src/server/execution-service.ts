@@ -83,7 +83,6 @@ export class ExecutionService {
       );
     }
     while (true) {
-      this.store.cleanupWorktrees();
       const run = this.store.claimRun();
       if (!run) return;
       const task = this.store.list().find((task) => task.id === run.taskId)!;

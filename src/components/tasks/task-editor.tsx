@@ -40,7 +40,8 @@ import type { AgentProfile, ColumnAssignment } from "@/domain/column-agent";
 import { statuses, type Status, type Task } from "@/domain/task";
 
 export type TaskEditorProps = {
-  onRetryWorktree?: () => Promise<void>;
+  mergeActions?: import("./task-merge-dialog").TaskMergeActions;
+  onCleanupWorktree?: () => Promise<void>;
   boards?: import("@/domain/task").Board[];
   boardId?: string;
   columns?: readonly string[];
@@ -94,7 +95,8 @@ function TaskEditorSession({
   onSave,
   onDelete,
   onReset,
-  onRetryWorktree,
+  onCleanupWorktree,
+  mergeActions,
   onAnswerFeedback,
   onPostComment,
   onDeleteComment,
@@ -316,7 +318,7 @@ function TaskEditorSession({
           <div className="col-start-1 row-start-1 min-w-0 space-y-2">
             <div className="flex min-w-0 flex-wrap items-center gap-x-6 gap-y-2">
               <TaskId number={editing?.taskNumber} />
-              <TaskBranch worktree={worktreesEnabled ? editing?.worktree : null} onRetry={editing?.status === completionColumn ? onRetryWorktree : undefined} />
+              <TaskBranch worktree={worktreesEnabled ? editing?.worktree : null} onCleanup={onCleanupWorktree} mergeActions={worktreesEnabled ? mergeActions : undefined} disabled={busy || saving || editing?.agentStatus === "Running" || editing?.agentStatus === "Queued"} />
             </div>
             {isEditingTitle ? <>
             <DialogTitle className="sr-only">{title.trim() || "Create task"}</DialogTitle>

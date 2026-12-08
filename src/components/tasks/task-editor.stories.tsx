@@ -809,13 +809,13 @@ export const TaskBranchRetained: Story = {
   },
 };
 export const TaskBranchCleanupFailed: Story = {
-  args: { worktreesEnabled: true, open: true, completionColumn: "Done", onRetryWorktree: fn().mockResolvedValue(undefined), task: { ...exampleTasks[2], status: "Done", worktree: { ...taskWorktree, status: "error", error: "The commit hook failed. Correct the files, then retry cleanup." } } },
+  args: { worktreesEnabled: true, open: true, completionColumn: "Done", onCleanupWorktree: fn().mockResolvedValue(undefined), task: { ...exampleTasks[2], status: "Done", worktree: { ...taskWorktree, status: "error", error: "The commit hook failed. Correct the files, then retry cleanup." } } },
   play: async ({ canvasElement, args }) => {
     const page = within(canvasElement.ownerDocument.body);
     await userEvent.click(page.getByRole("button", { name: "Branch and worktree actions" }));
     await expect(page.getByText("The commit hook failed. Correct the files, then retry cleanup.")).toBeVisible();
     await userEvent.click(page.getByRole("menuitem", { name: "Retry cleanup" }));
-    await expect(args.onRetryWorktree).toHaveBeenCalled();
+    await expect(args.onCleanupWorktree).toHaveBeenCalled();
   },
 };
 export const TaskBranchLongDark: Story = {
@@ -880,5 +880,15 @@ export const CommitToMemoryRunning: Story = {
     const body = within(canvasElement.ownerDocument.body);
     await userEvent.click(body.getByRole("button", { name: "Task actions" }));
     await expect(body.getByRole("menuitem", { name: "Commit to Memory" })).toHaveAttribute("aria-disabled", "true");
+  },
+};
+
+export const ManualWorktreeCleanup: Story = {
+  args: { worktreesEnabled: true, open: true, onCleanupWorktree: fn().mockResolvedValue(undefined), task: { ...exampleTasks[2], worktree: taskWorktree } },
+  play: async ({ canvasElement, args }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    await userEvent.click(page.getByRole("button", { name: "Branch and worktree actions" }));
+    await userEvent.click(page.getByRole("menuitem", { name: "Clean up worktree" }));
+    await expect(args.onCleanupWorktree).toHaveBeenCalled();
   },
 };

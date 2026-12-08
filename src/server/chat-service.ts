@@ -67,6 +67,5 @@ export async function sendChat(tasks: TaskStore, chats: ChatStore, taskId: strin
   } catch (error) {
     chats.finish(session.id, lease, error instanceof Error ? error.message : "The response failed. Send a message to retry.");
   }
-  tasks.cleanupWorktrees();
   return chats.get(session.id);
 }

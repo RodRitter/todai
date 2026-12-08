@@ -53,7 +53,9 @@ export function TaskBoard({
     agentId: string | null,
   ) => Promise<ColumnAssignment | null>;
   persistence?: {
-    retryWorktree?: (taskId: string) => Promise<Task>;
+    mergeOptions?: (taskId: string) => Promise<import("./task-merge-dialog").TaskMergeOptions>;
+    mergeWorktree?: (taskId: string, targetBranch: string) => Promise<Task>;
+    cleanupWorktree?: (taskId: string) => Promise<Task>;
     list?: () => Promise<Task[] | BoardSnapshot>;
     save: (task: Task) => Promise<Task>;
     delete: (id: string) => Promise<void>;
@@ -221,7 +223,7 @@ export function TaskBoard({
                 onConfigure={configureColumn || !persistence ? () => { columnFocus.current = column; setEditingColumn({ name: column, instructions: columnInstructions[column] ?? "" }); } : undefined}
                 agentSelector={completionColumn === column ? <TooltipProvider><Tooltip>
                   <TooltipTrigger asChild><Label asChild variant="column-tag"><span tabIndex={0}>Commit to memory</span></Label></TooltipTrigger>
-                  <TooltipContent>Tasks in this column receive an automatic memory review. When task worktrees are enabled, Todai commits remaining changes and removes the worktree after agents and task chats finish. The task branch remains available.</TooltipContent>
+                  <TooltipContent>Tasks in this column receive an automatic memory review. Worktree cleanup is a separate task action.</TooltipContent>
                 </Tooltip></TooltipProvider> :
                   <ColumnAgentPicker
                     column={column}
@@ -346,8 +348,16 @@ export function TaskBoard({
             setEditing(task);
           }}
           onDelete={deleteTask}
-          onRetryWorktree={persistence?.retryWorktree ? () => mutate(async () => {
-            const saved = await persistence.retryWorktree!(editing!.id);
+          mergeActions={worktreesEnabled && persistence?.mergeOptions && persistence?.mergeWorktree ? {
+            options: () => persistence.mergeOptions!(editing!.id),
+            merge: target => mutate(async () => {
+              const saved = await persistence.mergeWorktree!(editing!.id, target);
+              updateTasks(current => current.map(task => task.id === saved.id ? saved : task));
+              setEditing(saved);
+            }),
+          } : undefined}
+          onCleanupWorktree={persistence?.cleanupWorktree ? () => mutate(async () => {
+            const saved = await persistence.cleanupWorktree!(editing!.id);
             updateTasks((current) => current.map((task) => task.id === saved.id ? saved : task));
             setEditing(saved);
           }) : undefined}
