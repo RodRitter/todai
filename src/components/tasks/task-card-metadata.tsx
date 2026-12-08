@@ -10,6 +10,9 @@ export function TaskCardMetadata({ task }: { task: Task }) {
   const partial = usage && usage.priced > 0 && usage.priced < usage.calls;
   return <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
     <TaskId number={task.taskNumber} />
+    {task.worktree?.status === "active" && !task.worktree.mergedInto && (
+      <TaskMetadataText variant="worktree">Worktree</TaskMetadataText>
+    )}
     {value !== null && <div className="ml-auto">
       <TaskMetadataText title={partial ? "Partial credit estimate. Some calls have no credit total." : "Estimated credit usage"}>
         {value} credits

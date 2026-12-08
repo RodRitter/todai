@@ -906,3 +906,27 @@ export const MergedWorktree: Story = {
 };
 export const MergedWorktreeDark: Story = { ...MergedWorktree, globals: { theme: "dark" } };
 export const MergedWorktreeNarrow: Story = { ...MergedWorktree, globals: { viewport: { value: "mobile1" } } };
+
+export const TaskBranchCopy: Story = {
+  args: TaskBranchActive.args,
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    const clipboard = Object.getOwnPropertyDescriptor(navigator, "clipboard");
+    const writeText = fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
+    try {
+      const branch = page.getByRole("button", { name: `Copy branch name: ${taskWorktree.branch}` });
+      await userEvent.click(branch);
+      await waitFor(() => expect(writeText).toHaveBeenCalledWith(taskWorktree.branch));
+      await waitFor(() => expect(branch).toBeEnabled());
+      writeText.mockClear();
+      branch.focus();
+      await userEvent.keyboard("{Enter}");
+      await waitFor(() => expect(writeText).toHaveBeenCalledWith(taskWorktree.branch));
+    } finally {
+      if (clipboard) Object.defineProperty(navigator, "clipboard", clipboard);
+      else Reflect.deleteProperty(navigator, "clipboard");
+    }
+  },
+};
+export const TaskBranchActiveDark: Story = { ...TaskBranchActive, globals: { theme: "dark" } };

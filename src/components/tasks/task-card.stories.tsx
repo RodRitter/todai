@@ -194,3 +194,34 @@ export const CommentAttachmentOnly: Story = {
     await expect(args.onEdit).toHaveBeenLastCalledWith(args.task, "activity");
   },
 };
+
+const cardWorktree = {
+  repository: "/projects/todai", path: "/projects/todai-worktree",
+  subdirectory: "", branch: "todai/task-1", baseBranch: "main", baseCommit: "abc123",
+  status: "active" as const,
+};
+export const WithWorktree: Story = {
+  args: { task: { ...exampleTasks[0], worktree: cardWorktree } },
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).getByText("Worktree", { exact: true })).toBeVisible();
+  },
+};
+export const WithWorktreeDark: Story = { ...WithWorktree, globals: { theme: "dark" } };
+export const WithWorktreeNarrow: Story = {
+  ...WithWorktree,
+  decorators: [(Story) => <div className="w-52"><Story /></div>],
+};
+export const MergedWorktree: Story = {
+  args: { task: { ...exampleTasks[0], worktree: { ...cardWorktree, status: "removed", mergedInto: "main" } } },
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).queryByText("Worktree", { exact: true })).not.toBeInTheDocument();
+  },
+};
+export const RemovedWorktree: Story = {
+  ...MergedWorktree,
+  args: { task: { ...exampleTasks[0], worktree: { ...cardWorktree, status: "removed" } } },
+};
+export const CreatingWorktree: Story = {
+  ...MergedWorktree,
+  args: { task: { ...exampleTasks[0], worktree: { ...cardWorktree, status: "creating" } } },
+};

@@ -34,7 +34,7 @@ export function TaskBranch({ worktree, onCleanup, mergeActions, disabled = false
     finally { setPending(false); }
   };
   return <div className="flex min-w-0 max-w-full items-center gap-1">
-    <Button type="button" variant="ghost-muted" size="xs" weight="normal" className="min-w-0 max-w-full flex-1 sm:max-w-64" aria-label={`Copy branch name: ${worktree.branch}`} title={worktree.branch} disabled={pending} onClick={() => copy(worktree.branch, "Branch name")}>
+    <Button type="button" variant="worktree-badge" size="xs" weight="normal" className="min-w-0 max-w-full flex-1 sm:max-w-64" aria-label={`Copy branch name: ${worktree.branch}`} title={worktree.branch} disabled={pending} onClick={() => copy(worktree.branch, "Branch name")}>
       <GitBranch size={12} aria-hidden="true" /><span className="truncate">{worktree.branch}</span>
     </Button>
     <DropdownMenu>
