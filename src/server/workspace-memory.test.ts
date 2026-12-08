@@ -171,3 +171,30 @@ test("memory corrections require workspace ownership and current revisions", asy
     f.close();
   }
 });
+
+test("manual memory review works without a configured column or agent and preserves task status", () => {
+  const f = setup();
+  try {
+    f.store.renameColumn("Done", "Done", undefined, false);
+    f.store.save({ id: "one", title: "Document a release", description: "", status: "To do", autoRun: false, autoWorkflow: true });
+    const queued = f.store.runTask("one", "memory");
+    assert.equal(queued.status, "To do");
+    assert.equal(queued.agentStatus, "Queued");
+    assert.throws(() => f.store.runTask("one", "memory"), /already has/);
+    const reviewed = review(f.store);
+    assert.equal(reviewed.status, "To do");
+    assert.equal(f.store.searchMemory().total, 1);
+    assert.equal(f.store.history("one").length, 1);
+  } finally { f.close(); }
+});
+
+test("manual memory review rejects missing tasks and pending feedback", () => {
+  const f = setup();
+  try {
+    assert.throws(() => f.store.runTask("missing", "memory"), /no longer exists/);
+    f.store.save({ id: "one", title: "Document a release", description: "", status: "To do", autoRun: false });
+    f.store.addComment({ id: "feedback", taskId: "one", body: "Confirm the term.", createdAt: new Date().toISOString(), authorName: "Reviewer", authorRole: "agent", feedbackStatus: "pending", responseType: "approval" });
+    assert.throws(() => f.store.runTask("one", "memory"), /pending feedback/);
+    assert.equal(f.store.history("one").length, 0);
+  } finally { f.close(); }
+});

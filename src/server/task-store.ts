@@ -604,7 +604,7 @@ export class TaskStore {
   }
 
   renameColumn(column: unknown, input: unknown, instructions?: unknown, completion?: unknown): string[] {
-    if (completion !== undefined && typeof completion !== "boolean") throw new ColumnValidationError("Choose whether this is the completion column.");
+    if (completion !== undefined && typeof completion !== "boolean") throw new ColumnValidationError("Choose whether Commit to memory is enabled for this column.");
     if (instructions !== undefined && (typeof instructions !== "string" || instructions.length > 20000))
       throw new ColumnValidationError("Column instructions must contain no more than 20,000 characters.");
     return this.transaction(() => {
@@ -889,7 +889,7 @@ export class TaskStore {
     return this.readTask(task.id)!;
   }
 
-  runTask(taskId: unknown): Task {
+  runTask(taskId: unknown, kind?: "memory"): Task {
     if (typeof taskId !== "string") throw new RunValidationError("Choose a task to run.");
     this.assertOwnership("tasks", taskId);
     return this.transaction(() => {
@@ -899,7 +899,7 @@ export class TaskStore {
         throw new RunValidationError("This task already has a queued or running agent.");
       if (task.comments?.some((comment) => comment.feedbackStatus === "pending"))
         throw new RunValidationError("Answer the pending feedback before starting another run.");
-      if (task.status === this.completionColumn(task.boardId)) {
+      if (kind === "memory" || task.status === this.completionColumn(task.boardId)) {
         this.queueMemoryReview(task.id, task.status);
         return this.list().find((item) => item.id === taskId)!;
       }

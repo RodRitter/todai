@@ -44,7 +44,7 @@ export function parseConfiguration(input: unknown): Configuration {
   if (data.columns.some((column) => column.instructions !== undefined && (typeof column.instructions !== "string" || column.instructions.length > 20000)))
     return fail("Column instructions must contain no more than 20,000 characters.");
   if (data.columns.some((column) => column.completion !== undefined && typeof column.completion !== "boolean") || data.columns.filter((column) => column.completion).length > 1)
-    return fail("Choose at most one completion column per board.");
+    return fail("Enable Commit to memory on at most one column per board.");
   if (new Set(data.columns.map((column) => column.name.toLowerCase())).size !== data.columns.length)
     return fail("Column names must be unique.");
   if (new Set(data.columns.map((column) => column.id)).size !== data.columns.length)

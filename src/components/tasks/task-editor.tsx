@@ -49,6 +49,7 @@ export type TaskEditorProps = {
   worktreesEnabled?: boolean;
   assignments?: readonly ColumnAssignment[];
   onRun?: () => Promise<void>;
+  onCommitToMemory?: () => Promise<void>;
   onStop?: () => Promise<void>;
   agents?: AgentProfile[];
   onDeleteComment?: (commentId: string) => Promise<void>;
@@ -83,6 +84,7 @@ function TaskEditorSession({
   worktreesEnabled = false,
   assignments = [],
   onRun,
+  onCommitToMemory,
   onStop,
   open,
   initialTab = "detail",
@@ -380,6 +382,25 @@ function TaskEditorSession({
                 <DropdownMenuItem onSelect={() => setExpanded((value) => !value)}>
                   {expanded ? "Collapse task panel" : "Expand task panel"}
                 </DropdownMenuItem>
+                {editing && onCommitToMemory && (
+                  <DropdownMenuItem
+                    disabled={busy || pendingRun || saving || uploading || canSave || !title.trim() || editing.agentStatus === "Waiting"}
+                    onSelect={async () => {
+                      setBusy(true);
+                      try {
+                        await notifyOperation(onCommitToMemory, {
+                          loading: "Queuing memory review…",
+                          success: "Memory review queued.",
+                          error: error => error instanceof Error ? error.message : "Could not queue the memory review. Try again.",
+                        });
+                      } catch {
+                        /* The toast reports the failure; keep the task open. */
+                      } finally {
+                        setBusy(false);
+                      }
+                    }}
+                  >Commit to memory</DropdownMenuItem>
+                )}
                 {editing && onReset && (
                   <DropdownMenuItem
                     variant="destructive"

@@ -60,10 +60,10 @@ function ColumnSettingsSession({ column, instructions, completion = false, open,
         </div>
         <div className="flex items-center gap-2">
           <Switch id={`${id}-completion`} checked={isCompletion} disabled={busy} aria-describedby={`${id}-completion-help`} onCheckedChange={async value => {
-            try { await notifyOperation(() => save(name, draft, value), { loading: "Saving completion column…", success: "Completion column saved.", error: error => error instanceof Error ? error.message : "Could not save completion column." }); }
+            try { await notifyOperation(() => save(name, draft, value), { loading: "Saving Commit to memory…", success: "Commit to memory saved.", error: error => error instanceof Error ? error.message : "Could not save Commit to memory." }); }
             catch { /* Keep the saved selection. */ }
-          }} /><Label htmlFor={`${id}-completion`}>Completion column</Label>
-          <FieldHelp id={`${id}-completion-help`} label="Completion column">Only one column can complete tasks. Todai records reusable knowledge instead of running the assigned agent. With task worktrees enabled, completion commits changes and removes finished worktrees. Branches remain.</FieldHelp>
+          }} /><Label htmlFor={`${id}-completion`}>Commit to memory</Label>
+          <FieldHelp id={`${id}-completion-help`} label="Commit to memory">When a task enters this column, Todai reviews it and saves reusable knowledge to workspace memory. This replaces the assigned agent. Only one column per board can use Commit to memory. With task worktrees enabled, Todai also commits changes and removes the finished worktree. The branch remains.</FieldHelp>
         </div>
         <DialogFooter><Button type="button" variant="outline" size="sm" disabled={busy} onClick={() => exit.close()}>Done</Button></DialogFooter>
       </div>

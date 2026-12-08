@@ -61,7 +61,7 @@ When off, agents edit the existing directory and leave changes uncommitted. Toda
 Existing worktrees remain intact, and cleanup stops while the setting is off. Stop agents and wait for chats before changing this setting.
 
 When enabled, Git tasks use a separate worktree. Agents receive instructions to leave their changes unstaged unless you explicitly request a Git operation.
-Automatic workflow stops before the completion column for these tasks. Review the changes, then move the task to that column yourself.
+Automatic workflow stops before the column with **Commit to memory** enabled for these tasks. Review the changes, then move the task to that column yourself.
 Todai commits the changes, removes the worktree, and retains the local branch. Archiving or resetting a task removes its worktree and local task branch, including uncommitted changes.
 If cleanup fails, the operation stops and preserves the task history. Correct the reported problem, then retry.
 
@@ -148,19 +148,23 @@ Select **Clear memory** to remove all accepted entries and saved memory versions
 
 Workspace memory stores accepted terms, practices, decisions, and preferences. All boards in the same workspace share this memory. Other workspaces have separate memory.
 
+To review a single task, open its **Task actions** menu and select **Commit to memory**.
+Todai queues a memory review and keeps the task in its current column. This action does not require a column agent or a column setting.
+Wait for active runs to finish and answer pending feedback before starting the review.
+
 To enable automatic review:
 
 1. Open the column settings from the board or the board settings editor.
-2. Enable **Completion column**.
-3. Select **Save settings**.
+2. Enable **Commit to memory**.
+The setting saves automatically. The column shows **Commit to memory** in place of its assigned agent.
 
-Each board can have at most one completion column. Enabling another column unmarks the previous column in the same save. Disable the current switch to stop automatic memory reviews. Renaming or reordering a column preserves its setting. Existing tasks do not receive reviews when this setting changes.
+Each board can have at most one column with **Commit to memory** enabled. Enabling another column unmarks the previous column in the same save. Disable the current switch to stop automatic memory reviews. Renaming or reordering a column preserves its setting. Existing tasks do not receive reviews when this setting changes.
 
-When a task enters the completion column, Todai queues a built-in memory review. This review replaces the assigned column agent while the completion setting is enabled. It uses the workspace's default executor and requires no separate agent assignment. It runs for manual moves and automatic workflow moves, including tasks with automatic agents disabled. The global execution pause still applies.
+When a task enters the column with **Commit to memory** enabled, Todai queues a built-in memory review. This review replaces the assigned column agent while **Commit to memory** is enabled. It uses the workspace's default executor and requires no separate agent assignment. It runs for manual moves and automatic workflow moves, including tasks with automatic agents disabled. The global execution pause still applies.
 
 The reviewer searches recorded memory and automatically saves supported entry additions, changes, and removals. It posts a short change count on the task. No approval feedback is required.
 
-These updates do not move the task. If there is no useful change, Todai posts **No memory changes recorded**. If a review fails, use the task's run action to retry it. Revision checks prevent stale changes from overwriting newer entries.
+These updates do not move the task. If there is no useful change, Todai posts **No memory changes recorded**. If a review fails, select **Commit to memory** from the task menu to retry it. Revision checks prevent stale changes from overwriting newer entries.
 
 Agents with tools can search memory and read selected entries. Search returns short excerpts; reading returns exact content and revisions. The reviewer has only read-only memory tools. Memory does not grant permissions or override current instructions.
 

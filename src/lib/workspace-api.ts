@@ -36,6 +36,8 @@ async function request<T>(
 }
 
 export const taskApi = {
+  commitToMemory: (taskId: string) =>
+    request<Task>("/api/tasks/memory", { method: "POST", body: { taskId } }),
   retryWorktree: (taskId: string) =>
     request<Task>("/api/tasks/worktree", { method: "POST", body: { taskId } }),
   reset: (taskId: string) =>

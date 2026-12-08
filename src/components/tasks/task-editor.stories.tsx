@@ -854,3 +854,31 @@ export const WorktreesDisabled: Story = {
     await expect(page.queryByRole("button", { name: "Branch and worktree actions" })).not.toBeInTheDocument();
   },
 };
+
+export const CommitToMemory: Story = {
+  args: {
+    open: true,
+    task: { ...exampleTasks[0], agentStatus: "Complete" },
+    onCommitToMemory: fn().mockResolvedValue(undefined),
+  },
+  play: async ({ canvasElement, args }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(body.getByRole("button", { name: "Task actions" }));
+    await userEvent.click(body.getByRole("menuitem", { name: "Commit to memory" }));
+    await expect(args.onCommitToMemory).toHaveBeenCalledTimes(1);
+    await expect(await body.findByText("Memory review queued.")).toBeVisible();
+  },
+};
+
+export const CommitToMemoryRunning: Story = {
+  args: {
+    open: true,
+    task: { ...exampleTasks[0], agentStatus: "Running" },
+    onCommitToMemory: fn(),
+  },
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(body.getByRole("button", { name: "Task actions" }));
+    await expect(body.getByRole("menuitem", { name: "Commit to memory" })).toHaveAttribute("aria-disabled", "true");
+  },
+};

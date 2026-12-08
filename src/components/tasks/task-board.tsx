@@ -59,6 +59,7 @@ export function TaskBoard({
     delete: (id: string) => Promise<void>;
     reset?: (taskId: string) => Promise<Task>;
     run?: (taskId: string) => Promise<Task>;
+    commitToMemory?: (taskId: string) => Promise<Task>;
     stop?: (taskId: string) => Promise<Task>;
     deleteComment?: (taskId: string, commentId: string) => Promise<Task>;
     postComment?: (taskId: string, body: string, artifacts?: ArtifactReference[], parentCommentId?: string, attachments?: AttachmentReference[]) => Promise<Task>;
@@ -219,7 +220,7 @@ export function TaskBoard({
                 configureDisabled={busy}
                 onConfigure={configureColumn || !persistence ? () => { columnFocus.current = column; setEditingColumn({ name: column, instructions: columnInstructions[column] ?? "" }); } : undefined}
                 agentSelector={completionColumn === column ? <TooltipProvider><Tooltip>
-                  <TooltipTrigger asChild><Label asChild variant="column-tag"><span tabIndex={0}>Completion</span></Label></TooltipTrigger>
+                  <TooltipTrigger asChild><Label asChild variant="column-tag"><span tabIndex={0}>Commit to memory</span></Label></TooltipTrigger>
                   <TooltipContent>Tasks in this column receive an automatic memory review. When task worktrees are enabled, Todai commits remaining changes and removes the worktree after agents and task chats finish. The task branch remains available.</TooltipContent>
                 </Tooltip></TooltipProvider> :
                   <ColumnAgentPicker
@@ -328,6 +329,10 @@ export function TaskBoard({
           completionColumn={completionColumn}
           worktreesEnabled={worktreesEnabled}
           assignedColumns={assignments.map((assignment) => assignment.column)}
+          onCommitToMemory={persistence?.commitToMemory ? () => mutate(async () => {
+            const saved = await persistence.commitToMemory!(editing!.id);
+            updateTasks((current) => current.map((task) => task.id === saved.id ? saved : task));
+          }) : undefined}
           onRun={persistence?.run ? () => mutate(async () => {
             const saved = await persistence.run!(editing!.id);
             updateTasks((current) => current.map((task) => task.id === saved.id ? saved : task));

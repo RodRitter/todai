@@ -66,14 +66,14 @@ export const ColumnInstructions: Story = {
 };
 export const ColumnInstructionsDark: Story = { ...ColumnInstructions, globals: { theme: "dark" } };
 
-export const CompletionColumn: Story = {
+export const CommitToMemory: Story = {
   args: { initialCompletionColumn: "Done", configure: async () => ["To do", "Done"] },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const body = within(canvasElement.ownerDocument.body);
     await userEvent.click(canvas.getByRole("button", { name: "Configure To do" }));
     let dialog = within(await body.findByRole("dialog", { name: "Column settings" }));
-    const toggle = dialog.getByRole("switch", { name: "Completion column" });
+    const toggle = dialog.getByRole("switch", { name: "Commit to memory" });
     await expect(toggle).not.toBeChecked();
     toggle.focus();
     await userEvent.keyboard(" ");
@@ -81,29 +81,29 @@ export const CompletionColumn: Story = {
     await userEvent.click(dialog.getByRole("button", { name: "Done" }));
     await userEvent.click(canvas.getByRole("button", { name: "Configure Done" }));
     dialog = within(await body.findByRole("dialog", { name: "Column settings" }));
-    await expect(dialog.getByRole("switch", { name: "Completion column" })).not.toBeChecked();
+    await expect(dialog.getByRole("switch", { name: "Commit to memory" })).not.toBeChecked();
   },
 };
-export const CompletionColumnDark: Story = { ...CompletionColumn, globals: { theme: "dark" } };
-export const CompletionColumnNarrow: Story = { ...CompletionColumn, globals: { viewport: { value: "mobile1" } } };
-export const CompletionSavePending: Story = {
+export const CommitToMemoryDark: Story = { ...CommitToMemory, globals: { theme: "dark" } };
+export const CommitToMemoryNarrow: Story = { ...CommitToMemory, globals: { viewport: { value: "mobile1" } } };
+export const CommitToMemorySavePending: Story = {
   args: { configure: () => new Promise<string[]>(() => {}) },
   play: async ({ canvasElement }) => {
     await userEvent.click(within(canvasElement).getByRole("button", { name: "Configure To do" }));
     const dialog = within(await within(canvasElement.ownerDocument.body).findByRole("dialog", { name: "Column settings" }));
-    await userEvent.click(dialog.getByRole("switch", { name: "Completion column" }));
-    await expect(dialog.getByRole("switch", { name: "Completion column" })).toBeDisabled();
+    await userEvent.click(dialog.getByRole("switch", { name: "Commit to memory" }));
+    await expect(dialog.getByRole("switch", { name: "Commit to memory" })).toBeDisabled();
   },
 };
-export const CompletionSaveError: Story = {
+export const CommitToMemorySaveError: Story = {
   args: { configure: async () => { throw new Error("Could not save column settings. Try again."); } },
   play: async ({ canvasElement }) => {
     await userEvent.click(within(canvasElement).getByRole("button", { name: "Configure To do" }));
     const body = within(canvasElement.ownerDocument.body);
     const dialog = within(await body.findByRole("dialog", { name: "Column settings" }));
-    await userEvent.click(dialog.getByRole("switch", { name: "Completion column" }));
+    await userEvent.click(dialog.getByRole("switch", { name: "Commit to memory" }));
     await expect(await body.findByText("Could not save column settings. Try again.")).toBeVisible();
-    await expect(dialog.getByRole("switch", { name: "Completion column" })).toBeEnabled();
+    await expect(dialog.getByRole("switch", { name: "Commit to memory" })).toBeEnabled();
   },
 };
 

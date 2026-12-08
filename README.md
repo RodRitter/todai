@@ -29,7 +29,7 @@ Todai is a local workspace for developers who use AI agents. Bring your project 
 - **Build your team.** Give agents their own roles, instructions, models, effort levels, and permissions. Assign them to workflow columns.
 - **Set the pace.** Run each stage yourself or enable automatic execution and movement. Answer agent questions and mention agents in task comments.
 - **Review the result.** Enable task worktrees to keep changes on separate Git branches. Review changes before moving a task to completion.
-- **Keep the knowledge.** Completion columns can capture project decisions and practices in shared workspace memory. Search, correct, or retire records as the project changes.
+- **Keep the knowledge.** Enable **Commit to memory** on a column to capture project decisions and practices in shared workspace memory. Search, correct, or retire records as the project changes.
 
 <table>
   <tr>

@@ -15,12 +15,12 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
-export const CompletionColumn: Story = {
+export const CommitToMemory: Story = {
   args: { initialCompletionColumn: "Done" },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const page = within(canvasElement.ownerDocument.body);
-    const label = canvas.getByText("Completion", { exact: true });
+    const label = canvas.getByText("Commit to memory", { exact: true });
     label.focus();
     const tooltip = await page.findByRole("tooltip");
     await expect(tooltip).toHaveTextContent("automatic memory review");
@@ -29,8 +29,8 @@ export const CompletionColumn: Story = {
     await expect(page.queryByRole("tooltip")).not.toBeInTheDocument();
   },
 };
-export const CompletionColumnDark: Story = { ...CompletionColumn, globals: { theme: "dark" } };
-export const CompletionColumnNarrow: Story = { ...CompletionColumn, globals: { viewport: { value: "mobile1" } } };
+export const CommitToMemoryDark: Story = { ...CommitToMemory, globals: { theme: "dark" } };
+export const CommitToMemoryNarrow: Story = { ...CommitToMemory, globals: { viewport: { value: "mobile1" } } };
 export const LongContent: Story = {
   args: {
     initialTasks: exampleTasks.map((task) => ({
