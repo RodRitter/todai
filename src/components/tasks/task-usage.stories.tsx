@@ -92,3 +92,19 @@ export const Dimensions: Story = {
 };
 export const DimensionsNarrow: Story = { ...Dimensions, decorators: [(Story) => <div className="max-w-72"><Story /></div>] };
 export const DimensionsDark: Story = { ...Dimensions, globals: { theme: "dark" } };
+
+export const AgentTime: Story = {
+  args: { load: async () => data([call, { ...call, id: "review", agentName: "Reviewer", context: { ...call.context!, agentId: "reviewer" }, finishedAt: "2026-11-23T10:02:00Z" }]) },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByText("3m 0s")).toBeVisible();
+    await userEvent.click(canvas.getByRole("tab", { name: "Time" }));
+    const table = within(canvas.getByRole("table", { name: "Time by agent" }));
+    await expect(table.getByRole("row", { name: "Builder 1 1m 0s" })).toBeVisible();
+    await expect(table.getByRole("row", { name: "Reviewer 1 2m 0s" })).toBeVisible();
+  },
+};
+export const AgentTimeNarrow: Story = { ...AgentTime, decorators: [(Story) => <div className="max-w-72"><Story /></div>] };
+export const AgentTimeDark: Story = { ...AgentTime, globals: { theme: "dark" } };
+export const UnknownTime: Story = { args: { load: async () => data([{ ...call, finishedAt: null }]) } };
+export const PartialTime: Story = { args: { load: async () => data([call, { ...call, id: "missing", finishedAt: null }]) } };

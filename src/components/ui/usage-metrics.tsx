@@ -21,7 +21,7 @@ export function UsageMetrics({ items, variant = "detail" }: {
       <dd className="mt-1.5 break-words text-sm font-medium tabular-nums">{item.value}</dd>
     </div>)}
   </dl>;
-  return <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+  return <div className={cn("grid grid-cols-1 gap-3 sm:grid-cols-2", items.length === 3 && "lg:grid-cols-3")}>
     {items.map(item => <Card key={item.label} elevation="flat" tone="muted">
       <CardContent><dl>
         <dt className="text-sm font-medium text-muted-foreground"><UsageLabel label={item.label} hint={item.hint} /></dt>
@@ -57,4 +57,9 @@ export function CreditPercentageBadge({ percentage }: { percentage: number }) {
   return <span data-slot="credit-percentage" className={`rounded-full px-2 py-0.5 text-xs font-medium tabular-nums ${percentage > 80 ? "bg-destructive text-white" : "bg-muted text-muted-foreground"}`}>
     {Number(percentage.toFixed(2))}%
   </span>;
+}
+
+
+export function AgentTimeBreakdown({ rows }: { rows: { key: string; label: string; calls: string; time: string }[] }) {
+  return <UsageTable label="Time by agent" columns={["Agent", "Calls", "Time"]} rowKeys={rows.map(row => row.key)} rows={rows.map(row => [row.label, row.calls, row.time])} />;
 }

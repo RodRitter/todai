@@ -145,9 +145,10 @@ export class UsageStore {
         startedAt: String(row.startedAt), finishedAt: row.finishedAt as string | null, outcome: row.status === "Running" ? "Running" : row.status === "Complete" || row.status === "Waiting" ? "Complete" : "Interrupted",
         complete: false, tokens: null, rate: null, credits: null });
     }
+    const now = Date.now();
     calls.sort((a, b) => b.startedAt.localeCompare(a.startedAt));
-    return { trackingSince: String(this.db.prepare("SELECT trackingSince FROM usage_metadata WHERE id = 1").get()!.trackingSince), calls, totals: usageTotals(calls), models: modelUsage(calls), dimensions: dimensionUsage(calls),
-      groups: { workflow: usageTotals(calls.filter(c => c.kind === "workflow")), reply: usageTotals(calls.filter(c => c.kind === "reply")), chat: usageTotals(calls.filter(c => c.kind === "chat")), background: usageTotals(calls.filter(c => c.kind === "background")) } };
+    return { trackingSince: String(this.db.prepare("SELECT trackingSince FROM usage_metadata WHERE id = 1").get()!.trackingSince), calls, totals: usageTotals(calls, now), models: modelUsage(calls, now), dimensions: dimensionUsage(calls, now),
+      groups: { workflow: usageTotals(calls.filter(c => c.kind === "workflow"), now), reply: usageTotals(calls.filter(c => c.kind === "reply"), now), chat: usageTotals(calls.filter(c => c.kind === "chat"), now), background: usageTotals(calls.filter(c => c.kind === "background"), now) } };
   }
 }
 export async function runWithUsage(store: TaskStore, runner: Runner, request: RunRequest) {
