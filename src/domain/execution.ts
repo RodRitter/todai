@@ -13,6 +13,11 @@ export type RunActivityUpdate = Omit<RunActivity, "createdAt" | "updatedAt">;
 export type QueuedDirectoryChange = { runId: string; workspaceName: string; previousPath: string; path: string };
 
 export type RunHistoryEntry = {
+  goals?: import("./run-progress.ts").RunGoal[];
+  progressId?: string;
+  progressCommentId?: string;
+  resumedFromRunId?: string;
+  canResume?: boolean;
   id: string;
   commentId?: string;
   agentId?: string;

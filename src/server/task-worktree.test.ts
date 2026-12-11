@@ -547,3 +547,32 @@ test("merge accepts a retained branch after worktree cleanup", () => {
     assert.equal(f.git("show", "main:src/app/source.txt"), "retained change");
   } finally { f.close(); }
 });
+
+test("recovery rejects a changed worktree mode before queueing and before execution", async () => {
+  const f = fixture();
+  try {
+    f.store.saveAgent({ id: "builder", name: "Builder", tool: "codex", model: "test", effort: "high", instructions: "", permissions: "workspace-write" });
+    f.store.assignColumnAgent({ column: "In progress", agentId: "builder" });
+    f.store.runTask(f.task.id);
+    let savedWorkspace = "";
+    await new ExecutionService(f.store, async ({ workspace, run }) => {
+      savedWorkspace = workspace;
+      writeFileSync(join(workspace, "source.txt"), "saved repair\n");
+      f.store.updateProgress(run.id, { revision: 0, body: "Repair saved." });
+      throw new Error("Disconnected");
+    }).drain();
+    const failed = f.store.history()[0];
+    assert.notEqual(savedWorkspace, f.workspace);
+    f.store.setWorktreesEnabled(false);
+    assert.throws(() => f.store.resumeTask(f.task.id, failed.id), /worktree|workspace/i);
+    f.store.setWorktreesEnabled(true);
+    f.store.resumeTask(f.task.id, failed.id);
+    f.store.setWorktreesEnabled(false);
+    let invoked = false;
+    await new ExecutionService(f.store, async () => { invoked = true; return "Wrong workspace"; }).drain();
+    assert.equal(invoked, false);
+    assert.equal(f.store.history().at(-1)!.status, "Failed");
+    assert.equal(readFileSync(join(savedWorkspace, "source.txt"), "utf8"), "saved repair\n");
+    assert.equal(readFileSync(join(f.workspace, "source.txt"), "utf8"), "base\n");
+  } finally { f.close(); }
+});

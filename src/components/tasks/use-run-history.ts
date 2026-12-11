@@ -32,5 +32,5 @@ export function useRunHistory(taskId: string | undefined, active: boolean, revis
     void refresh();
     return () => { controller.abort(); clearTimeout(timer); };
   }, [taskId, active, revision, load, attempt]);
-  return { runs: state.taskId === taskId ? state.runs : [], error: state.taskId === taskId && state.error, retry: () => retry(value => value + 1) };
+  return { loading: state.taskId !== taskId, runs: state.taskId === taskId ? state.runs : [], error: state.taskId === taskId && state.error, retry: () => retry(value => value + 1) };
 }

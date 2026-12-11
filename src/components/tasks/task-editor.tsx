@@ -49,6 +49,7 @@ export type TaskEditorProps = {
   completionColumn?: string | null;
   worktreesEnabled?: boolean;
   assignments?: readonly ColumnAssignment[];
+  onResume?: (runId: string) => Promise<void>;
   onRun?: () => Promise<void>;
   onCommitToMemory?: () => Promise<void>;
   onStop?: () => Promise<void>;
@@ -85,6 +86,7 @@ function TaskEditorSession({
   worktreesEnabled = false,
   assignments = [],
   onRun,
+  onResume,
   onCommitToMemory,
   onStop,
   open,
@@ -647,14 +649,14 @@ function TaskEditorSession({
               {editing && <TabsContent value="artifacts" forceMount>
                 <TaskArtifacts
                   taskId={editing.id}
-                  commentsKey={JSON.stringify((editing.comments ?? []).map((comment) => comment.id))}
+                  commentsKey={JSON.stringify((editing.comments ?? []).map((comment) => [comment.id, comment.updatedAt]))}
                   onCountChange={setArtifactCount}
                   onNavigateComment={navigateComment}
                 />
               </TabsContent>}
             </div></ScrollArea>
               {editing && <TabsContent value="activity" forceMount className="flex min-h-0 flex-1 flex-col px-6 pt-1 pb-6">
-                <TaskComments active={tab === "activity"} onChat={(comment) => {
+                <TaskComments onResume={onResume} active={tab === "activity"} onChat={(comment) => {
                   setChatDraft((draft) => `${draft}${draft.trim() ? "\n\n" : ""}${commentChatDraft(comment, agents ?? [])}`);
                   setChatDraftVersion((version) => version + 1);
                   setTab("chat");

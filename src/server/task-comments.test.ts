@@ -158,16 +158,23 @@ test("moving a task during intent cancels all planned replies", async () => {
   } finally { f.cleanup(); }
 });
 
-test("a failed reply is recorded and the next tagged agent still responds", async () => {
+test("a failed reply pauses the remaining agents until Resume completes it", async () => {
+  let fail = true;
   const f = fixture(async ({ run }) => {
     if (run.kind === "intent") return '["refiner","reviewer"]';
-    if (run.profile.id === "refiner") throw new Error("Reply failed");
+    if (run.profile.id === "refiner" && fail) throw new Error("Reply failed");
     return "Review response";
   });
   try {
     f.store.postComment("task", "@Refiner @Reviewer");
     await f.service.drain();
-    assert.deepEqual(f.store.history().map((run) => run.status), ["Complete", "Failed", "Complete"]);
+    assert.deepEqual(f.store.history().map((run) => run.status), ["Complete", "Failed"]);
+    const failed = f.store.history().at(-1)!;
+    fail = false;
+    f.store.resumeTask("task", failed.id);
+    await f.service.drain();
+    assert.deepEqual(f.store.history().map((run) => run.status), ["Complete", "Failed", "Complete", "Complete"]);
+    assert.equal(f.store.history().at(-1)!.profile.id, "reviewer");
     assert.equal(f.store.list()[0].comments!.at(-1)!.body, "Review response");
   } finally { f.cleanup(); }
 });

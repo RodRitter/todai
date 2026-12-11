@@ -140,11 +140,12 @@ export function MessageReplies({ className, variant = "default", ...props }: Rea
   )} {...props} />;
 }
 
-export function MessageDisclosure({ open, onOpenChange, label, createdAt, actions, status, composer, replyCount, attention = false, nested = false, children, ...props }: React.ComponentProps<"div"> & {
+export function MessageDisclosure({ open, onOpenChange, label, createdAt, updatedAt, actions, status, composer, replyCount, attention = false, nested = false, children, ...props }: React.ComponentProps<"div"> & {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   label: string;
   createdAt?: string;
+  updatedAt?: string | null;
   actions?: React.ReactNode;
   status?: React.ReactNode;
   composer?: React.ReactNode;
@@ -162,7 +163,7 @@ export function MessageDisclosure({ open, onOpenChange, label, createdAt, action
       <div data-slot={nested ? "message-reply" : "message"}>
         <Card variant="comment-header" elevation="flat" tone={nested ? "reply" : "contrast"}>
           <MessageHeader variant={nested ? "reply" : "disclosure"}>
-            {createdAt ? <TooltipProvider><Tooltip><TooltipTrigger asChild>{trigger}</TooltipTrigger><TooltipContent><time dateTime={createdAt}>{new Date(createdAt).toLocaleString()}</time></TooltipContent></Tooltip></TooltipProvider> : trigger}
+            {createdAt ? <TooltipProvider><Tooltip><TooltipTrigger asChild>{trigger}</TooltipTrigger><TooltipContent>Created: <time dateTime={createdAt}>{new Date(createdAt).toLocaleString()}</time>{updatedAt && <> · Updated: <time dateTime={updatedAt}>{new Date(updatedAt).toLocaleString()}</time></>}</TooltipContent></Tooltip></TooltipProvider> : trigger}
             <span data-slot="message-author" className="pointer-events-none relative min-w-0 text-sm font-semibold wrap-anywhere">{label}</span>
             {actions && <div className="pointer-events-none relative flex flex-wrap items-center gap-1 [&>button]:pointer-events-auto">{actions}</div>}
             <span className="pointer-events-none relative ml-auto flex flex-wrap items-center justify-end gap-2">

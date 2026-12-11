@@ -65,11 +65,11 @@ function TraceIcon({ className, motion = "none", ...props }: React.ComponentProp
   )
 }
 
-function TraceTitle({ className, ...props }: React.ComponentProps<"span">) {
+function TraceTitle({ className, wrap = false, ...props }: React.ComponentProps<"span"> & { wrap?: boolean }) {
   return (
     <span
       data-slot="trace-title"
-      className={cn("min-w-0 truncate motion-reduce:shimmer-none", className)}
+      className={cn("min-w-0 motion-reduce:shimmer-none", wrap ? "whitespace-normal wrap-anywhere" : "truncate", className)}
       {...props}
     />
   )

@@ -60,6 +60,7 @@ export function TaskBoard({
     save: (task: Task) => Promise<Task>;
     delete: (id: string) => Promise<void>;
     reset?: (taskId: string) => Promise<Task>;
+    resume?: (taskId: string, runId: string) => Promise<Task>;
     run?: (taskId: string) => Promise<Task>;
     commitToMemory?: (taskId: string) => Promise<Task>;
     stop?: (taskId: string) => Promise<Task>;
@@ -333,6 +334,10 @@ export function TaskBoard({
           assignedColumns={assignments.map((assignment) => assignment.column)}
           onCommitToMemory={persistence?.commitToMemory ? () => mutate(async () => {
             const saved = await persistence.commitToMemory!(editing!.id);
+            updateTasks((current) => current.map((task) => task.id === saved.id ? saved : task));
+          }) : undefined}
+          onResume={persistence?.resume ? (runId) => mutate(async () => {
+            const saved = await persistence.resume!(editing!.id, runId);
             updateTasks((current) => current.map((task) => task.id === saved.id ? saved : task));
           }) : undefined}
           onRun={persistence?.run ? () => mutate(async () => {

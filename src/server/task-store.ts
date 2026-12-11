@@ -1,3 +1,4 @@
+import { readProgress, writeProgress, parseProgressUpdate } from "./run-progress.ts";
 import { previewCleanup, executeCleanup } from "./workspace-cleanup.ts";
 import type { CleanupConfirmation } from "../domain/workspace-cleanup.ts";
 import { exportMemory, importMemory } from "./memory-transfer.ts";
@@ -46,6 +47,9 @@ export class FeedbackValidationError extends Error {}
 export class CommentValidationError extends Error {}
 
 export type AgentRun = {
+  resumedFromRunId?: string | null;
+  executionWorkspace?: string | null;
+  worktreeMode?: "enabled" | "disabled" | null;
   workspaceId: string;
   workspacePath: string;
   id: string;
@@ -928,6 +932,87 @@ export class TaskStore {
     });
   }
 
+  resumeReason(runId: string): string | undefined {
+    this.assertOwnership("runs", runId);
+    const run = this.history().find(item => item.id === runId);
+    if (!run || (run.kind && run.kind !== "reply") || !["Failed", "Interrupted", "Stopped"].includes(run.status))
+      return "Choose a failed, interrupted, or stopped task run.";
+    const task = this.list().find(item => item.id === run.taskId);
+    if (!task) return "This task is not available on this board.";
+    const history = this.history(task.id);
+    if (history.at(-1)?.id !== run.id) return "Only the latest run can resume.";
+    if (history.some(item => item.status === "Running" || item.status === "Queued")) return "This task already has a queued or running agent.";
+    if (task.comments?.some(comment => comment.feedbackStatus === "pending")) return "Answer the pending feedback before resuming.";
+    if (task.status !== run.column) return "The task column changed. Start a new run.";
+    if ((this.getWorkspacePath() ?? resolve("workspace")) !== run.workspacePath) return "The workspace changed. Start a new run.";
+    const workspaceReason = this.recoveryWorkspaceReason(run, task);
+    if (workspaceReason) return workspaceReason;
+    if (!this.listAgents().some(agent => agent.id === run.profile.id)) return "The original agent is no longer available.";
+    if (!run.kind && !this.listColumnAgents(task.boardId).some(assignment => assignment.column === run.column && assignment.agentId === run.profile.id))
+      return "The column agent changed. Start a new run.";
+    if (run.kind === "reply" && !task.comments?.some(comment => comment.id === run.commentId)) return "The reply target no longer exists.";
+    if (task.worktree && task.worktree.status !== "active") return "The task worktree is no longer active. Start a new run.";
+    if (this.db.prepare("SELECT id FROM chat_sessions WHERE taskId = ? AND lease > ?").get(task.id, new Date().toISOString()))
+      return "Wait for the chat response before resuming.";
+  }
+
+  private recoveryWorkspaceReason(run: AgentRun, task: Task): string | undefined {
+    if (run.worktreeMode && run.worktreeMode !== (this.getWorktreesEnabled() ? "enabled" : "disabled"))
+      return "The worktree setting changed. Restore it before resuming.";
+    if (run.executionWorkspace) {
+      const expected = this.getWorktreesEnabled() && task.worktree
+        ? resolve(task.worktree.path, task.worktree.subdirectory) : run.workspacePath;
+      if (!existsSync(run.executionWorkspace) || !existsSync(expected) || realpathSync(expected) !== realpathSync(run.executionWorkspace))
+        return "The execution workspace changed. Restore it before resuming.";
+    }
+  }
+
+  validateRecoveryRun(runId: string) {
+    this.assertOwnership("runs", runId);
+    const run = this.history().find(item => item.id === runId)!;
+    if (!run.resumedFromRunId) return;
+    const task = this.readTask(run.taskId);
+    if (!task || task.archivedAt || task.status !== run.column) throw new RunValidationError("The task changed. Start a new run.");
+    const currentAgent = this.listAgents().find(agent => agent.id === run.profile.id);
+    if (!currentAgent) throw new RunValidationError("The original agent is no longer available.");
+    if (currentAgent.tool !== run.profile.tool) throw new RunValidationError("The executor changed. Start a new run.");
+    if (!run.kind && !this.listColumnAgents(task.boardId).some(assignment => assignment.column === run.column && assignment.agentId === run.profile.id))
+      throw new RunValidationError("The column agent changed. Start a new run.");
+    if (run.kind === "reply" && !task.comments?.some(comment => comment.id === run.commentId)) throw new RunValidationError("The reply target no longer exists.");
+    const reason = this.recoveryWorkspaceReason(run, task);
+    if (reason) throw new RunValidationError(reason);
+  }
+
+  recordExecutionWorkspace(runId: string, workspace: string) {
+    this.assertOwnership("runs", runId);
+    const run = this.history().find(item => item.id === runId)!;
+    if (run.resumedFromRunId && run.executionWorkspace && realpathSync(workspace) !== realpathSync(run.executionWorkspace))
+      throw new RunValidationError("The execution workspace changed. Restore it before resuming.");
+    this.db.prepare("UPDATE runs SET executionWorkspace = ?, worktreeMode = ? WHERE id = ? AND workspaceId = workspace_id() AND status = 'Running'")
+      .run(workspace, this.getWorktreesEnabled() ? "enabled" : "disabled", runId);
+  }
+
+  resumeTask(taskId: unknown, resumeRunId: unknown): Task {
+    this.assertWorkspaceActive();
+    if (typeof taskId !== "string" || typeof resumeRunId !== "string") throw new RunValidationError("Choose a task run to resume.");
+    this.assertOwnership("tasks", taskId);
+    this.assertOwnership("runs", resumeRunId);
+    return this.transaction(() => {
+      const run = this.history(taskId).find(item => item.id === resumeRunId);
+      if (!run) throw new RunValidationError("Choose a run belonging to this task.");
+      const reason = this.resumeReason(resumeRunId);
+      if (reason) throw new RunValidationError(reason);
+      const profile = this.listAgents().find(agent => agent.id === run.profile.id)!;
+      const id = randomUUID();
+      this.db.prepare(`INSERT INTO runs (workspaceId, workspacePath, id, taskId, column, profile, status, createdAt, kind, commentId, replyPlan, resumedFromRunId, executionWorkspace, worktreeMode)
+        VALUES (workspace_id(), ?, ?, ?, ?, ?, 'Queued', ?, ?, ?, ?, ?, ?, ?)`)
+        .run(run.workspacePath, id, taskId, run.column, JSON.stringify(profile), new Date().toISOString(), run.kind ?? null, run.commentId ?? null, run.replyPlan ? JSON.stringify(run.replyPlan) : null, run.id, run.executionWorkspace ?? null, run.worktreeMode ?? null);
+      writeProgress(this.db, id, this.getProgress(run.id));
+      this.db.prepare("UPDATE tasks SET agentStatus = 'Queued' WHERE id = ? AND workspaceId = workspace_id()").run(taskId);
+      return this.list().find(task => task.id === taskId)!;
+    });
+  }
+
   stopTask(taskId: unknown): Task {
     if (typeof taskId !== "string") throw new RunValidationError("Choose a task to stop.");
     this.assertOwnership("tasks", taskId);
@@ -1000,6 +1085,56 @@ export class TaskStore {
       profile: JSON.parse(row.profile as string),
       replyPlan: row.replyPlan ? JSON.parse(row.replyPlan as string) : null,
     })) as AgentRun[];
+  }
+
+  getProgress(runId: string) {
+    this.assertOwnership("runs", runId);
+    return readProgress(this.db, runId);
+  }
+
+  updateProgress(runId: string, input: unknown) {
+    this.assertWorkspaceActive();
+    this.assertOwnership("runs", runId);
+    const update = parseProgressUpdate(input);
+    return this.transaction(() => {
+      const run = this.history().find(item => item.id === runId);
+      if (!run || run.status !== "Running" || run.stopRequested || run.interruptionColumn || (run.kind && run.kind !== "reply"))
+        throw new RunValidationError("Progress access has expired.");
+      const previous = this.getProgress(runId);
+      if (previous.revision !== update.revision)
+        throw new RunValidationError(`Progress changed. Read progress again. Current revision: ${previous.revision}.`);
+      const progress = { ...previous, ...update, revision: previous.revision + 1, updatedAt: new Date().toISOString() };
+      if (update.body !== undefined) {
+        progress.body = this.normalizeCommentText(update.body);
+        progress.commentId = this.saveProgressComment(run, progress.commentId, progress.body);
+      }
+      writeProgress(this.db, runId, progress);
+      return progress;
+    });
+  }
+
+  private normalizeCommentText(text: string) {
+    return attachmentMentionNames(text, id => {
+      const file = this.db.prepare("SELECT filename, title FROM artifacts WHERE id = ? AND workspaceId = workspace_id() AND attachment = 1").get(id);
+      return file ? String(file.filename ?? file.title) : undefined;
+    });
+  }
+
+  private saveProgressComment(run: AgentRun, commentId: string | undefined, body: string) {
+    const existing = commentId && this.db.prepare("SELECT id FROM comments WHERE id = ? AND taskId = ? AND workspaceId = workspace_id()").get(commentId, run.taskId);
+    if (existing) {
+      const references = artifactMentions(body);
+      this.db.prepare("UPDATE comments SET body = ?, updatedAt = ?, runId = ? WHERE id = ? AND workspaceId = workspace_id()")
+        .run(body, new Date().toISOString(), run.id, commentId!);
+      this.db.prepare("DELETE FROM comment_artifacts WHERE commentId = ?").run(commentId!);
+      this.attachCommentArtifacts(commentId!, references);
+      return commentId!;
+    }
+    const id = randomUUID();
+    this.addComment({ id, taskId: run.taskId, runId: run.id, body, createdAt: new Date().toISOString(),
+      authorName: run.profile.name, authorRole: "agent",
+      parentCommentId: run.kind === "reply" ? this.list().find(task => task.id === run.taskId)?.comments?.find(comment => comment.id === run.commentId)?.parentCommentId : undefined });
+    return id;
   }
 
   recordActivity(runId: string, activity: RunActivityUpdate) {
@@ -1102,12 +1237,22 @@ export class TaskStore {
           "UPDATE runs SET status = 'Running', startedAt = ?, ownerPid = ?, ownerIdentity = ? WHERE runs.workspaceId = workspace_id() AND id = ?",
         )
         .run(startedAt, process.pid, ownerIdentity, run.id);
+      const currentProfile = run.resumedFromRunId ? this.listAgents().find(agent => agent.id === run.profile.id) : undefined;
+      const profile = currentProfile ? { ...run.profile, permissions: currentProfile.permissions, requireApprovalBeforeEdits: currentProfile.requireApprovalBeforeEdits } : run.profile;
+      if (currentProfile) this.db.prepare("UPDATE runs SET profile = ? WHERE id = ? AND workspaceId = workspace_id()")
+        .run(JSON.stringify(profile), run.id);
+      if (run.resumedFromRunId) {
+        const progress = this.getProgress(run.id);
+        if (progress.commentId) this.db.prepare("UPDATE comments SET runId = ? WHERE id = ? AND taskId = ? AND workspaceId = workspace_id()")
+          .run(run.id, progress.commentId, run.taskId);
+      }
       this.db
         .prepare("UPDATE tasks SET agentStatus = 'Running' WHERE tasks.workspaceId = workspace_id() AND id = ?")
         .run(run.taskId);
       return {
         ...run,
         status: "Running",
+        profile,
         columnInstructions,
         startedAt,
         ownerPid: process.pid,
@@ -1175,10 +1320,7 @@ export class TaskStore {
         } else summary = "No memory changes recorded.";
       }
       if (run.kind !== "memory" && (status === "Complete" || status === "Waiting")) {
-        const normalize = (text: string) => attachmentMentionNames(text, (id) => {
-          const file = this.db.prepare("SELECT filename, title FROM artifacts WHERE id = ? AND workspaceId = workspace_id() AND attachment = 1").get(id);
-          return file ? String(file.filename ?? file.title) : undefined;
-        });
+        const normalize = (text: string) => this.normalizeCommentText(text);
         summary = normalize(summary);
         if (recommendation) recommendation = normalize(recommendation);
         questions = questions?.map((item) => ({ ...item, question: normalize(item.question),
@@ -1194,7 +1336,7 @@ export class TaskStore {
           "UPDATE runs SET status = ?, finishedAt = ?, summary = ? WHERE runs.workspaceId = workspace_id() AND id = ?",
         )
         .run(status, finishedAt, summary, runId);
-      if (run.kind && run.kind !== "memory" && (status === "Complete" || (status === "Failed" && run.kind === "reply"))) {
+      if (run.kind && run.kind !== "memory" && status === "Complete") {
         const remaining = replyPlan ?? run.replyPlan ?? [];
         const [next, ...rest] = remaining;
         if (next) this.queueCommentRun(run.taskId, run.column, next, "reply", run.commentId!, rest, run.createdAt);
@@ -1209,7 +1351,16 @@ export class TaskStore {
         )
         .run(status, run.taskId, status, run.taskId, status, run.taskId);
       // A stop notice is execution history, not an agent handover or evidence of saved work.
-      if (run.kind !== "intent" && status !== "Stopped") {
+      const progress = this.getProgress(runId);
+      if ((!run.kind || run.kind === "reply") && status === "Complete" && progress.commentId) {
+        progress.commentId = this.saveProgressComment(run, progress.commentId, summary);
+        progress.body = summary;
+        progress.updatedAt = finishedAt;
+        progress.revision++;
+        writeProgress(this.db, runId, progress);
+        this.attachCommentArtifacts(progress.commentId, artifacts);
+      } else if (run.kind !== "intent" && status !== "Stopped" &&
+          !(progress.commentId && (status === "Failed" || status === "Interrupted"))) {
         const commentId = randomUUID();
         this.addComment({
           id: commentId,
@@ -1226,6 +1377,9 @@ export class TaskStore {
           ...(status === "Waiting" ? { recommendation, responseType, questions, feedbackStatus: "pending" } : {}),
         });
         if (status === "Complete" || status === "Waiting") this.attachCommentArtifacts(commentId, artifacts);
+        if ((!run.kind || run.kind === "reply") && status === "Complete") {
+          writeProgress(this.db, runId, { ...progress, commentId, body: summary, revision: progress.revision + 1, updatedAt: finishedAt });
+        }
       }
       const task = this.list().find((task) => task.id === run.taskId);
       if (
@@ -1278,8 +1432,11 @@ export class TaskStore {
       }
       this.db.prepare("UPDATE comments SET feedbackStatus = 'answered' WHERE comments.workspaceId = workspace_id() AND id = ?").run(commentId);
       this.addComment({ id: randomUUID(), taskId, body: answerBody.trim(), createdAt: new Date().toISOString(), authorName: this.getUserName() || "Human", authorRole: "human", runId: run.id, parentCommentId: request.id });
-      this.db.prepare("INSERT INTO runs (workspaceId, workspacePath, id, taskId, column, profile, status, createdAt, kind, commentId, replyPlan) VALUES (workspace_id(), (SELECT path FROM workspaces WHERE id = workspace_id()), ?, ?, ?, ?, 'Queued', ?, ?, ?, ?)")
-        .run(randomUUID(), taskId, task.status, JSON.stringify(run.profile), run.createdAt, run.kind ?? null, run.commentId ?? null, run.replyPlan ? JSON.stringify(run.replyPlan) : null);
+      const continuationId = randomUUID();
+      const profile = run.profile;
+      this.db.prepare("INSERT INTO runs (workspaceId, workspacePath, id, taskId, column, profile, status, createdAt, kind, commentId, replyPlan, resumedFromRunId, executionWorkspace, worktreeMode) VALUES (workspace_id(), (SELECT path FROM workspaces WHERE id = workspace_id()), ?, ?, ?, ?, 'Queued', ?, ?, ?, ?, ?, ?, ?)")
+        .run(continuationId, taskId, task.status, JSON.stringify(profile), run.createdAt, run.kind ?? null, run.commentId ?? null, run.replyPlan ? JSON.stringify(run.replyPlan) : null, run.id, run.executionWorkspace ?? null, run.worktreeMode ?? null);
+      writeProgress(this.db, continuationId, this.getProgress(run.id));
       this.db.prepare("UPDATE tasks SET agentStatus = 'Queued' WHERE tasks.workspaceId = workspace_id() AND id = ?").run(taskId);
       return this.list().find((item) => item.id === taskId)!;
     });

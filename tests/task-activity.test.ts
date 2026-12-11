@@ -26,14 +26,15 @@ const steps = [
 ];
 const run: RunHistoryEntry = { id: "run", agentName: "Builder", status: "Running", activity: steps, createdAt: "", startedAt: null, finishedAt: null, summary: null };
 
-test("live Activity defers closed steps without a history accordion or commands", () => {
+test("live Activity keeps commands collapsed and provides run history", () => {
   recorded.runs = [run];
   const html = renderToStaticMarkup(createElement(loaded.exports.TaskComments, { taskId: "task", agentStatus: "Running" }));
   assert.match(html, /Builder is working/);
   assert.equal((html.match(/animate-spin motion-reduce:animate-none/g) ?? []).length, 1);
   assert.match(html, /aria-expanded="false"/);
   assert.doesNotMatch(html, /Running tests|Checked memories|Created a worktree/);
-  assert.doesNotMatch(html, /Run history|npm test|runInBand|Secret raw/);
+  assert.match(html, /Run history/);
+  assert.doesNotMatch(html, /npm test|runInBand|Secret raw/);
 });
 
 test("completed execution is collapsed below the comment header and above its body", () => {
@@ -44,7 +45,8 @@ test("completed execution is collapsed below the comment header and above its bo
   assert.match(html, /aria-expanded="false"[^>]*>[\s\S]*?3 steps/);
   assert.ok(html.indexOf('data-slot="message-header"') < html.indexOf("3 steps"));
   assert.ok(html.indexOf("3 steps") < html.indexOf("The page is ready."));
-  assert.doesNotMatch(html, /Run history|npm test|Secret raw/);
+  assert.match(html, /Run history/);
+  assert.doesNotMatch(html, /npm test|Secret raw/);
 });
 
 test("operation summaries do not mistake search arguments for commands", () => {

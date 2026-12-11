@@ -1431,3 +1431,48 @@ export const CommentScrollbarClearance: Story = {
   },
 };
 export const CommentScrollbarClearanceDark: Story = { ...CommentScrollbarClearance, globals: { theme: "dark" } };
+
+function ProgressTransition({ outcome }: { outcome: "Failed" | "Complete" }) {
+  const [finished, setFinished] = useState(false);
+  const status = finished ? outcome : "Running";
+  const run: import("@/domain/execution").RunHistoryEntry = {
+    id: "attempt", progressId: "work", progressCommentId: "progress", agentName: "Builder", status,
+    createdAt: "2026-11-18T10:00:00Z", startedAt: "2026-11-18T10:00:00Z", finishedAt: finished ? "2026-11-18T10:01:00Z" : null,
+    summary: finished ? outcome === "Failed" ? "Connection lost." : "Repair complete." : null,
+    goals: [{ id: "inspect", title: "Inspect the files", status: "complete" }, { id: "repair", title: "Repair the import", status: finished && outcome === "Complete" ? "complete" : "in_progress" }],
+  };
+  return <>
+    <Button onClick={() => setTimeout(() => setFinished(true), 150)}>Finish attempt</Button>
+    <TaskComments taskId="task" agentStatus={status} loadActivity={async () => [run]} onPostComment={async () => {}} comments={[
+      { id: "progress", taskId: "task", runId: "attempt", authorName: "Builder", authorRole: "agent", createdAt: "2026-11-18T10:00:00Z", body: finished && outcome === "Complete" ? "Repair complete." : "Inspection passed." },
+    ]} />
+  </>;
+}
+export const ProgressFailureRetainsFocus: Story = {
+  render: () => <ProgressTransition outcome="Failed" />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const goals = await canvas.findByRole("button", { name: "Goals: 1 of 2 complete" });
+    await userEvent.click(goals);
+    await userEvent.click(canvas.getByRole("button", { name: "Finish attempt" }));
+    goals.focus();
+    await waitFor(() => expect(canvas.getByText("Connection lost.")).toBeVisible());
+    await expect(goals).toHaveAttribute("aria-expanded", "true");
+    await expect(goals).toHaveFocus();
+    await expect(canvas.getByText("Inspect the files — Complete")).toBeVisible();
+  },
+};
+export const ProgressCompletionRetainsFocus: Story = {
+  render: () => <ProgressTransition outcome="Complete" />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const goals = await canvas.findByRole("button", { name: "Goals: 1 of 2 complete" });
+    await userEvent.click(goals);
+    await userEvent.click(canvas.getByRole("button", { name: "Finish attempt" }));
+    goals.focus();
+    await waitFor(() => expect(canvas.getByText("Repair complete.")).toBeVisible());
+    await expect(goals).toHaveAttribute("aria-expanded", "true");
+    await expect(goals).toHaveFocus();
+    await expect(canvas.getByText("Repair the import — Complete")).toBeVisible();
+  },
+};

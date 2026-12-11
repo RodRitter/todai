@@ -39,7 +39,7 @@ test("run history is workspace-scoped and exposes only display data in newest-fi
     assert.equal(history[1].activity[0].detail, "Tests passed.");
     assert.equal(history[1].activity[0].toolName, "Bash");
     assert.deepEqual(history[0].activity, []);
-    assert.deepEqual(Object.keys(history[1]).sort(), ["id", "agentId", "agentName", "status", "createdAt", "startedAt", "finishedAt", "summary", "activity"].sort());
+    assert.deepEqual(Object.keys(history[1]).sort(), ["id", "agentId", "agentName", "status", "createdAt", "startedAt", "finishedAt", "summary", "activity", "goals", "progressId", "progressCommentId"].sort());
     assert.equal(GET(request()).status, 400);
     assert.deepEqual(await GET(request(store.workspaceId, "missing")).json(), []);
     const other = store.createWorkspace("Other", directory);
@@ -79,4 +79,35 @@ test("global queue includes workspace labels and excludes active and finished ru
     other.finishRun(run.id, "Stopped", "Stopped.");
     assert.equal(store.executionState().paused, true);
   } finally { store.close(); other.close(); rmSync(directory, { recursive: true, force: true }); }
+});
+
+test("run history includes saved goals and Resume queues a linked attempt", async () => {
+  const directory = mkdtempSync(join(tmpdir(), "todai-resume-api-"));
+  const previous = process.env.TODAI_DB_PATH;
+  process.env.TODAI_DB_PATH = join(directory, "tasks.sqlite");
+  const store = new TaskStore(process.env.TODAI_DB_PATH);
+  try {
+    store.setWorkspacePath(directory);
+    store.saveAgent({ id: "agent", name: "Builder", tool: "codex", model: "test", effort: "high", instructions: "", permissions: "workspace-write" });
+    store.assignColumnAgent({ column: "In progress", agentId: "agent" });
+    store.save({ id: "task", title: "Build", description: "", status: "In progress", autoRun: true });
+    const run = store.claimRun()!;
+    store.updateProgress(run.id, { revision: 0, goals: [{ id: "inspect", title: "Inspect files", status: "complete" }], recoverySummary: "No edits yet." });
+    store.finishRun(run.id, "Failed", "Connection lost.");
+    const headers = { "X-Todai-Workspace": store.workspaceId, "Content-Type": "application/json" };
+    const history = await GET(new Request("http://localhost/api/tasks/run?taskId=task", { headers })).json();
+    assert.equal(history[0].canResume, true);
+    assert.equal(history[0].goals[0].status, "complete");
+    assert.equal("recoverySummary" in history[0], false);
+    store.pauseExecution();
+    const { POST } = await import("../app/api/tasks/run/route.ts");
+    const request = () => new Request("http://localhost/api/tasks/run", { method: "POST", headers, body: JSON.stringify({ taskId: "task", resumeRunId: run.id }) });
+    assert.equal((await POST(request())).status, 200);
+    assert.equal(store.history()[1].resumedFromRunId, run.id);
+    assert.equal((await POST(request())).status, 409);
+  } finally {
+    store.close();
+    if (previous === undefined) delete process.env.TODAI_DB_PATH; else process.env.TODAI_DB_PATH = previous;
+    rmSync(directory, { recursive: true, force: true });
+  }
 });

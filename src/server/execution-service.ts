@@ -10,6 +10,8 @@ import type { TaskStore, AgentRun } from "./task-store.ts";
 import type { Task } from "../domain/task.ts";
 
 export type RunRequest = {
+  progress?: import("../domain/run-progress.ts").RunProgress;
+  recovery?: { runId: string; status: string; summary: string | null; activity: import("../domain/execution.ts").RunActivity[] };
   onActivity?: (activity: import("../domain/execution.ts").RunActivityUpdate) => void;
   onUsage?: (usage: TokenUsage) => void;
   userName?: string;
@@ -79,7 +81,7 @@ export class ExecutionService {
       this.store.finishRun(
         run.id,
         "Interrupted",
-        "Agent run interrupted because the app stopped. Workspace changes were preserved. Move the task to an agent column to start a new run.",
+        "Agent run interrupted because the app stopped. Workspace changes were preserved. Select Resume to inspect saved progress and continue.",
       );
     }
     while (true) {
@@ -93,6 +95,7 @@ export class ExecutionService {
       let summary: string;
       let artifacts: Awaited<ReturnType<typeof openRunArtifacts>> | undefined;
       try {
+        this.store.validateRecoveryRun(run.id);
         if (run.kind !== "intent") artifacts = await openRunArtifacts(this.store, run, controller.signal);
         if (this.store.interruptionRequested(run.id)) controller.abort();
         controller.signal.throwIfAborted();
@@ -110,11 +113,15 @@ export class ExecutionService {
         const sourceWorkspace = executionWorkspacePath(run.workspacePath);
         const workspace = run.kind === "intent" || run.kind === "memory"
           ? sourceWorkspace : this.store.taskWorkspace(task.id, sourceWorkspace, onActivity);
+        if (!run.kind || run.kind === "reply") this.store.recordExecutionWorkspace(run.id, workspace);
+        const previous = run.resumedFromRunId ? this.store.history(task.id).find(item => item.id === run.resumedFromRunId) : undefined;
         summary = await runWithUsage(this.store, this.runner, {
           onActivity,
           userName: this.store.getUserName(),
           workspaceMemory,
           artifacts: artifacts?.connection,
+          progress: !run.kind || run.kind === "reply" ? this.store.getProgress(run.id) : undefined,
+          recovery: previous ? { runId: previous.id, status: previous.status, summary: previous.summary, activity: this.store.runActivity(previous.id) } : undefined,
           run,
           task: this.store.executionTask(task.id),
           workspace,

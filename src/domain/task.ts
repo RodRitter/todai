@@ -50,6 +50,7 @@ export type Task = {
 };
 
 export type TaskComment = {
+  updatedAt?: string | null;
   attachments?: AttachmentReference[];
   memoryChanges?: import("./memory.ts").MemoryChange[];
   parentCommentId?: string | null;

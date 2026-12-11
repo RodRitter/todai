@@ -53,3 +53,21 @@ export const PreservesSummary: Story = {
     await expect(canvas.getByText("Implemented artifact previews.")).toBeVisible();
   },
 };
+
+export const FailedWithResume: Story = {
+  args: { running: true, onResume: async () => {}, entries: [{ ...runs[1], id: "failed", status: "Failed", summary: "The executor disconnected. Saved progress is available.", canResume: true, goals: [{ id: "inspect", title: "Inspect the files", status: "complete" }, { id: "repair", title: "Repair the import", status: "in_progress" }] }] },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByText("The executor disconnected. Saved progress is available.")).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Goals: 1 of 2 complete" }));
+    await expect(canvas.getByText("Repair the import — In progress")).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Resume" }));
+  },
+};
+export const Resumed: Story = {
+  args: { running: true, entries: [
+    { ...runs[0], resumedFromRunId: "failed", goals: [{ id: "inspect", title: "Inspect the files", status: "complete" }, { id: "repair", title: "Repair the import", status: "in_progress" }] },
+    { ...runs[1], id: "failed", status: "Failed", summary: "The executor disconnected.", goals: [{ id: "inspect", title: "Inspect the files", status: "complete" }] },
+  ] },
+};
+export const FailedDark: Story = { ...FailedWithResume, globals: { theme: "dark" } };

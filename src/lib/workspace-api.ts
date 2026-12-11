@@ -46,6 +46,8 @@ export const taskApi = {
     request<Task>("/api/tasks/reset", { method: "POST", body: { taskId } }),
   stop: (taskId: string) =>
     request<Task>("/api/tasks/stop", { method: "POST", body: { taskId } }),
+  resume: (taskId: string, resumeRunId: string) =>
+    request<Task>("/api/tasks/run", { method: "POST", body: { taskId, resumeRunId } }),
   run: (taskId: string) =>
     request<Task>("/api/tasks/run", { method: "POST", body: { taskId } }),
   deleteComment: (taskId: string, commentId: string) =>

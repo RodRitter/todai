@@ -121,3 +121,23 @@ Supply at least two objects in `questions`, each with a Markdown `question` and 
 The UI shows each hint above its answer field. Hints do not fill or submit answers.
 The Human must answer each question. The saved reply pairs each question with its answer.
 Include the same fields in the fallback JSON envelope.
+
+## Saved progress and recovery
+
+Task and reply agents use `todai_artifacts.get_progress` to read saved progress.
+Use `update_progress` to save a checklist, partial comment, recovery summary, or next action.
+Supply the current `revision`. If the revision changed, read progress again before retrying.
+
+The `body` field replaces the same progress comment. The final response replaces that comment with the result.
+Comment updates preserve replies and the original creation time. Failed runs preserve the latest saved text.
+Feedback requests remain separate comments with their own answers and approval rules.
+
+Use stable goal IDs and these states: `pending`, `in_progress`, `complete`, and `blocked`.
+Update each goal when its verified result changes. Record facts, checks, blockers, and next actions. Do not record private reasoning.
+The Goals Trace shows saved goal states. A completed checklist does not complete the task or move it to another column.
+
+Select **Resume** in run history to continue the latest eligible failed, interrupted, or stopped attempt.
+The new attempt receives saved progress and the previous attempt's execution history.
+The agent must inspect workspace changes and verify uncertain results before repeating an operation.
+Recovery retains previous attempts and uses current agent permissions. It does not restore the executor's conversation session.
+Failed reply runs pause the remaining reply sequence until recovery completes.

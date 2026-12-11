@@ -1,3 +1,4 @@
+import { initializeProgressSchema } from "./run-progress.ts";
 import { initializeCleanupSchema } from "./cleanup-schema.ts";
 import { initializeWorkspaceChatSchema } from "./workspace-chat-schema.ts";
 import { initializeMemorySchema, renameMemoryReviewer } from "./workspace-memory.ts";
@@ -191,6 +192,7 @@ export function initializeSchema(db: DatabaseSync, seedWorkspace = true) {
       db.exec("ALTER TABLE tasks ADD COLUMN worktree TEXT");
     if (!db.prepare("PRAGMA table_info(tasks)").all().some((field) => field.name === "branchName"))
       db.exec("ALTER TABLE tasks ADD COLUMN branchName TEXT");
+    initializeProgressSchema(db);
     initializeCleanupSchema(db);
     renameMemoryReviewer(db);
     db.exec("COMMIT");

@@ -13,11 +13,17 @@ export function GET(request: Request) {
     const history = withTaskStore(request, (store) => store.history(taskId)
       .filter((run) => run.kind !== "intent")
       .reverse()
-      .map((run): RunHistoryEntry => ({
-        id: run.id, commentId: run.kind === "reply" ? run.commentId ?? undefined : undefined, agentId: run.profile.id, agentName: run.profile.name, status: run.status,
-        createdAt: run.createdAt, startedAt: run.startedAt,
-        finishedAt: run.finishedAt, summary: run.summary, activity: store.runActivity(run.id),
-      })));
+      .map((run): RunHistoryEntry => {
+        const progress = store.getProgress(run.id);
+        return {
+          ...(progress.revision > 0 ? { goals: progress.goals, progressId: progress.id, progressCommentId: progress.commentId } : {}),
+          ...(run.resumedFromRunId ? { resumedFromRunId: run.resumedFromRunId } : {}),
+          ...(!store.resumeReason(run.id) ? { canResume: true } : {}),
+          id: run.id, commentId: run.kind === "reply" ? run.commentId ?? undefined : undefined, agentId: run.profile.id, agentName: run.profile.name, status: run.status,
+          createdAt: run.createdAt, startedAt: run.startedAt,
+          finishedAt: run.finishedAt, summary: run.summary, activity: store.runActivity(run.id),
+        };
+      }));
     return Response.json(history);
   } catch {
     return Response.json({ error: "Could not load run history." }, { status: 400 });
@@ -26,8 +32,8 @@ export function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    const { taskId } = await request.json();
-    const task = withTaskStore(request, (store) => store.runTask(taskId));
+    const { taskId, resumeRunId } = await request.json();
+    const task = withTaskStore(request, (store) => resumeRunId === undefined ? store.runTask(taskId) : store.resumeTask(taskId, resumeRunId));
     execution();
     return Response.json(task);
   } catch (error) {

@@ -196,6 +196,9 @@ process.stdin.on('end', async () => {
     if (!initialized.capabilities.tools) throw Error('No tools');
     const listed = await rpc('tools/list');
     if (!listed.tools.some(tool => tool.name === 'publish_artifact')) throw Error('Publication missing');
+    if (!listed.tools.some(tool => tool.name === 'update_progress')) throw Error('Progress missing');
+    const progress = await rpc('tools/call', { name: 'get_progress', arguments: {} });
+    await rpc('tools/call', { name: 'update_progress', arguments: { revision: JSON.parse(progress.content[0].text).revision, body: 'Inspection started.', goals: [{ id: 'inspect', title: 'Inspect image', status: 'in_progress' }] } });
     const image = await rpc('tools/call', { name: 'read_artifact_image', arguments: { artifactId: ${JSON.stringify(image.id)} } });
     if (image.content[0].type !== 'image' || image.content[0].mimeType !== 'image/jpeg' || !image.content[0].data) throw Error('Native image content missing');
     const result = await rpc('tools/call', { name: 'publish_artifact', arguments: { title: 'Executor result', type: 'markdown', content: '# Live result' } });
@@ -316,7 +319,7 @@ for (const answer of ["Approved", "Rejected"]) {
         assert.throws(() => reopened.answerFeedback("task", request.id, answer), /no longer pending/);
       } finally { reopened.close(); }
       await service.drain();
-      assert.equal(resumed, true);
+      assert.equal(resumed, true, f.store.history().at(-1)?.summary ?? "No resumed result");
     } finally { f.close(); }
   });
 }
@@ -440,7 +443,7 @@ test("questionnaire feedback preserves hints and validates all answers before re
       assert.throws(() => reopened.answerFeedback("task", request.id, '["Remote", "No"]'), /no longer pending/);
     } finally { reopened.close(); }
     await service.drain();
-    assert.equal(resumed, true);
+    assert.equal(resumed, true, f.store.history().at(-1)?.summary ?? "No resumed result");
   } finally { f.close(); }
 });
 
@@ -514,5 +517,27 @@ test("task generation publishes an image with run provenance through the live to
     }).drain();
     assert.equal(f.store.history()[0].status, "Complete");
     assert.equal(f.store.list()[0].comments![0].artifacts?.length, 1);
+  } finally { f.close(); }
+});
+
+test("agents save progress through MCP and reject stale updates without losing completed goals", async () => {
+  const f = fixture();
+  try {
+    await new ExecutionService(f.store, async ({ artifacts }) => {
+      assert.ok(artifacts);
+      const initial = await rpc(artifacts, "get_progress");
+      assert.equal(initial.revision, 0);
+      const saved = await rpc(artifacts, "update_progress", { revision: 0, body: "Inspection passed.", goals: [{ id: "inspect", title: "Inspect files", status: "complete" }], nextAction: "Apply the repair." });
+      assert.equal(saved.revision, 1);
+      await assert.rejects(rpc(artifacts, "update_progress", { revision: 0, body: "Stale text" }), /revision: 1/);
+      await assert.rejects(rpc(artifacts, "update_progress", { revision: 1, runId: "another", body: "Wrong run" }), /Invalid argument/);
+      await assert.rejects(rpc(artifacts, "update_progress", { revision: 1, goals: [{ id: "bad", title: "Bad", status: "invented" }] }), /valid goals/);
+      assert.equal((await rpc(artifacts, "get_progress")).goals[0].status, "complete");
+      assert.equal(f.store.list()[0].comments![0].body, "Inspection passed.");
+      throw new Error("Executor disconnected");
+    }).drain();
+    assert.equal(f.store.history()[0].status, "Failed");
+    assert.equal(f.store.list()[0].comments!.length, 1);
+    assert.equal(f.store.list()[0].comments![0].body, "Inspection passed.");
   } finally { f.close(); }
 });
