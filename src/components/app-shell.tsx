@@ -14,6 +14,7 @@ import { ServerNotifications } from "@/components/server-notifications";
 
 import { TrackedCredits } from "./tracked-credits";
 import { ThemeSwitcher } from "@/components/theme-switcher";
+import { BrandLogo } from "@/components/ui/brand-logo";
 
 export function AppShell({
   children,
@@ -44,10 +45,8 @@ export function AppShell({
           className={`transition-[transform,opacity] duration-250 ease-in-out motion-reduce:transition-none ${sidebarOpen ? "translate-x-0 opacity-100" : "-translate-x-4 opacity-0"}`}
         >
           <div className="flex h-14 items-center justify-center border-b px-4 md:justify-start">
-            <span className="font-semibold md:hidden" aria-label="Todai">
-              T
-            </span>
-            <span className="hidden font-semibold md:inline">Todai</span>
+            <BrandLogo variant="symbol" className="md:hidden" />
+            <BrandLogo className="hidden md:block" />
           </div>
           <WorkspaceSwitcher />
           <nav className="p-3" aria-label="Main navigation">

@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { CreateWorkspace } from "./create-workspace";
 import { WorkspaceArchive } from "./workspace-archive";
+import { BrandLogo } from "@/components/ui/brand-logo";
 
 export function GetStarted() {
   const [busy, setBusy] = useState(false);
@@ -13,7 +14,7 @@ export function GetStarted() {
     <Dialog open>
       <DialogContent size="wide" showCloseButton={false} closeDisabled>
         <div className="space-y-2 pt-2 text-center">
-          <p className="text-3xl font-semibold tracking-tight">Todai</p>
+          <BrandLogo size="large" className="mx-auto" />
           <DialogTitle className="text-center text-xl font-medium text-foreground">Get Started</DialogTitle>
           <DialogDescription className="sr-only">Create your workspace, customize its columns, and choose optional agents.</DialogDescription>
         </div>
