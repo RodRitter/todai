@@ -10,10 +10,16 @@ import { agentPrompt } from "./agent-prompt.ts";
 export function createCodexRunner(executable = "codex"): Runner {
   return async (request) => {
     const { run, workspace, onStart, signal } = request;
+    const input = agentPrompt(request);
+    // Leave room below the CLI's 1,048,576-character turn input limit.
+    // Never cut instructions, Human feedback, or progress to fit the request.
+    if (input.length > 1_000_000) {
+      throw new Error(`Codex input is too large (${input.length} characters; Todai limit: 1000000). Recovery logs are already limited. Reduce task or chat context, or move long reference text into artifacts. Instructions, feedback, and saved progress were not truncated.`);
+    }
     const directory = await mkdtemp(join(tmpdir(), "todai-handover-"));
     const output = join(directory, "handover.txt");
     try {
-      await runCli({ executable, label: "Codex CLI", cwd: workspace, stopChildren: Boolean(request.task.worktree), onStart, signal, input: agentPrompt(request), timeout: run.kind === "intent" ? 60000 : run.kind === "memory" ? 300000 : 0,
+      await runCli({ executable, label: "Codex CLI", cwd: workspace, stopChildren: Boolean(request.task.worktree), onStart, signal, input, timeout: run.kind === "intent" ? 60000 : run.kind === "memory" ? 300000 : 0,
         onStdoutLine: (line) => {
           let event;
           try { event = JSON.parse(line); } catch { return; }

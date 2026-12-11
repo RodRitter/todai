@@ -248,3 +248,40 @@ process.stdin.on('end', () => {
     assert.doesNotMatch(prompt, /automatically posted as a comment/);
   } finally { rmSync(directory, { recursive: true, force: true }); }
 });
+
+test("Codex recovery stays below the input limit with large execution logs", async () => {
+  const directory = mkdtempSync(join(tmpdir(), "todai-codex-long-"));
+  const executable = join(directory, "fake-codex");
+  writeFileSync(executable, `#!${process.execPath}
+const fs = require('node:fs');
+const args = process.argv.slice(2);
+let prompt = '';
+process.stdin.on('data', chunk => prompt += chunk);
+process.stdin.on('end', () => {
+  if (prompt.length > 1048576) { process.stderr.write('Input exceeds the maximum length of 1048576 characters'); process.exit(1); }
+  fs.writeFileSync('received.txt', prompt);
+  fs.writeFileSync(args[args.indexOf('--output-last-message') + 1], 'Recovered');
+});
+`, { mode: 0o755 });
+  try {
+    const input = request(directory);
+    input.recovery = { runId: "previous", status: "Failed", summary: "Check the last command", activity: Array.from({ length: 100 }, (_, i) => ({
+      id: String(i), title: `Command ${i}`, status: i === 99 ? "error" : "complete", detail: "log output\n".repeat(1200), createdAt: "", updatedAt: "",
+    })) };
+    assert.equal(await createCodexRunner(executable)(input), "Recovered");
+    const prompt = readFileSync(join(directory, "received.txt"), "utf8");
+    assert.ok(prompt.length < 200_000);
+    assert.match(prompt, /Command 99/);
+    assert.match(prompt, /Check the last command/);
+    assert.match(prompt, /omitted/);
+    assert.equal(input.recovery.activity.length, 100);
+    assert.equal(input.recovery.activity[0].detail?.length, 13200);
+  } finally { rmSync(directory, { recursive: true, force: true }); }
+});
+
+test("oversized protected context fails before Codex starts", async () => {
+  const input = request(tmpdir());
+  input.task.description = "Do not remove this instruction. ".repeat(40_000);
+  input.onStart = () => assert.fail("Codex must not start");
+  await assert.rejects(createCodexRunner("missing-executable")(input), /Codex input is too large.*Instructions, feedback, and saved progress were not truncated/);
+});

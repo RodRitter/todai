@@ -142,5 +142,14 @@ The agent must inspect workspace changes and verify uncertain results before rep
 Recovery retains previous attempts and uses current agent permissions. It does not restore the executor's conversation session.
 Failed reply runs pause the remaining reply sequence until recovery completes.
 
+Recovery prompts include the last 40 activity steps and up to 10 recent failed or interrupted steps.
+Long titles and output use marked excerpts. The stored activity remains complete.
+Saved progress and the previous summary remain unchanged. Omitted activity does not establish success or approval.
+Codex task runs check input size before launch. If protected context still exceeds 1,000,000 characters, the run reports a size error.
+Move long reference text into artifacts to reduce input. Do not remove instructions or approval records to fit the limit.
+
 Each agent comment shows one execution trace and its goals checklist. Recovery updates that same comment.
 Keep completed execution details collapsed. Do not add a separate Run history section to task activity.
+Trace bodies scroll within 24rem or half the viewport height, whichever is smaller.
+Completed activity traces initially show the latest 100 steps. The earlier-steps control adds up to 100 steps per selection.
+Live activity traces show the latest five steps. Opening a trace for the first time mounts its content.

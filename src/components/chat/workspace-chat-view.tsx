@@ -17,7 +17,7 @@ import { ModelSelection } from "@/components/ui/model-selection";
 import { Dialog, DialogContent, DialogTitle, DialogHeader, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { DeleteConfirmation } from "@/components/ui/delete-confirmation";
 import { MessageScrollerProvider, MessageScroller, MessageScrollerViewport, MessageScrollerContent, MessageScrollerItem, MessageScrollerButton } from "@/components/ui/message-scroller";
-import { Trace, TraceCollapsible, TraceCollapsibleTrigger, TraceLine, TraceTitle, TraceIcon, TraceCollapsibleContent, TraceOutput, runningTraceStepLimit } from "@/components/ui/trace";
+import { Trace, TraceCollapsible, TraceCollapsibleTrigger, TraceLine, TraceTitle, TraceIcon, TraceCollapsibleContent, TraceOutput, TraceSteps } from "@/components/ui/trace";
 import { Markdown } from "@/components/ui/markdown";
 import { ConversationMessage } from "@/components/conversation/conversation-message";
 import { PromptSend } from "@/components/ui/prompt-send";
@@ -56,17 +56,15 @@ function ToolActivity({ activity }: { activity: WorkspaceChatActivity }) {
 }
 function WorkspaceToolTrace({ activities, running }: { activities: WorkspaceChatActivity[]; running: boolean }) {
   const [open, setOpen] = useState<boolean>();
-  const hiddenCount = running ? Math.max(0, activities.length - runningTraceStepLimit) : 0;
   const status = running ? "running" : "complete";
   return <Trace><TraceCollapsible open={open ?? running} onOpenChange={setOpen} scrollBehavior={running ? "follow-expansion" : "preserve"}>
     <TraceCollapsibleTrigger><TraceLine status={status}>
       <TraceIcon motion={status === "running" ? "spin" : "none"}>{running ? <LoaderCircle /> : <Check />}</TraceIcon>
       <TraceTitle>{running ? "Working" : "Completed"} · {activities.length} {activities.length === 1 ? "step" : "steps"}</TraceTitle>
     </TraceLine></TraceCollapsibleTrigger>
-    <TraceCollapsibleContent keepMounted><Trace role="list" aria-label="Agent activity">
-      {hiddenCount > 0 && <TraceLine role="listitem" status="pending"><TraceTitle>{hiddenCount}+ more</TraceTitle></TraceLine>}
-      {activities.slice(hiddenCount).map(activity => <div role="listitem" key={activity.id}><ToolActivity activity={activity} /></div>)}
-    </Trace></TraceCollapsibleContent>
+    <TraceCollapsibleContent keepMounted><TraceSteps items={activities} running={running}>
+      {activity => <div role="listitem" key={activity.id}><ToolActivity activity={activity} /></div>}
+    </TraceSteps></TraceCollapsibleContent>
   </TraceCollapsible></Trace>;
 }
 function ReplyFooter({ body, model, effort }: { body: string; model?: string; effort?: string }) {

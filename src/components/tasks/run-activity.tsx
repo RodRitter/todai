@@ -5,7 +5,7 @@ import { CircleCheck, CircleX, Clock, List, LoaderCircle } from "lucide-react";
 import type { RunActivity as Activity } from "@/domain/execution";
 import { runDuration } from "@/domain/run-duration";
 import { activityLabel } from "@/domain/activity-summary";
-import { Trace, TraceCollapsible, TraceCollapsibleContent, TraceCollapsibleTrigger, TraceIcon, TraceLine, TraceTitle, TraceCode, TraceDuration, runningTraceStepLimit } from "@/components/ui/trace";
+import { Trace, TraceCollapsible, TraceCollapsibleContent, TraceCollapsibleTrigger, TraceIcon, TraceLine, TraceTitle, TraceCode, TraceDuration, TraceSteps } from "@/components/ui/trace";
 
 export function RunActivity({ activity, running, agentName, queued = false, startedAt, finishedAt, active = true, outcome, variant = "default" }: { variant?: "default" | "compact"; outcome?: "Failed" | "Interrupted" | "Stopped" | "Waiting"; activity: Activity[]; running: boolean; agentName?: string; queued?: boolean; startedAt?: string | null; finishedAt?: string | null; active?: boolean }) {
   const [open, setOpen] = useState(false);
@@ -31,12 +31,9 @@ export function RunActivity({ activity, running, agentName, queued = false, star
 }
 
 function ActivitySteps({ activity, running }: { activity: Activity[]; running: boolean }) {
-  const hiddenCount = running ? Math.max(0, activity.length - runningTraceStepLimit) : 0;
-  const visibleActivity = activity.slice(hiddenCount);
   return (
-        <Trace role="list" aria-label="Agent activity">
-          {hiddenCount > 0 && <TraceLine role="listitem" status="pending"><TraceTitle>{hiddenCount}+ more</TraceTitle></TraceLine>}
-          {visibleActivity.map(step => {
+        <TraceSteps items={activity} running={running}>
+          {step => {
             const label = activityLabel(step);
             const StepIcon = step.status === "running" ? LoaderCircle : step.status === "error" ? CircleX : step.status === "interrupted" ? Clock : CircleCheck;
             return <TraceLine role="listitem" key={step.id} status={step.status === "interrupted" ? "pending" : step.status}>
@@ -45,9 +42,8 @@ function ActivitySteps({ activity, running }: { activity: Activity[]; running: b
                 {index > 0 && ", "}<TraceCode>{name}</TraceCode>
               </Fragment>)}{label.after}</TraceTitle>
             </TraceLine>;
-          })}
-          {!activity.length && <TraceLine status="pending"><TraceTitle>{running ? "Waiting for activity…" : "No steps were recorded."}</TraceTitle></TraceLine>}
-        </Trace>
+          }}
+        </TraceSteps>
   );
 }
 

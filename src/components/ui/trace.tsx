@@ -11,6 +11,7 @@ import {
 import { ChevronRight } from "lucide-react"
 import { ScrollArea } from "./scroll-area"
 import { formatRunDuration } from "@/domain/run-duration"
+import { Button } from "./button"
 
 export const runningTraceStepLimit = 5;
 
@@ -139,17 +140,34 @@ function TraceCollapsibleContent({
       className="min-w-0"
       {...props}
     >
-      <div
-        data-slot="trace-collapsible-content-inner"
-        className={cn(
-          "mt-2 mb-1 ml-[calc(--spacing(2)-1px)] min-w-0 border-l pr-1 pl-4 leading-relaxed wrap-break-word text-muted-foreground",
-          className
-        )}
-      >
-        {children}
-      </div>
+      <ScrollArea className="max-h-[min(24rem,50svh)]" scrollbarGutter="stable" viewportProps={{ tabIndex: 0, "aria-label": "Trace details" }}>
+        <div
+          data-slot="trace-collapsible-content-inner"
+          className={cn(
+            "mt-2 mb-1 ml-[calc(--spacing(2)-1px)] min-w-0 border-l pr-1 pl-4 leading-relaxed wrap-break-word text-muted-foreground",
+            className
+          )}
+        >
+          {children}
+        </div>
+      </ScrollArea>
     </CollapsibleContent>
   )
+}
+
+// Render recent steps first. Older steps remain available without mounting an
+// entire long run on the first expansion. Visited nested traces retain state.
+export function TraceSteps<T>({ items, running, children }: { items: T[]; running: boolean; children: (item: T) => React.ReactNode }) {
+  const [limit, setLimit] = React.useState(100);
+  const hiddenCount = Math.max(0, items.length - (running ? runningTraceStepLimit : limit));
+  return <Trace role="list" aria-label="Agent activity">
+    {hiddenCount > 0 && <div role="listitem">{running
+      ? <TraceLine status="pending"><TraceTitle>{hiddenCount}+ more</TraceTitle></TraceLine>
+      : <Button variant="ghost" size="xs" onClick={() => setLimit(value => value + 100)}>Show {Math.min(100, hiddenCount)} earlier steps ({hiddenCount} hidden)</Button>
+    }</div>}
+    {items.slice(hiddenCount).map(children)}
+    {!items.length && <TraceLine status="pending"><TraceTitle>{running ? "Waiting for activity…" : "No steps were recorded."}</TraceTitle></TraceLine>}
+  </Trace>;
 }
 
 export {
