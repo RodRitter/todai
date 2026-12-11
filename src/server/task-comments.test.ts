@@ -123,7 +123,7 @@ test("feedback pauses remaining replies and resumes the same chain across reopen
   const f = fixture(async ({ run, task }) => {
     if (run.kind === "intent") return '["refiner","reviewer"]';
     calls.push(run.profile.name);
-    if (run.profile.id === "refiner" && !task.comments?.some((comment) => comment.body === "Yes"))
+    if (run.profile.id === "refiner" && !task.comments?.some((comment) => comment.body.endsWith("\n\nYes")))
       return '{"type":"feedback_request","question":"Proceed?","recommendation":"Yes."}';
     return "Done";
   });
@@ -334,7 +334,7 @@ test("feedback requested from a reply stays nested and resumes after its answer"
     const feedback = f.store.list()[0].comments!.find((comment) => comment.feedbackStatus === "pending")!;
     assert.equal(feedback.parentCommentId, triggeringReply.id);
     f.store.answerFeedback("task", feedback.id, "Approved");
-    const answer = f.store.list()[0].comments!.find((comment) => comment.body === "Approved")!;
+    const answer = f.store.list()[0].comments!.find((comment) => comment.body.endsWith("\n\nApproved"))!;
     assert.equal(answer.parentCommentId, feedback.id);
     await f.service.drain();
     assert.equal(f.store.list()[0].agentStatus, "Complete");

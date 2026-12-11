@@ -74,16 +74,19 @@ test("feedback preserves the progress comment and checklist across its answer", 
     const commentId = f.store.getProgress(run.id).commentId;
     f.store.finishRun(run.id, "Waiting", "Apply the repair?", "Apply it.", undefined, [], "approval");
     const feedback = f.store.list()[0].comments!.find(comment => comment.feedbackStatus === "pending")!;
-    assert.notEqual(feedback.id, commentId);
+    assert.equal(feedback.id, commentId);
+    assert.equal(f.store.list()[0].comments!.length, 1);
     f.store.answerFeedback("task", feedback.id, "Approved");
     const next = f.store.claimRun()!;
     assert.equal(f.store.getProgress(next.id).commentId, commentId);
     assert.equal(f.store.getProgress(next.id).goals[0].status, "complete");
     f.store.finishRun(next.id, "Complete", "Repair passed.");
     const comments = f.store.list()[0].comments!;
-    assert.equal(comments.length, 3);
+    assert.equal(comments.length, 2);
     assert.equal(comments.find(comment => comment.id === commentId)!.body, "Repair passed.");
-    assert.equal(comments.find(comment => comment.id === feedback.id)!.body, "Apply the repair?");
+    assert.equal(comments.find(comment => comment.id === commentId)!.feedbackStatus, null);
+    assert.equal(comments[1].body, "> Apply the repair?\n> \n> Apply it.\n\nApproved");
+    assert.equal(comments[1].parentCommentId, commentId);
   } finally { f.close(); }
 });
 
@@ -185,5 +188,34 @@ test("queued recovery applies permission changes before the attempt starts", () 
     assert.equal(resumed.profile.permissions, "read-only");
     assert.equal(resumed.profile.requireApprovalBeforeEdits, true);
     assert.equal(f.store.history().at(-1)!.profile.permissions, "read-only");
+  } finally { f.close(); }
+});
+
+test("repeated feedback keeps questions with their answers in one progress thread", () => {
+  const f = fixture();
+  try {
+    const first = f.store.claimRun()!;
+    f.store.finishRun(first.id, "Waiting", "Apply the repair?", "Apply it.", undefined, [], "approval");
+    const original = f.store.list()[0].comments![0];
+    f.store.answerFeedback("task", original.id, "Rejected");
+    const next = f.store.claimRun()!;
+    f.store.updateProgress(next.id, { revision: f.store.getProgress(next.id).revision, body: "The proposal was rejected." });
+    assert.equal(f.store.list()[0].comments![0].feedbackStatus, null);
+    f.store.finishRun(next.id, "Waiting", "Set the scope.", "Keep it small.", undefined, [], "questionnaire", [
+      { question: "Which **files**?\n\n- UI\n- Server" }, { question: "Which tests?", recommendation: "Run unit tests." },
+    ]);
+    assert.throws(() => f.store.answerFeedback("task", original.id, '["UI", ""]'), /Answer each question/);
+    f.store.answerFeedback("task", original.id, '["UI", "Unit tests"]');
+    const final = f.store.claimRun()!;
+    f.store.finishRun(final.id, "Complete", "Work complete.");
+    const comments = f.store.list()[0].comments!;
+    assert.equal(comments.length, 3);
+    assert.equal(comments[0].id, original.id);
+    assert.equal(comments[0].createdAt, original.createdAt);
+    assert.equal(comments[0].recommendation, null);
+    assert.equal(comments[0].questions, undefined);
+    assert.equal(comments[1].body, "> Apply the repair?\n> \n> Apply it.\n\nRejected");
+    assert.equal(comments[2].body, "> Which **files**?\n> \n> - UI\n> - Server\n\nUI\n\n> Which tests?\n> \n> Run unit tests.\n\nUnit tests");
+    assert.ok(comments.slice(1).every(comment => comment.parentCommentId === original.id));
   } finally { f.close(); }
 });

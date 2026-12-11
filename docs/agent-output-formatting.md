@@ -130,7 +130,7 @@ Supply the current `revision`. If the revision changed, read progress again befo
 
 The `body` field replaces the same progress comment. The final response replaces that comment with the result.
 Comment updates preserve replies and the original creation time. Failed runs preserve the latest saved text.
-Feedback requests remain separate comments with their own answers and approval rules.
+Feedback requests replace the active progress comment. Answers remain in its reply thread and preserve the questions and recommendations as gray Markdown quotes. Each answer appears below its question. Later progress updates replace the request and preserve its replies and approval record.
 
 Use stable goal IDs and these states: `pending`, `in_progress`, `complete`, and `blocked`.
 Update each goal when its verified result changes. Record facts, checks, blockers, and next actions. Do not record private reasoning.

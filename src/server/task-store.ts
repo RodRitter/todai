@@ -1124,7 +1124,7 @@ export class TaskStore {
     const existing = commentId && this.db.prepare("SELECT id FROM comments WHERE id = ? AND taskId = ? AND workspaceId = workspace_id()").get(commentId, run.taskId);
     if (existing) {
       const references = artifactMentions(body);
-      this.db.prepare("UPDATE comments SET body = ?, updatedAt = ?, runId = ? WHERE id = ? AND workspaceId = workspace_id()")
+      this.db.prepare("UPDATE comments SET body = ?, updatedAt = ?, runId = ?, recommendation = NULL, responseType = NULL, questions = NULL, feedbackStatus = NULL WHERE id = ? AND workspaceId = workspace_id()")
         .run(body, new Date().toISOString(), run.id, commentId!);
       this.db.prepare("DELETE FROM comment_artifacts WHERE commentId = ?").run(commentId!);
       this.attachCommentArtifacts(commentId!, references);
@@ -1352,8 +1352,13 @@ export class TaskStore {
         .run(status, run.taskId, status, run.taskId, status, run.taskId);
       // A stop notice is execution history, not an agent handover or evidence of saved work.
       const progress = this.getProgress(runId);
-      if ((!run.kind || run.kind === "reply") && status === "Complete" && progress.commentId) {
+      if ((!run.kind || run.kind === "reply") && (status === "Complete" || status === "Waiting") && progress.commentId) {
         progress.commentId = this.saveProgressComment(run, progress.commentId, summary);
+        if (status === "Waiting") {
+          this.db.prepare("UPDATE comments SET recommendation = ?, responseType = ?, questions = ?, feedbackStatus = 'pending' WHERE id = ? AND workspaceId = workspace_id()")
+            .run(recommendation ?? null, responseType ?? null, questions ? JSON.stringify(questions) : null, progress.commentId);
+          this.attachCommentArtifacts(progress.commentId, artifactMentions(questions?.map(item => `${item.question}\n\n${item.recommendation ?? ""}`).join("\n\n") ?? ""));
+        }
         progress.body = summary;
         progress.updatedAt = finishedAt;
         progress.revision++;
@@ -1377,7 +1382,7 @@ export class TaskStore {
           ...(status === "Waiting" ? { recommendation, responseType, questions, feedbackStatus: "pending" } : {}),
         });
         if (status === "Complete" || status === "Waiting") this.attachCommentArtifacts(commentId, artifacts);
-        if ((!run.kind || run.kind === "reply") && status === "Complete") {
+        if ((!run.kind || run.kind === "reply") && (status === "Complete" || status === "Waiting")) {
           writeProgress(this.db, runId, { ...progress, commentId, body: summary, revision: progress.revision + 1, updatedAt: finishedAt });
         }
       }
@@ -1422,14 +1427,17 @@ export class TaskStore {
         throw new FeedbackValidationError("This feedback request is no longer pending. Reload the task.");
       if (request.responseType === "approval" && !["Approved", "Rejected"].includes(answerBody.trim()))
         throw new FeedbackValidationError("Select Approve or Reject.");
+      const quote = (text: string) => text.split("\n").map(line => `> ${line}`).join("\n");
+      const pair = (question: string, answer: string, recommendation?: string) =>
+        `${quote([question, recommendation].filter(Boolean).join("\n\n"))}\n\n${answer.trim()}`;
       if (request.responseType === "questionnaire") {
         let answers: unknown;
         try { answers = JSON.parse(answerBody); } catch { /* Report the same validation error for malformed answers. */ }
         if (!request.questions || !Array.isArray(answers) || answers.length !== request.questions.length ||
             !answers.every((answer: unknown) => typeof answer === "string" && answer.trim()))
           throw new FeedbackValidationError("Answer each question before submitting feedback.");
-        answerBody = request.questions.map((question, index) => `### Question ${index + 1}\n\n${question.question}\n\n**Answer**\n\n${answers[index].trim()}`).join("\n\n");
-      }
+        answerBody = request.questions.map((question, index) => pair(question.question, answers[index], question.recommendation)).join("\n\n");
+      } else answerBody = pair(request.body, answerBody, request.recommendation ?? undefined);
       this.db.prepare("UPDATE comments SET feedbackStatus = 'answered' WHERE comments.workspaceId = workspace_id() AND id = ?").run(commentId);
       this.addComment({ id: randomUUID(), taskId, body: answerBody.trim(), createdAt: new Date().toISOString(), authorName: this.getUserName() || "Human", authorRole: "human", runId: run.id, parentCommentId: request.id });
       const continuationId = randomUUID();

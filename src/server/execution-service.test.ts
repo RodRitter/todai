@@ -621,7 +621,7 @@ test("feedback persists, releases the queue, and resumes the same agent with Hum
     if (task.id === "other") return "Other work done";
     const reply = task.comments?.find((comment) => comment.authorName === "Human");
     if (reply) {
-      assert.equal(reply.body, "Use the recommended approach");
+      assert.equal(reply.body, "> Which approach?\n> \n> Use the simpler approach.\n\nUse the recommended approach");
       assert.equal(run.profile.model, "test-model");
       resumed = true;
       return "Completed with feedback";

@@ -296,7 +296,7 @@ for (const answer of ["Approved", "Rejected"]) {
       const service = new ExecutionService(f.store, async ({ artifacts, task }) => {
         const reply = task.comments?.find((comment) => comment.authorRole === "human");
         if (reply) {
-          assert.equal(reply.body, answer);
+          assert.equal(reply.body, `> Approve the change?\n> \n> Approve the change to fix the error.\n\n${answer}`);
           resumed = true;
           return "Decision received.";
         }
@@ -336,7 +336,7 @@ test("MCP text feedback accepts a written answer", async () => {
     assert.equal(request.responseType, "text");
     const task = f.store.answerFeedback("task", request.id, "Use report.md");
     assert.equal(task.agentStatus, "Queued");
-    assert.ok(task.comments?.some((comment) => comment.body === "Use report.md"));
+    assert.ok(task.comments?.some((comment) => comment.body === "> Which file?\n> \n> Use the newest file.\n\nUse report.md"));
   } finally { f.close(); }
 });
 

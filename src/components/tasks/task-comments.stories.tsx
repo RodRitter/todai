@@ -1582,3 +1582,22 @@ export const RecoveryFirstUpdateRetainsFocus: Story = {
     await expect(goals).toHaveFocus();
   },
 };
+
+export const FeedbackInProgressComment: Story = {
+  args: {
+    comments: [
+      { ...request, body: "The archive filter is ready.", recommendation: undefined, feedbackStatus: undefined, runId: "continued-run" },
+      { id: "saved-answer", taskId: "task", parentCommentId: request.id, runId: "run", authorName: "Human", authorRole: "human",
+        body: "> Should archived tasks remain visible on the board?\n> \n> Hide archived tasks by default and offer a filter to show them.\n\nYes, use the filter.",
+        createdAt: "2026-11-17T10:01:00Z" },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const question = canvas.getByText(request.body);
+    await expect(question.closest("blockquote")).not.toBeNull();
+    await expect(canvas.getByText("Yes, use the filter.")).toBeVisible();
+    await expect(canvas.getByRole("list", { name: "Activity, oldest first" }).children).toHaveLength(1);
+  },
+};
+export const FeedbackInProgressCommentDark: Story = { ...FeedbackInProgressComment, globals: { theme: "dark" } };
