@@ -2,7 +2,7 @@ import { readProgress, writeProgress, parseProgressUpdate } from "./run-progress
 import { previewCleanup, executeCleanup } from "./workspace-cleanup.ts";
 import type { CleanupConfirmation } from "../domain/workspace-cleanup.ts";
 import { exportMemory, importMemory } from "./memory-transfer.ts";
-import { worktreeMergeOptions, mergeTaskWorktree, discardWorktree, closeWorktree, openWorktree, planWorktree, validateBranchName, worktreeHead } from "./task-worktree.ts";
+import { worktreeMergeOptions, mergeTaskWorktree, discardWorktree, closeWorktree, openWorktree, readWorktree, planWorktree, validateBranchName, worktreeHead } from "./task-worktree.ts";
 import type { TaskWorktree } from "../domain/task.ts";
 import { searchMemoryEntries, readMemoryEntries, memoryContext, memoryHistory, prepareMemoryChanges, applyMemoryChanges, memoryDocument } from "./memory-entries.ts";
 import { readMemory, readMemorySnapshot, memoryProfile } from "./workspace-memory.ts";
@@ -749,13 +749,23 @@ export class TaskStore {
       .run(JSON.stringify(record), taskId);
   }
 
+  taskReadWorkspace(taskId: string, workspace: string): string {
+    if (!this.getWorktreesEnabled()) return workspace;
+    const record = this.readTask(taskId)?.worktree;
+    if (!record || record.mergedInto || !existsSync(record.path)) return workspace;
+    if (realpathSync(workspace) !== realpathSync(resolve(record.repository, record.subdirectory)))
+      throw new Error("The workspace directory changed. Restore the original workspace directory before continuing this task.");
+    return readWorktree(record);
+  }
+
   taskWorkspace(taskId: string, workspace: string, onActivity?: (activity: RunActivityUpdate) => void): string {
     const task = this.readTask(taskId);
     if (!task) throw new Error("This task no longer exists.");
     if (task.status === this.completionColumn(task.boardId))
       throw new Error("Reopen the task before running an agent with code access.");
     if (!this.getWorktreesEnabled()) return workspace;
-    const record = task.worktree ?? planWorktree(workspace, task, `${this.databasePath}:${this.workspaceId}:${task.id}`);
+    const record = (task.worktree?.mergedInto ? undefined : task.worktree)
+      ?? planWorktree(workspace, task, `${this.databasePath}:${this.workspaceId}:${task.id}`);
     if (!record) return workspace;
     if (realpathSync(workspace) !== realpathSync(resolve(record.repository, record.subdirectory)))
       throw new Error("The workspace directory changed. Restore the original workspace directory before continuing this task.");
@@ -951,7 +961,9 @@ export class TaskStore {
     if (!run.kind && !this.listColumnAgents(task.boardId).some(assignment => assignment.column === run.column && assignment.agentId === run.profile.id))
       return "The column agent changed. Start a new run.";
     if (run.kind === "reply" && !task.comments?.some(comment => comment.id === run.commentId)) return "The reply target no longer exists.";
-    if (task.worktree && task.worktree.status !== "active") return "The task worktree is no longer active. Start a new run.";
+    if (task.worktree && task.worktree.status !== "active"
+      && (!run.executionWorkspace || realpathSync(run.executionWorkspace) !== realpathSync(run.workspacePath)))
+      return "The task worktree is no longer active. Start a new run.";
     if (this.db.prepare("SELECT id FROM chat_sessions WHERE taskId = ? AND lease > ?").get(task.id, new Date().toISOString()))
       return "Wait for the chat response before resuming.";
   }
@@ -960,7 +972,7 @@ export class TaskStore {
     if (run.worktreeMode && run.worktreeMode !== (this.getWorktreesEnabled() ? "enabled" : "disabled"))
       return "The worktree setting changed. Restore it before resuming.";
     if (run.executionWorkspace) {
-      const expected = this.getWorktreesEnabled() && task.worktree
+      const expected = this.getWorktreesEnabled() && task.worktree && !task.worktree.mergedInto && existsSync(task.worktree.path)
         ? resolve(task.worktree.path, task.worktree.subdirectory) : run.workspacePath;
       if (!existsSync(run.executionWorkspace) || !existsSync(expected) || realpathSync(expected) !== realpathSync(run.executionWorkspace))
         return "The execution workspace changed. Restore it before resuming.";
@@ -983,10 +995,14 @@ export class TaskStore {
     if (reason) throw new RunValidationError(reason);
   }
 
-  recordExecutionWorkspace(runId: string, workspace: string) {
+  recordExecutionWorkspace(runId: string, workspace: string, codeWorkspacePrepared = false) {
     this.assertOwnership("runs", runId);
     const run = this.history().find(item => item.id === runId)!;
-    if (run.resumedFromRunId && run.executionWorkspace && realpathSync(workspace) !== realpathSync(run.executionWorkspace))
+    const task = this.readTask(run.taskId);
+    const prepared = codeWorkspacePrepared && task?.worktree?.status === "active" && !task.worktree.mergedInto
+      && realpathSync(workspace) === realpathSync(resolve(task.worktree.path, task.worktree.subdirectory))
+      && run.executionWorkspace && realpathSync(run.executionWorkspace) === realpathSync(run.workspacePath);
+    if (run.resumedFromRunId && run.executionWorkspace && !prepared && realpathSync(workspace) !== realpathSync(run.executionWorkspace))
       throw new RunValidationError("The execution workspace changed. Restore it before resuming.");
     this.db.prepare("UPDATE runs SET executionWorkspace = ?, worktreeMode = ? WHERE id = ? AND workspaceId = workspace_id() AND status = 'Running'")
       .run(workspace, this.getWorktreesEnabled() ? "enabled" : "disabled", runId);

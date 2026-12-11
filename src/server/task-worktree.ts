@@ -90,6 +90,10 @@ export function openWorktree(record: TaskWorktree): string {
     if (branchExists) git(record.repository, "worktree", "add", record.path, record.branch);
     else git(record.repository, "worktree", "add", "-b", record.branch, record.path, record.baseCommit);
   }
+  return readWorktree(record);
+}
+
+export function readWorktree(record: TaskWorktree): string {
   verifyWorktree(record);
   return resolve(record.path, record.subdirectory);
 }

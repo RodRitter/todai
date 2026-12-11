@@ -51,7 +51,7 @@ export function TaskBranch({ worktree, onCleanup, mergeActions, disabled = false
           <Copy aria-hidden="true" />Copy worktree path
         </DropdownMenuItem>
         <DropdownMenuItem asChild disabled={worktree.status !== "active"}>
-          <a href={worktree.status === "active" ? `vscode://file/${worktree.path.split("/").map(encodeURIComponent).join("/").replace(/^\//, "")}/` : undefined}>
+          <a href={worktree.status === "active" ? `vscode://file/${worktree.path.split("/").map(encodeURIComponent).join("/").replace(/^\//, "")}/?windowId=_blank` : undefined}>
             <VSCodeIcon aria-hidden="true" />Open worktree in VS Code
           </a>
         </DropdownMenuItem>

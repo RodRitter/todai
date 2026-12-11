@@ -1,3 +1,4 @@
+import { codeWorkspace } from "./code-workspace.ts";
 import { ArtifactStore } from "./artifact-store.ts";
 import { attachmentContext } from "./artifact-content.ts";
 import { runWithUsage } from "./usage-store.ts";
@@ -28,7 +29,8 @@ export async function sendChat(tasks: TaskStore, chats: ChatStore, taskId: strin
     const signal = AbortSignal.timeout(300000);
     const runAgent = async (profile: AgentProfile, classify = false) => {
       const toolsEnabled = profile === generic && task.status !== tasks.completionColumn(task.boardId);
-      const agentWorkspace = toolsEnabled ? tasks.taskWorkspace(task.id, workspace) : workspace;
+      const agentWorkspace = tasks.taskReadWorkspace(task.id, workspace);
+      const code = codeWorkspace(tasks, task.id, workspace);
       const request: RunRequest = {
         run: { id: randomUUID(), workspaceId: tasks.workspaceId, workspacePath: workspace, taskId,
           column: task.status, ...(classify ? { kind: "intent" as const } : {}), profile: toolsEnabled ? profile : { ...profile, permissions: profile.tool === "codex" ? "read-only" : "dontAsk" },
@@ -41,13 +43,13 @@ export async function sendChat(tasks: TaskStore, chats: ChatStore, taskId: strin
       };
       const artifacts = toolsEnabled ? await openRunArtifacts(tasks, request.run, signal, {
         sessionId: session.id, lease, taskId, creator: profile.name,
-      }) : undefined;
+      }, undefined, code.request) : undefined;
       if (!toolsEnabled && !classify) {
         const library = new ArtifactStore(tasks.databasePath, tasks.workspaceId);
         try { request.attachments = await attachmentContext(library, library.forTask(taskId), undefined, signal); }
         finally { library.close(); }
       }
-      try { return await runWithUsage(tasks, runner, { ...request, artifacts: artifacts?.connection }); }
+      try { return await runWithUsage(tasks, next => toolsEnabled ? code.run(runner, next) : runner(next), { ...request, artifacts: artifacts?.connection }); }
       finally { artifacts?.close(); }
     };
     const classifier = { ...intentProfile(tasks.getDefaultExecutor()), instructions: [

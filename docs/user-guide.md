@@ -72,7 +72,11 @@ The target defaults to the workspace’s checked-out branch. You can select anot
 **Merge and clean up** commits task changes, switches the workspace to the target, and attempts the merge.
 After success, Todai removes the task worktree and source branch. Ignored files and caches are also removed.
 Commit or stash workspace changes first. If a conflict occurs, Todai attempts to abort the merge and keeps the task branch.
-A merged task cannot start new code work until you reset it. Archiving or resetting a task removes its worktree and local task branch, including uncommitted changes.
+After a merge, you can continue chat and agent work without resetting the task.
+Chat and activity initialization do not create worktrees. Agents first inspect files without code write access.
+When an agent needs authorized code changes, it requests a code workspace and continues there.
+After a merge, this worktree starts from the current workspace branch. Task history remains available.
+Archiving or resetting a task removes its worktree and local task branch, including uncommitted changes.
 If cleanup fails, the operation stops and preserves the task history. Correct the reported problem, then retry.
 
 Select **Open in VS Code** beside the task branch to open an active worktree. Use Source Control to inspect the changes.

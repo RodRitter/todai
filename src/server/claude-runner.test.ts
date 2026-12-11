@@ -110,6 +110,11 @@ process.stdin.on('end', () => {
       "Earlier handover",
     ])
       assert.ok(received.prompt.includes(context), context);
+    await createClaudeRunner(executable)({ ...request(directory), codeWorkspaceStage: "inspect",
+      run: { ...request(directory).run, profile: { ...request(directory).run.profile, permissions: "acceptEdits" } } });
+    const inspection = JSON.parse(readFileSync(join(directory, "received.json"), "utf8"));
+    assert.equal(inspection.args[inspection.args.indexOf("--permission-mode") + 1], "plan");
+    assert.match(inspection.prompt, /request_code_workspace/);
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }

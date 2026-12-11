@@ -35,11 +35,14 @@ const memoryTools: typeof tools = [
 ];
 
 // A short-lived, stateless Streamable HTTP MCP server. No caller controls ownership.
-export async function openRunArtifacts(store: TaskStore, run: AgentRun, signal: AbortSignal, chat?: ChatArtifactScope, generate: ImageGenerator = createImageGenerator(store)) {
+export async function openRunArtifacts(store: TaskStore, run: AgentRun, signal: AbortSignal, chat?: ChatArtifactScope, generate: ImageGenerator = createImageGenerator(store), requestCodeWorkspace?: (reason: string) => void) {
   const library = new ArtifactStore(store.databasePath, run.workspaceId, chat ? undefined : run.id, chat);
   const pending: ArtifactReference[] = [];
   let feedback: FeedbackRequest | undefined;
   const availableTools: typeof tools = run.kind === "memory" ? [...memoryTools, ...tools.filter((tool) => tool.name === "search_artifacts" || tool.name === "read_artifact" || tool.name === "read_artifact_text" || tool.name === "read_artifact_image")] : chat ? [...tools, ...memoryTools] : [...tools, ...memoryTools, ...progressTools, { name: "request_feedback", description: "Request Human feedback, then stop work and end your run. Use approval for Approve/Reject buttons or text for one open question. For multiple questions, use questionnaire and supply a questions array of objects with question and optional recommendation hint text in Markdown. Both question and recommendation must be nonempty Markdown. This does not grant approval.", properties: { question: string, recommendation: string, questions: { type: "array", items: { type: "object", properties: { question: string, recommendation: string }, required: ["question"] } }, responseType: { type: "string", enum: ["text", "approval", "questionnaire"] } }, required: ["question", "recommendation", "responseType"] }];
+  if (requestCodeWorkspace) availableTools.push({ name: "request_code_workspace",
+    description: "Request a writable code workspace only when code changes are needed. Supply the required changes. Then end this response with an implementation handover. Todai resumes the agent in the prepared workspace. Do not edit code before the next phase. This does not grant Human approval.",
+    properties: { reason: string }, required: ["reason"] });
   const token = randomBytes(32).toString("hex");
   let closed = false;
   function assertActive() {
@@ -59,6 +62,9 @@ export async function openRunArtifacts(store: TaskStore, run: AgentRun, signal: 
     if (feedback) throw new Error("Feedback is already requested. Stop work and end your run.");
     const artifactId = args.artifactId as string;
     switch (name) {
+      case "request_code_workspace":
+        requestCodeWorkspace!(args.reason as string);
+        return { requested: true, message: "End this response with the implementation context. Todai will resume you in the code workspace." };
       case "get_progress": return store.getProgress(run.id);
       case "update_progress": return store.updateProgress(run.id, args);
       case "search_memory": {

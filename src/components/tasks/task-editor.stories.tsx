@@ -792,7 +792,7 @@ export const TaskBranchActive: Story = {
     await expect(page.queryByRole("status", { name: "Worktree active" })).not.toBeInTheDocument();
     await userEvent.click(page.getByRole("button", { name: "Branch and worktree actions" }));
     await expect(page.getByRole("status", { name: "Worktree active" })).toHaveTextContent("Active");
-    await expect(page.getByRole("menuitem", { name: "Open worktree in VS Code" })).toHaveAttribute("href", "vscode://file/projects/legacy/.git/todai/worktrees/example/");
+    await expect(page.getByRole("menuitem", { name: "Open worktree in VS Code" })).toHaveAttribute("href", "vscode://file/projects/legacy/.git/todai/worktrees/example/?windowId=_blank");
     await expect(page.getByRole("menuitem", { name: "Copy worktree path" })).toBeVisible();
     await userEvent.keyboard("{Escape}");
     await expect(page.getByRole("button", { name: "Branch and worktree actions" })).toHaveFocus();

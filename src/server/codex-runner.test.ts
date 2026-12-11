@@ -112,6 +112,11 @@ process.stdin.on('end', () => {
       "report the actual error and continue any independent work",
     ])
       assert.ok(received.prompt.includes(context), context);
+    await createCodexRunner(executable)({ ...request(directory), codeWorkspaceStage: "inspect",
+      run: { ...request(directory).run, profile: { ...request(directory).run.profile, permissions: "workspace-write" } } });
+    const inspection = JSON.parse(readFileSync(join(directory, "received.json"), "utf8"));
+    assert.equal(inspection.args[inspection.args.indexOf("--sandbox") + 1], "read-only");
+    assert.match(inspection.prompt, /request_code_workspace/);
   } finally {
     rmSync(directory, { recursive: true, force: true });
   }

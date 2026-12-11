@@ -38,7 +38,7 @@ export function createClaudeRunner(executable = "claude"): Runner {
         ...((run.kind === "memory" || (request.privateChat && !request.privateChat.toolsEnabled)) ? ["--tools", "", "--strict-mcp-config", ...(!request.artifacts ? ["--mcp-config", '{"mcpServers":{}}'] : [])] : []),
         "-p", "--output-format", "stream-json", "--verbose", "--no-session-persistence",
         "--permission-prompts", "none", "--model", run.profile.model,
-        "--effort", run.profile.effort, "--permission-mode", run.profile.permissions],
+        "--effort", run.profile.effort, "--permission-mode", request.codeWorkspaceStage === "inspect" ? "plan" : run.profile.permissions],
     });
     return claudeSummary(result);
   };

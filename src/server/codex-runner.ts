@@ -51,7 +51,7 @@ export function createCodexRunner(executable = "codex"): Runner {
             "--config",
             'approval_policy="never"',
             "--sandbox",
-            run.profile.permissions,
+            request.codeWorkspaceStage === "inspect" ? "read-only" : run.profile.permissions,
             "--skip-git-repo-check",
             "--ephemeral",
             "--color",

@@ -1,3 +1,4 @@
+import { codeWorkspace } from "./code-workspace.ts";
 import { runWithUsage } from "./usage-store.ts";
 import type { TokenUsage } from "../domain/usage.ts";
 import { openRunArtifacts, type RunArtifactConnection } from "./run-artifacts.ts";
@@ -10,6 +11,8 @@ import type { TaskStore, AgentRun } from "./task-store.ts";
 import type { Task } from "../domain/task.ts";
 
 export type RunRequest = {
+  codeWorkspaceStage?: "inspect" | "edit";
+  codeWorkspaceContext?: string;
   progress?: import("../domain/run-progress.ts").RunProgress;
   recovery?: { runId: string; status: string; summary: string | null; activity: import("../domain/execution.ts").RunActivity[] };
   onActivity?: (activity: import("../domain/execution.ts").RunActivityUpdate) => void;
@@ -96,7 +99,10 @@ export class ExecutionService {
       let artifacts: Awaited<ReturnType<typeof openRunArtifacts>> | undefined;
       try {
         this.store.validateRecoveryRun(run.id);
-        if (run.kind !== "intent") artifacts = await openRunArtifacts(this.store, run, controller.signal);
+        const sourceWorkspace = executionWorkspacePath(run.workspacePath);
+        const code = codeWorkspace(this.store, task.id, sourceWorkspace);
+        if (run.kind !== "intent") artifacts = await openRunArtifacts(this.store, run, controller.signal, undefined, undefined,
+          run.kind === "memory" || run.profile.permissions === "read-only" ? undefined : code.request);
         if (this.store.interruptionRequested(run.id)) controller.abort();
         controller.signal.throwIfAborted();
         const onActivity: NonNullable<RunRequest["onActivity"]> = activity => this.store.recordActivity(run.id, activity);
@@ -110,12 +116,12 @@ export class ExecutionService {
           onActivity({ ...memoryStep, status: "error" });
           throw error;
         }
-        const sourceWorkspace = executionWorkspacePath(run.workspacePath);
         const workspace = run.kind === "intent" || run.kind === "memory"
-          ? sourceWorkspace : this.store.taskWorkspace(task.id, sourceWorkspace, onActivity);
+          ? sourceWorkspace : this.store.taskReadWorkspace(task.id, sourceWorkspace);
         if (!run.kind || run.kind === "reply") this.store.recordExecutionWorkspace(run.id, workspace);
         const previous = run.resumedFromRunId ? this.store.history(task.id).find(item => item.id === run.resumedFromRunId) : undefined;
-        summary = await runWithUsage(this.store, this.runner, {
+        summary = await runWithUsage(this.store, (request) => run.kind === "intent" || run.kind === "memory"
+          ? this.runner(request) : code.run(this.runner, request, () => Boolean(artifacts?.feedback)), {
           onActivity,
           userName: this.store.getUserName(),
           workspaceMemory,

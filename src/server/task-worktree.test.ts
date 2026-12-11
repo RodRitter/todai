@@ -7,6 +7,21 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { TaskStore } from "./task-store.ts";
 import { ExecutionService } from "./execution-service.ts";
+import { ChatStore } from "./chat-store.ts";
+import { sendChat } from "./chat-service.ts";
+
+async function requestCode(request: import("./execution-service.ts").RunRequest) {
+  if (request.codeWorkspaceStage !== "inspect") return false;
+  const connection = request.artifacts!;
+  const response = await fetch(connection.url, {
+    method: "POST", headers: { Authorization: `Bearer ${connection.token}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call",
+      params: { name: "request_code_workspace", arguments: { reason: "Update source.txt" } } }),
+  });
+  const result = await response.json();
+  assert.equal(result.result.isError, undefined, JSON.stringify(result));
+  return true;
+}
 
 function fixture() {
   const root = mkdtempSync(join(tmpdir(), "todai-worktree-"));
@@ -105,7 +120,9 @@ test("cleanup waits for an active run and execution uses the isolated directory"
     f.store.runTask(f.task.id);
     assert.throws(() => f.store.cleanupWorktree(f.task.id), /Wait for this agent run/);
     let path = "";
-    const service = new ExecutionService(f.store, async ({ workspace, run }) => {
+    const service = new ExecutionService(f.store, async (request) => {
+      if (await requestCode(request)) return "Update source.txt";
+      const { workspace, run } = request;
       if (run.kind === "memory") return "No memory changes.";
       path = workspace;
       assert.notEqual(workspace, f.workspace);
@@ -242,6 +259,7 @@ test("task chat uses the worktree and completion chat has no code tools", async 
   try {
     const result = await sendChat(f.store, chats, f.task.id, "Change the file", async (request) => {
       assert.equal(request.privateChat?.toolsEnabled, true);
+      if (await requestCode(request)) return "Update source.txt";
       assert.throws(() => f.store.cleanupWorktree(f.task.id), /Wait for the chat response/);
       assert.notEqual(request.workspace, f.workspace);
       writeFileSync(join(request.workspace, "source.txt"), "chat change\n");
@@ -281,6 +299,7 @@ test("automatic workflow and memory column preserve changes until explicit clean
     f.store.save({ ...f.task, status: "In review", autoRun: true, autoWorkflow: true });
     let path = "";
     const service = new ExecutionService(f.store, async (request) => {
+      if (await requestCode(request)) return "Update source.txt";
       path = request.workspace;
       const { agentPrompt } = await import("./agent-prompt.ts");
       assert.match(agentPrompt(request), /Leave your file changes unstaged/);
@@ -496,7 +515,14 @@ for (const target of ["main", "release"]) {
       assert.equal(f.git("branch", "--list", source), "");
       assert.equal(f.git("branch", "--show-current"), target);
       assert.equal(readFileSync(join(f.workspace, "source.txt"), "utf8"), "merged change\n");
-      assert.throws(() => f.store.taskWorkspace(f.task.id, f.workspace), /merged and removed/);
+      const resumed = f.store.taskWorkspace(f.task.id, f.workspace);
+      assert.notEqual(resumed, f.workspace);
+      assert.equal(readFileSync(join(resumed, "source.txt"), "utf8"), "merged change\n");
+      const record = f.store.readTask(f.task.id)!.worktree!;
+      assert.equal(record.status, "active");
+      assert.equal(record.mergedInto, undefined);
+      assert.equal(record.baseCommit, f.git("rev-parse", "HEAD"));
+      assert.equal(f.store.taskWorkspace(f.task.id, f.workspace), resumed);
     } finally { f.close(); }
   });
 }
@@ -555,7 +581,9 @@ test("recovery rejects a changed worktree mode before queueing and before execut
     f.store.assignColumnAgent({ column: "In progress", agentId: "builder" });
     f.store.runTask(f.task.id);
     let savedWorkspace = "";
-    await new ExecutionService(f.store, async ({ workspace, run }) => {
+    await new ExecutionService(f.store, async (request) => {
+      if (await requestCode(request)) return "Update source.txt";
+      const { workspace, run } = request;
       savedWorkspace = workspace;
       writeFileSync(join(workspace, "source.txt"), "saved repair\n");
       f.store.updateProgress(run.id, { revision: 0, body: "Repair saved." });
@@ -576,3 +604,90 @@ test("recovery rejects a changed worktree mode before queueing and before execut
     assert.equal(readFileSync(join(f.workspace, "source.txt"), "utf8"), "base\n");
   } finally { f.close(); }
 });
+
+for (const mode of ["chat", "agent"] as const) {
+  for (const merged of [false, true]) {
+    for (const edits of [false, true]) {
+      test(`${mode} starts without a worktree and creates one only for edits (merged=${merged}, edits=${edits})`, async () => {
+        const f = fixture();
+        const chats = new ChatStore(f.store);
+        try {
+          if (merged) {
+            const path = f.store.taskWorkspace(f.task.id, f.workspace);
+            writeFileSync(join(path, "source.txt"), "merged change\n");
+            f.store.mergeWorktree(f.task.id, "main");
+          }
+          let calls = 0;
+          const runner: import("./execution-service.ts").Runner = async (request) => {
+            calls += 1;
+            request.onUsage?.({ input_tokens: 10, cached_input_tokens: 2, output_tokens: 3 });
+            if (calls === 1) {
+              assert.equal(realpathSync(request.workspace), realpathSync(f.workspace));
+              assert.equal(request.codeWorkspaceStage, "inspect");
+              assert.equal(f.git("worktree", "list", "--porcelain").match(/^worktree /gm)?.length, 1);
+              if (edits) {
+                await requestCode(request);
+                assert.equal(f.git("worktree", "list", "--porcelain").match(/^worktree /gm)?.length, 1);
+              }
+              return "Inspection complete";
+            }
+            assert.equal(request.codeWorkspaceStage, "edit");
+            assert.equal(request.codeWorkspaceContext, "Inspection complete");
+            assert.notEqual(request.workspace, f.workspace);
+            assert.equal(readFileSync(join(request.workspace, "source.txt"), "utf8"), merged ? "merged change\n" : "base\n");
+            writeFileSync(join(request.workspace, "source.txt"), "new change\n");
+            return "Finished";
+          };
+          if (mode === "chat") {
+            const result = await sendChat(f.store, chats, f.task.id, "Continue this task", runner);
+            assert.equal(result.error, null);
+          } else {
+            f.store.saveAgent({ id: "builder", name: "Builder", tool: "codex", model: "test", effort: "high", instructions: "Build", permissions: "workspace-write" });
+            f.store.assignColumnAgent({ column: "In progress", agentId: "builder" });
+            f.store.runTask(f.task.id);
+            await new ExecutionService(f.store, runner).drain();
+            assert.equal(f.store.history(f.task.id)[0].status, "Complete", f.store.history(f.task.id)[0].summary ?? "");
+          }
+          assert.equal(calls, edits ? 2 : 1);
+          assert.equal(f.store.usage().read(f.task.id).calls[0].tokens?.input_tokens, edits ? 20 : 10);
+          assert.equal(f.store.readTask(f.task.id)?.worktree?.status, edits ? "active" : merged ? "removed" : undefined);
+          assert.equal(readFileSync(join(f.workspace, "source.txt"), "utf8"), merged ? "merged change\n" : "base\n");
+        } finally { chats.close(); f.close(); }
+      });
+    }
+  }
+}
+
+for (const interruption of ["feedback", "failure"] as const) {
+  test(`inspection ${interruption} does not create a worktree and can resume after a merge`, async () => {
+    const f = fixture();
+    try {
+      f.store.taskWorkspace(f.task.id, f.workspace);
+      f.store.mergeWorktree(f.task.id, "main");
+      f.store.saveAgent({ id: "builder", name: "Builder", tool: "codex", model: "test", effort: "high", instructions: "Build", permissions: "workspace-write" });
+      f.store.assignColumnAgent({ column: "In progress", agentId: "builder" });
+      f.store.runTask(f.task.id);
+      let calls = 0;
+      await new ExecutionService(f.store, async request => {
+        calls += 1;
+        await requestCode(request);
+        if (interruption === "failure") throw new Error("Disconnected during inspection");
+        return JSON.stringify({ type: "feedback_request", question: "Apply the change?", recommendation: "Apply the source fix.", responseType: "approval" });
+      }).drain();
+      assert.equal(calls, 1);
+      assert.equal(f.store.readTask(f.task.id)?.worktree?.status, "removed");
+      if (interruption === "failure") {
+        f.store.resumeTask(f.task.id, f.store.history(f.task.id)[0].id);
+        await new ExecutionService(f.store, async request => {
+          if (await requestCode(request)) return "Apply the source fix";
+          assert.equal(request.codeWorkspaceStage, "edit");
+          return "Finished";
+        }).drain();
+        assert.equal(f.store.history(f.task.id).at(-1)?.status, "Complete");
+        assert.equal(f.store.readTask(f.task.id)?.worktree?.status, "active");
+      } else {
+        assert.equal(f.store.history(f.task.id)[0].status, "Waiting");
+      }
+    } finally { f.close(); }
+  });
+}
