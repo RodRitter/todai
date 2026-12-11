@@ -1,7 +1,5 @@
 "use client";
-import { RunHistory } from "./run-history";
-import { RunGoals } from "./run-goals";
-import { AgentStatus as RunStatus } from "./agent-status";
+import { CommentRun } from "./comment-run";
 import { RunActivity } from "./run-activity";
 import { useRunHistory, loadRunHistory } from "./use-run-history";
 import type { RunHistoryEntry } from "@/domain/execution";
@@ -52,7 +50,35 @@ export function TaskComments({ taskId, active = true, onChat, onResume, embedded
 }) {
   const { runs, error: activityError, retry } = useRunHistory(taskId, active, `${agentStatus}:${comments.length}`, loadActivity);
   const runsById = new Map(runs.map(run => [run.id, run]));
-  const currentProgress = runs.find(run => run.progressId);
+  // The API returns newest attempts first. A resumed attempt keeps its comment.
+  const [pendingComments, setPendingComments] = useState<{ taskId?: string; ids: string[] }>({ taskId, ids: [] });
+  const pendingIds = new Set(pendingComments.taskId === taskId ? pendingComments.ids : []);
+  const nextPendingIds: string[] = [];
+  const resolvedProgress = new Set(runs.filter(run => comments.some(comment => !isHumanComment(comment) &&
+    (comment.id === run.progressCommentId || (!comment.feedbackStatus && comment.runId === run.id && (run.status === "Running" || run.status === "Queued")))))
+    .map(run => run.progressId ?? run.id));
+  const commentRuns = new Map<string, RunHistoryEntry>();
+  const displayComments = [...comments];
+  const placeholders = new Set<string>();
+  for (const run of runs) {
+    let owner = comments.find(comment => comment.id === run.progressCommentId && !isHumanComment(comment))
+      ?? comments.find(comment => comment.runId === run.id && !isHumanComment(comment));
+    if (!owner && !resolvedProgress.has(run.progressId ?? run.id) && (run.status === "Running" || run.status === "Queued" || run.canResume || pendingIds.has(run.progressId ?? run.id))) {
+      const id = `progress:${run.progressId ?? run.id}`;
+      owner = { id, taskId: taskId ?? "", runId: run.id, authorName: run.agentName, authorRole: "agent", body: "", createdAt: run.createdAt,
+        parentCommentId: comments.find(comment => comment.id === run.commentId)?.parentCommentId };
+      if (!placeholders.has(id)) {
+        displayComments.push(owner);
+        nextPendingIds.push(run.progressId ?? run.id);
+      }
+      placeholders.add(id);
+    }
+    if (owner && !commentRuns.has(owner.id)) commentRuns.set(owner.id, run);
+  }
+  if (pendingComments.taskId !== taskId || pendingComments.ids.length !== nextPendingIds.length ||
+      pendingComments.ids.some((id, index) => id !== nextPendingIds[index])) {
+    setPendingComments({ taskId, ids: nextPendingIds });
+  }
   const liveRuns = runs.filter(run => run.status === "Running" || run.status === "Queued");
   const latestComment = comments.toSorted((a, b) => a.createdAt.localeCompare(b.createdAt)).at(-1);
   const pendingReplyId = liveRuns.length === 0 && (agentStatus === "Running" || agentStatus === "Queued") &&
@@ -77,26 +103,20 @@ export function TaskComments({ taskId, active = true, onChat, onResume, embedded
     setObserved({ taskId, comments, active });
     if (latest || !active || observed.taskId !== taskId) setAttentionId(latest?.id);
   }
-  const liveActivity = liveRuns.length > 0 || agentStatus === "Running" || agentStatus === "Queued" ? <div className="space-y-2">
-      {(agentStatus === "Running" || agentStatus === "Queued") && liveRuns.length === 0 && (
-        <RunActivity activity={[]} running={agentStatus === "Running"} queued={agentStatus === "Queued"} active={active} />
-      )}
-      {liveRuns.map(run => <div key={run.id}><RunActivity activity={run.activity ?? []} running={run.status === "Running"} queued={run.status === "Queued"} agentName={run.agentName} startedAt={run.startedAt} finishedAt={run.finishedAt} active={active} /></div>)}
-  </div> : undefined;
+  const waitingForActivity = liveRuns.length === 0 && (agentStatus === "Running" || agentStatus === "Queued") && !(onPostComment && pendingReplyId);
+  const liveActivity = waitingForActivity ? <RunActivity activity={[]} running={agentStatus === "Running"} queued={agentStatus === "Queued"} active={active} /> : undefined;
   const activity = <div ref={content} className="space-y-6 pt-2 pb-12">
-      {!comments.length && agentStatus !== "Running" && agentStatus !== "Queued" && <ConversationEmptyState variant="comments" />}
-      {comments.length ? (
+      {!displayComments.length && agentStatus !== "Running" && agentStatus !== "Queued" && <ConversationEmptyState variant="comments" />}
+      {displayComments.length ? (
         <ol aria-label="Activity, oldest first" className="space-y-4">
-          {groupActivity(comments).toReversed().map(({ message: comment, replies }) => (
-            <li key={comment.id} tabIndex={-1} id={`comment-${comment.id}`} className="group">
-              <ActivityMessage pendingReplyId={pendingReplyId} runsById={runsById} agents={agents} attentionId={attentionId} onChat={onChat} comment={comment} replies={replies} agentStatus={agentStatus} onDeleteComment={onDeleteComment} onAnswerFeedback={onAnswerFeedback} onPostComment={onPostComment} />
+          {groupActivity(displayComments).toReversed().map(({ message: comment, replies }) => (
+            <li key={activityKey(comment, commentRuns.get(comment.id), placeholders.has(comment.id))} tabIndex={-1} id={`comment-${comment.id}`} className="group">
+              <ActivityMessage active={active} commentRuns={commentRuns} placeholders={placeholders} onResume={onResume} pendingReplyId={pendingReplyId} runsById={runsById} agents={agents} attentionId={attentionId} onChat={onChat} comment={comment} replies={replies} agentStatus={agentStatus} onDeleteComment={onDeleteComment} onAnswerFeedback={onAnswerFeedback} onPostComment={onPostComment} />
             </li>
           ))}
         </ol>
       ) : null}
       {!onPostComment && liveActivity}
-      {currentProgress && <RunGoals key={currentProgress.progressId} goals={currentProgress.goals ?? []} running={currentProgress.status === "Running"} />}
-      {taskId && runs.length > 0 && <RunHistory taskId={taskId} entries={runs} active={active} onResume={onResume} />}
       {activityError && <div role="alert">Could not load agent activity. <Button variant="ghost-muted" size="sm" onClick={retry}>Retry</Button></div>}
     </div>;
   return (
@@ -112,7 +132,16 @@ export function TaskComments({ taskId, active = true, onChat, onResume, embedded
   );
 }
 
-function ActivityMessage({ pendingReplyId, runsById, agents, attentionId, onChat, comment, replies = [], agentStatus, onDeleteComment, onAnswerFeedback, onPostComment, nested = false, label, onReply }: {
+function activityKey(comment: TaskComment, run: RunHistoryEntry | undefined, placeholder: boolean) {
+  const pendingMetadata = run && !run.progressCommentId && !comment.feedbackStatus && (run.status === "Running" || run.status === "Queued");
+  return run && (placeholder || run.progressCommentId === comment.id || pendingMetadata) ? `progress:${run.progressId ?? run.id}` : comment.id;
+}
+
+function ActivityMessage({ active, commentRuns, placeholders, onResume, pendingReplyId, runsById, agents, attentionId, onChat, comment, replies = [], agentStatus, onDeleteComment, onAnswerFeedback, onPostComment, nested = false, label, onReply }: {
+  active: boolean;
+  commentRuns: Map<string, RunHistoryEntry>;
+  placeholders: Set<string>;
+  onResume?: (runId: string) => Promise<void>;
   pendingReplyId?: string;
   runsById: Map<string, RunHistoryEntry>;
   nested?: boolean;
@@ -131,11 +160,10 @@ function ActivityMessage({ pendingReplyId, runsById, agents, attentionId, onChat
   const [replying, setReplying] = useState(false);
   const [replyRequest, setReplyRequest] = useState(0);
   const [requestedAgent, setRequestedAgent] = useState<AgentProfile>();
-  const replyRuns = [...runsById.values()].filter(run =>
-    (run.status === "Running" || run.status === "Queued") &&
-    replies.some(reply => reply.id === run.commentId));
-  const pendingReply = replies.some(reply => reply.id === pendingReplyId);
-  const authorId = comment.runId ? runsById.get(comment.runId)?.agentId : undefined;
+  const commentRun = commentRuns.get(comment.id);
+  const placeholder = placeholders.has(comment.id);
+  const pendingReply = replies.some(reply => reply.id === pendingReplyId && reply.parentCommentId === comment.id);
+  const authorId = commentRun?.agentId ?? (comment.runId ? runsById.get(comment.runId)?.agentId : undefined);
   const authors = agents.filter((agent) => authorId ? agent.id === authorId : agent.name === comment.authorName);
   const replyAgent = !isHumanComment(comment) && authors.length === 1 ? authors[0] : undefined;
   const [threadOpen, setThreadOpen] = useState(true);
@@ -159,7 +187,7 @@ function ActivityMessage({ pendingReplyId, runsById, agents, attentionId, onChat
     setReplyRequest((value) => value + 1);
     requestAnimationFrame(() => replyInput.current?.querySelector<HTMLElement>('[role="textbox"]')?.focus());
   }
-  const actions = <>
+  const actions = placeholder ? undefined : <>
     {(onPostComment || onReply) && <Button ref={replyButton} type="button" size="xs" variant="comment-header" disabled={disabled}
       onClick={() => requestReply(replyAgent)}><Reply aria-hidden="true" />Reply</Button>}
     {onChat && <Button type="button" size="xs" variant="comment-header" onClick={() => onChat(comment)}><MessageCircle aria-hidden="true" />Chat</Button>}
@@ -169,23 +197,21 @@ function ActivityMessage({ pendingReplyId, runsById, agents, attentionId, onChat
     <MessageDisclosure nested={nested} open={threadOpen} onOpenChange={setThreadOpen}
       label={label || comment.authorName || "Agent"}
       createdAt={comment.createdAt} updatedAt={comment.updatedAt} actions={actions}
-      status={comment.feedbackStatus ? <ConfirmationStatus state={comment.feedbackStatus} /> : comment.runId && runsById.has(comment.runId) ? <RunStatus status={runsById.get(comment.runId)!.status} /> : undefined} replyCount={replies.length}
+      status={comment.feedbackStatus && <ConfirmationStatus state={comment.feedbackStatus} />} replyCount={replies.length}
       composer={(replies.length > 0 || replying) && onPostComment && <MessageReplyComposer ref={replyInput} connected={!nested && replies.length > 0}
-        activity={replyRuns.length > 0 ? replyRuns.map(run => <RunActivity key={run.id} variant="compact" activity={run.activity ?? []} running={run.status === "Running"} queued={run.status === "Queued"} agentName={run.agentName} startedAt={run.startedAt} finishedAt={run.finishedAt} />) : pendingReply ? <RunActivity activity={[]} variant="compact" running={agentStatus === "Running"} queued={agentStatus === "Queued"} /> : undefined}>
+        activity={pendingReply ? <RunActivity activity={[]} variant="compact" running={agentStatus === "Running"} queued={agentStatus === "Queued"} /> : undefined}>
         <CommentInput replyAgent={replyRequest ? requestedAgent : replyAgent} replyRequest={replyRequest} variant="reply" id={`reply-${comment.id}`} agents={agents} agentStatus={agentStatus} autoFocus={replying}
           onPost={(body, attachments) => onPostComment(body, attachments, comment.id)}
           onSent={() => setReplying(false)}
           onCancel={replies.length ? undefined : () => { setReplying(false); replyButton.current?.focus(); }} />
       </MessageReplyComposer>}
       attention={attentionId === comment.id} id={nested ? `comment-${comment.id}` : undefined}>
-      {!isHumanComment(comment) && comment.runId && runsById.has(comment.runId) && <>
-        {["Failed", "Interrupted", "Stopped"].includes(runsById.get(comment.runId)!.status) && runsById.get(comment.runId)!.summary && <Markdown>{runsById.get(comment.runId)!.summary!}</Markdown>}
-        <RunActivity activity={runsById.get(comment.runId)!.activity ?? []} running={false} startedAt={runsById.get(comment.runId)!.startedAt} finishedAt={runsById.get(comment.runId)!.finishedAt} /></>}
+      {commentRun && <CommentRun run={commentRun} body={comment.body} active={active} onResume={onResume} />}
       <div id={`comment-content-${comment.id}`}>
         <ConversationMessageBody message={comment} feedback={feedback} embedded />
       </div>
       {replies.length > 0 && <MessageThread gutter={!nested} id={`thread-${comment.id}`} aria-label="Reply thread">
-        {groupActivity(replies).toReversed().map(({ message, replies: children }) => <ActivityMessage pendingReplyId={pendingReplyId} runsById={runsById} key={message.id} nested
+        {groupActivity(replies).toReversed().map(({ message, replies: children }) => <ActivityMessage active={active} commentRuns={commentRuns} placeholders={placeholders} onResume={onResume} pendingReplyId={pendingReplyId} runsById={runsById} key={activityKey(message, commentRuns.get(message.id), placeholders.has(message.id))} nested
           onReply={onPostComment || onReply ? requestReply : undefined}
           agents={agents} attentionId={attentionId} onChat={onChat} comment={message} replies={children} agentStatus={agentStatus}
           label={comment.feedbackStatus && message.runId === comment.runId && isHumanComment(message) ? "Your answer" : undefined}

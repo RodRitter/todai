@@ -1476,3 +1476,109 @@ export const ProgressCompletionRetainsFocus: Story = {
     await expect(canvas.getByText("Repair the import — Complete")).toBeVisible();
   },
 };
+
+const progressComment: TaskComment = {
+  id: "progress-comment", taskId: "task", runId: "progress-run", authorName: "Builder", authorRole: "agent",
+  createdAt: "2026-11-18T10:00:00Z", body: "Inspection passed. I am repairing the import.",
+};
+const commentProgressRun: import("@/domain/execution").RunHistoryEntry = {
+  id: "progress-run", progressId: "work", progressCommentId: progressComment.id, agentName: "Builder", status: "Running",
+  createdAt: "2026-11-18T10:00:00Z", startedAt: null, finishedAt: null, summary: null,
+  goals: [{ id: "inspect", title: "Inspect the files", status: "complete" }, { id: "repair", title: "Repair the import", status: "in_progress" }],
+};
+export const CommentProgress: Story = {
+  args: { taskId: "task", comments: [progressComment], agentStatus: "Running", loadActivity: async () => [commentProgressRun] },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByRole("button", { name: "Builder is working" })).toBeVisible();
+    await expect(canvas.getAllByRole("button", { name: "Builder is working" })).toHaveLength(1);
+    await expect(canvas.getByRole("button", { name: "Goals: 1 of 2 complete" })).toBeVisible();
+    await expect(canvas.queryByText("Run history")).not.toBeInTheDocument();
+  },
+};
+export const CommentProgressNarrow: Story = { ...CommentProgress, decorators: [(Story) => <div className="w-80"><Story /></div>] };
+export const CommentProgressDark: Story = { ...CommentProgress, globals: { theme: "dark" } };
+export const CommentRecovery: Story = {
+  args: { ...CommentProgress.args, agentStatus: "Failed", onResume: fn(async () => {}), loadActivity: async () => [{ ...commentProgressRun, status: "Failed", canResume: true, summary: "Connection lost. Saved progress is available." }] },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    await expect(await canvas.findByRole("button", { name: "Builder: failed" })).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Resume" }));
+    await expect(args.onResume).toHaveBeenCalledWith("progress-run");
+    await expect(canvas.queryByText("Run history")).not.toBeInTheDocument();
+  },
+};
+
+function FirstProgressComment() {
+  const [posted, setPosted] = useState(false);
+  return <>
+    <Button onClick={() => setTimeout(() => setPosted(true), 150)}>Post first update</Button>
+    <TaskComments taskId="task" agentStatus="Running" comments={posted ? [progressComment] : []}
+      loadActivity={async () => [{ ...commentProgressRun, progressCommentId: posted ? progressComment.id : undefined }]} />
+  </>;
+}
+export const FirstUpdateRetainsFocus: Story = {
+  render: () => <FirstProgressComment />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const goals = await canvas.findByRole("button", { name: "Goals: 1 of 2 complete" });
+    await userEvent.click(goals);
+    await userEvent.click(canvas.getByRole("button", { name: "Post first update" }));
+    goals.focus();
+    await waitFor(() => expect(canvas.getByText(progressComment.body)).toBeVisible());
+    await expect(goals).toHaveAttribute("aria-expanded", "true");
+    await expect(goals).toHaveFocus();
+    await expect(canvas.getAllByRole("button", { name: "Builder is working" })).toHaveLength(1);
+  },
+};
+
+function CompletionBeforeComment() {
+  const [phase, setPhase] = useState(0);
+  return <>
+    <Button onClick={() => setTimeout(() => setPhase(1), 150)}>Finish before comment refresh</Button>
+    <Button onClick={() => setTimeout(() => setPhase(2), 150)}>Receive final comment</Button>
+    <TaskComments taskId="task" agentStatus={phase ? "Complete" : "Running"} comments={phase === 2 ? [progressComment] : []}
+      loadActivity={async () => [{ ...commentProgressRun, status: phase ? "Complete" : "Running", progressCommentId: phase ? progressComment.id : undefined }]} />
+  </>;
+}
+export const CompletionBeforeCommentRetainsFocus: Story = {
+  render: () => <CompletionBeforeComment />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const goals = await canvas.findByRole("button", { name: "Goals: 1 of 2 complete" });
+    await userEvent.click(goals);
+    await userEvent.click(canvas.getByRole("button", { name: "Finish before comment refresh" }));
+    goals.focus();
+    await waitFor(() => expect(canvas.getByRole("button", { name: "0 steps" })).toBeVisible());
+    await expect(goals).toHaveFocus();
+    await userEvent.click(canvas.getByRole("button", { name: "Receive final comment" }));
+    goals.focus();
+    await waitFor(() => expect(canvas.getByText(progressComment.body)).toBeVisible());
+    await expect(goals).toHaveFocus();
+    await expect(goals).toHaveAttribute("aria-expanded", "true");
+  },
+};
+
+function RecoveryBeforeFirstComment() {
+  const [posted, setPosted] = useState(false);
+  const stopped = { ...commentProgressRun, progressCommentId: undefined, status: "Stopped" as const, canResume: !posted };
+  return <>
+    <Button onClick={() => setTimeout(() => setPosted(true), 150)}>Receive recovery update</Button>
+    <TaskComments taskId="task" agentStatus={posted ? "Running" : "Stopped"} comments={posted ? [{ ...progressComment, runId: "recovery" }] : []}
+      loadActivity={async () => posted ? [{ ...commentProgressRun, id: "recovery" }, stopped] : [stopped]} />
+  </>;
+}
+export const RecoveryFirstUpdateRetainsFocus: Story = {
+  render: () => <RecoveryBeforeFirstComment />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const goals = await canvas.findByRole("button", { name: "Goals: 1 of 2 complete" });
+    await userEvent.click(goals);
+    await userEvent.click(canvas.getByRole("button", { name: "Receive recovery update" }));
+    goals.focus();
+    await waitFor(() => expect(canvas.getByRole("button", { name: "Builder is working" })).toBeVisible());
+    await expect(canvas.getAllByRole("button", { name: "Goals: 1 of 2 complete" })).toHaveLength(1);
+    await expect(goals).toHaveAttribute("aria-expanded", "true");
+    await expect(goals).toHaveFocus();
+  },
+};

@@ -136,8 +136,11 @@ Use stable goal IDs and these states: `pending`, `in_progress`, `complete`, and 
 Update each goal when its verified result changes. Record facts, checks, blockers, and next actions. Do not record private reasoning.
 The Goals Trace shows saved goal states. A completed checklist does not complete the task or move it to another column.
 
-Select **Resume** in run history to continue the latest eligible failed, interrupted, or stopped attempt.
+Select **Resume** beside the agent comment to continue the latest eligible failed, interrupted, or stopped attempt.
 The new attempt receives saved progress and the previous attempt's execution history.
 The agent must inspect workspace changes and verify uncertain results before repeating an operation.
 Recovery retains previous attempts and uses current agent permissions. It does not restore the executor's conversation session.
 Failed reply runs pause the remaining reply sequence until recovery completes.
+
+Each agent comment shows one execution trace and its goals checklist. Recovery updates that same comment.
+Keep completed execution details collapsed. Do not add a separate Run history section to task activity.
