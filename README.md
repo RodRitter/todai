@@ -98,3 +98,5 @@ Use **Git** for optional task worktrees and **VS Code** to open them directly fr
 Todai stores its database locally in `.todai/tasks.sqlite`. Agents connect to your AI provider through your installed coding tool.
 
 See the [user guide](docs/user-guide.md) for automation, review and completion, artifacts, memory, backups, and cleanup.
+
+See the [prompt template index](src/templates/prompts/README.md) for task agents, memory, dev journal, chats, and shared policies.

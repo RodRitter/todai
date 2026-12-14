@@ -5,7 +5,7 @@ import { NewspaperStore } from "./newspaper-store.ts";
 import { parseNewspaperRequest, parseArticles, readHistory } from "./newspaper-history.ts";
 import { openNewspaperTools } from "./newspaper-tools.ts";
 import { createWorkspaceChatRunner, type WorkspaceChatRunner } from "./workspace-chat-runner.ts";
-import { agentOutputPolicy } from "./agent-output-policy.ts";
+import { devJournalPrompt } from "../templates/prompts/dev-journal.ts";
 import { TaskStore } from "./task-store.ts";
 export function startNewspaper(path: string, workspaceId: string, input: unknown, options: { runner?: WorkspaceChatRunner } = {}) {
   const request = parseNewspaperRequest(input), store = new NewspaperStore(path, workspaceId), id = randomUUID();
@@ -25,10 +25,10 @@ export function startNewspaper(path: string, workspaceId: string, input: unknown
       const source = await readHistory(root, request);
       let articles = [] as ReturnType<typeof parseArticles>;
       if (source.commits.length) {
-        const skill = await readFile(join(process.cwd(), ".agents/skills/newspaper-chronicle/SKILL.md"), "utf8");
+        const instructions = await readFile(join(process.cwd(), ".agents/skills/git-journal/dev-journal.md"), "utf8");
         tools = await openNewspaperTools(root, source.commits, signal);
         tasks.usage().beginWorkspaceChat(id, request.model, request.effort, "Todai Times", "background"); tracking = true;
-        const raw = await (options.runner ?? createWorkspaceChatRunner())({ kind: "newspaper", prompt: [skill, agentOutputPolicy, "Use only the supplied Git tools. Return JSON only. Request data:", JSON.stringify({ ...request, head: source.head, commitCount: source.commits.length })].join("\n\n"),
+        const raw = await (options.runner ?? createWorkspaceChatRunner())({ kind: "newspaper", prompt: devJournalPrompt(instructions, { ...request, head: source.head, commitCount: source.commits.length }),
           session: { ...request, id, title: "Todai Times", createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), running: true, error: null, messages: [], activities: [] }, connection: tools.connection, signal, onUsage: tokens => tasks!.usage().record(id, tokens) });
         signal.throwIfAborted();
         articles = parseArticles(raw, source.commits);

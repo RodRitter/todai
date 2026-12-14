@@ -2,7 +2,7 @@
 
 ## Writing contract
 
-The local language reference is [Common writing rules](writing-rules.md). The authoritative output policy lives in `src/server/agent-output-policy.ts`. `agentPrompt` includes that policy in every task and reply run. Read both before changing agent comments, feedback text, handovers, or prompt formatting. Intent classification retains its machine-readable protocol.
+The local language reference is [Common writing rules](writing-rules.md). The authoritative output policy lives in `src/templates/prompts/output-policy.ts`. `agentPrompt` includes that policy in every task and reply run. Read both before changing agent comments, feedback text, handovers, or prompt formatting. Intent classification retains its machine-readable protocol.
 
 The shared policy supplies writing rules directly to runtime agents, including workspace chats. These agents do not need Todai's documentation in their project workspace.
 
@@ -10,7 +10,7 @@ User-facing content is Markdown, including the `question` and `recommendation` v
 
 ## Supporting artifacts
 
-The [artifact publication policy](../src/server/artifact-policy.ts) controls when agents publish supporting documents.
+The [artifact publication policy](../src/templates/prompts/artifact-policy.ts) controls when agents publish supporting documents.
 Task prompts, reply prompts, enabled task chats, and the publication tool share this policy.
 Use linked artifacts when supporting details would make a comment too long or disrupt its structure.
 Keep the result and information needed for a decision in the comment.

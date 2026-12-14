@@ -1,9 +1,9 @@
 ---
-name: newspaper-chronicle
+name: git-journal
 description: Create a Todai Times newspaper edition from the selected workspace Git history for a selected branch and date range.
 ---
 
-# Newspaper chronicle
+# Git journal
 
 Read Git history from the selected workspace repository. The skill remains in the Todai skill scope.
 

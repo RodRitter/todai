@@ -1,5 +1,5 @@
 interface:
   display_name: "Grill Me"
-  short_description: "Sharpen a plan through interview"
+  short_description: "Test a plan through rounds of questions"
 policy:
   allow_implicit_invocation: false

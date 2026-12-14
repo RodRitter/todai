@@ -111,7 +111,7 @@ test("generation loads the skill, saves validated output, and preserves it after
     git("init", "--bare", "remote.git"); git("remote", "add", "origin", "./remote.git"); git("push", "origin", "main:prod_mob");
     const head = git("rev-parse", "HEAD").toString().trim();
     startNewspaper(path, tasks.workspaceId, { ...input, branch: "prod_mob" }, { runner: async request => {
-      assert.equal(request.kind, "newspaper"); if (request.kind === "newspaper") assert.match(request.prompt, /newspaper-chronicle/);
+      assert.equal(request.kind, "newspaper"); if (request.kind === "newspaper") assert.match(request.prompt, /git-journal/);
       return JSON.stringify({ articles: [{ headline: "A new feature", prominence: "major", category: "Features", body: "The repository adds a feature file.", commits: [head] }] });
     } });
     await wait(); assert.equal(store.state().edition?.head, head); const previous = store.state().edition;

@@ -29,9 +29,9 @@ Lead with the result or the information the reader needs. Include only details t
 
 Preserve exact code, identifiers, commands, paths, quotations, and machine-readable fields. Apply these language rules to the prose around them. Keep required JSON envelopes valid, including their Markdown string values.
 
-Follow the assigned report structure. The Diagnostician's opening issue summary is defined in its [role instructions](../.agents/skills/todai-diagnosing-bugs/SKILL.md).
+Follow the assigned report structure. The Diagnostician's opening issue summary is defined in its [role instructions](../.agents/skills/diagnose-bug/SKILL.md).
 
-For Markdown, citations, feedback, and handovers, follow [the output policy](../src/server/agent-output-policy.ts). For changes to output presentation, read [Agent output formatting](agent-output-formatting.md).
+For Markdown, citations, feedback, and handovers, follow [the output policy](../src/templates/prompts/output-policy.ts). For changes to output presentation, read [Agent output formatting](agent-output-formatting.md).
 
 ## Examples
 
