@@ -2,6 +2,7 @@
 
 import { WorkspaceLink as Link } from "@/components/workspace-selection";
 import { useRef, useState } from "react";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -99,15 +100,16 @@ export function AgentEditor({
         if (!open && !saving.current) exit.close();
       }}
     >
-      <DialogContent onCloseAutoFocus={exit.onCloseAutoFocus} closeDisabled={busy} size="large">
+      <DialogContent onCloseAutoFocus={exit.onCloseAutoFocus} closeDisabled={busy} size="large" layout="workspace">
         <DialogHeader>
           <DialogTitle>{agent ? "Edit agent" : "Create agent"}</DialogTitle>
           <DialogDescription className="sr-only">
             Configure this reusable agent.
           </DialogDescription>
         </DialogHeader>
-        <form ref={form} onSubmit={(event) => { event.preventDefault(); void save(); }} noValidate className="space-y-4">
-          <fieldset disabled={busy} className="space-y-4">
+        <form ref={form} onSubmit={(event) => { event.preventDefault(); void save(); }} noValidate className="flex min-h-0 flex-col">
+          <ScrollArea className="min-h-0 flex-1" fade="vertical" fadeSize="sm">
+          <fieldset disabled={busy} className="space-y-4 px-4 pt-1 pb-6">
             <div className="space-y-2">
               <Label htmlFor="agent-name">Agent name</Label>
               <Input
@@ -237,15 +239,16 @@ export function AgentEditor({
                 {error.message}
               </p>
             )}
-            <DialogFooter className="pt-4">
+            </fieldset>
+          </ScrollArea>
+            <DialogFooter variant="task">
               <DialogClose asChild>
-                <Button size="sm" type="button" variant="ghost">
+                <Button size="sm" type="button" variant="ghost" disabled={busy}>
                   Cancel
                 </Button>
               </DialogClose>
-              <Button size="sm" type="submit">Save agent</Button>
+              <Button size="sm" type="submit" disabled={busy}>Save agent</Button>
             </DialogFooter>
-          </fieldset>
         </form>
       </DialogContent>
     </Dialog>

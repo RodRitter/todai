@@ -97,3 +97,19 @@ export const SkillInstructions: Story = {
 };
 export const SkillInstructionsDark: Story = { ...SkillInstructions, globals: { theme: "dark" } };
 export const SkillInstructionsNarrow: Story = { ...SkillInstructions, globals: { viewport: { value: "mobile1" } } };
+
+export const FixedFooter: Story = {
+  args: Configured.args,
+  play: async ({ canvasElement }) => {
+    const dialog = await within(canvasElement.ownerDocument.body).findByRole("dialog");
+    const viewport = dialog.querySelector<HTMLElement>("[data-slot=scroll-area-viewport]")!;
+    const footer = within(dialog).getByRole("button", { name: "Save agent" });
+    const top = footer.getBoundingClientRect().top;
+    viewport.scrollTop = viewport.scrollHeight;
+    await expect(footer).toBeVisible();
+    await expect(footer.getBoundingClientRect().top).toBe(top);
+    await expect(footer.getBoundingClientRect().bottom).toBeLessThanOrEqual(window.innerHeight);
+  },
+};
+
+export const FixedFooterDark: Story = { ...FixedFooter, globals: { theme: "dark" } };

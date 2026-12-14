@@ -1662,9 +1662,22 @@ export class TaskStore {
   listAgents(): AgentProfile[] {
     return (
       this.db
-        .prepare("SELECT id, name, tool, model, effort, instructions, permissions, requireApprovalBeforeEdits FROM agents WHERE agents.workspaceId = workspace_id() ORDER BY rowid")
+        .prepare("SELECT id, name, tool, model, effort, instructions, permissions, requireApprovalBeforeEdits FROM agents WHERE agents.workspaceId = workspace_id() ORDER BY position IS NULL, position, rowid")
         .all() as unknown as AgentProfile[]
     ).map((agent) => ({ ...agent, requireApprovalBeforeEdits: Boolean(agent.requireApprovalBeforeEdits) }));
+  }
+
+  reorderAgents(ids: unknown): AgentProfile[] {
+    return this.transaction(() => {
+      this.assertWorkspaceActive();
+      const agents = this.listAgents();
+      if (!Array.isArray(ids) || ids.length !== agents.length || new Set(ids).size !== ids.length ||
+          ids.some((id) => typeof id !== "string" || !agents.some((agent) => agent.id === id)))
+        throw new AgentValidationError("Include each agent in this workspace exactly once.");
+      const update = this.db.prepare("UPDATE agents SET position = ? WHERE id = ? AND workspaceId = workspace_id()");
+      ids.forEach((id, position) => update.run(position, id));
+      return this.listAgents();
+    });
   }
 
   saveAgent(input: unknown): AgentProfile {
@@ -1699,7 +1712,7 @@ export class TaskStore {
   }
 
   listAllColumnAgents() {
-    return this.listBoards().flatMap((board) => this.listColumnAgents(board.id).map((assignment) => ({ ...assignment, boardName: board.name })));
+    return this.listBoards().flatMap((board) => this.listColumnAgents(board.id).map((assignment) => ({ ...assignment, boardId: board.id, boardName: board.name })));
   }
 
   listColumnAgents(boardId = this.boardId): ColumnAssignment[] {

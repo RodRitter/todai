@@ -66,7 +66,8 @@ export const taskApi = {
 };
 
 export const agentApi = {
-  assignments: () => request<(ColumnAssignment & { boardName?: string })[]>("/api/column-agents?allBoards=true"),
+  reorder: (ids: string[]) => request<AgentProfile[]>("/api/agents", { method: "PATCH", body: ids }),
+  assignments: () => request<(ColumnAssignment & { boardId?: string; boardName?: string })[]>("/api/column-agents?allBoards=true"),
   list: () => request<AgentProfile[]>("/api/agents"),
   save: (agent: AgentProfile) =>
     request<AgentProfile>("/api/agents", { method: "PUT", body: agent }),

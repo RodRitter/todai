@@ -155,3 +155,29 @@ test("existing Bug fixer profiles migrate once and keep later approval choices",
     assert.equal(store.listAgents()[0].requireApprovalBeforeEdits, false);
   } finally { store.close(); rmSync(directory, { recursive: true, force: true }); }
 });
+
+test("agent order persists across restart and new agents follow the saved order", () => {
+  const directory = mkdtempSync(join(tmpdir(), "todai-agent-order-"));
+  const path = join(directory, "tasks.sqlite");
+  let store = new TaskStore(path);
+  try {
+    const profile = { name: "Agent", tool: "codex", model: "test", effort: "high", permissions: "read-only", instructions: "" };
+    store.saveAgent({ ...profile, id: "first" });
+    store.saveAgent({ ...profile, id: "second" });
+    store.assignColumnAgent({ column: "To do", agentId: "first" });
+    store.reorderAgents(["second", "first"]);
+    store.close();
+    store = new TaskStore(path);
+    store.saveAgent({ ...profile, id: "third" });
+    store.saveAgent({ ...profile, id: "second", name: "Updated" });
+    assert.deepEqual(store.listAgents().map((agent) => agent.id), ["second", "first", "third"]);
+    assert.deepEqual(store.listColumnAgents(), [{ column: "To do", agentId: "first" }]);
+    for (const invalid of [null, [], ["first", "first", "third"], ["first", "second", "foreign"]]) {
+      assert.throws(() => store.reorderAgents(invalid), /exactly once/);
+      assert.deepEqual(store.listAgents().map((agent) => agent.id), ["second", "first", "third"]);
+    }
+  } finally {
+    store.close();
+    rmSync(directory, { recursive: true, force: true });
+  }
+});

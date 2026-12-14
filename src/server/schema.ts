@@ -182,6 +182,9 @@ export function initializeSchema(db: DatabaseSync, seedWorkspace = true) {
         db.exec(`ALTER TABLE ${table} ADD COLUMN authorRole TEXT`);
       }
     }
+    if (!db.prepare("PRAGMA table_info(agents)").all().some((column) => column.name === "position")) {
+      db.exec("ALTER TABLE agents ADD COLUMN position INTEGER");
+    }
     if (!db.prepare("PRAGMA table_info(agents)").all().some((column) => column.name === "requireApprovalBeforeEdits")) {
       db.exec("ALTER TABLE agents ADD COLUMN requireApprovalBeforeEdits INTEGER NOT NULL DEFAULT 0");
       // Move the installed Bug fixer policy into the reusable setting once.

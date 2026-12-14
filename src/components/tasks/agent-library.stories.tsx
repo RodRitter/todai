@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { expect, userEvent, waitFor, within } from "storybook/test";
+import { expect, fireEvent, userEvent, waitFor, within } from "storybook/test";
 import { AgentLibrary } from "./agent-library";
 
 const reviewer = {
@@ -199,5 +199,66 @@ export const DefaultExecutorAndToolSettings: Story = {
     await expect(dialog.getByLabelText("Execution tool")).toHaveValue("codex");
     await expect(dialog.getByLabelText("Permissions")).toHaveValue("read-only");
     await userEvent.click(dialog.getByRole("button", { name: "Cancel" }));
+  },
+};
+
+export const ReorderAgents: Story = {
+  args: CompactList.args,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("button", { name: "Move Planner up" })).toBeDisabled();
+    await userEvent.click(canvas.getByRole("button", { name: "Move Reviewer up" }));
+    await waitFor(() => expect(canvas.getAllByRole("region").map((row) => row.getAttribute("aria-label"))).toEqual(["Reviewer", "Planner", "Builder"]));
+    await userEvent.click(canvas.getByRole("button", { name: "Move Reviewer down" }));
+    await waitFor(() => expect(canvas.getAllByRole("region").map((row) => row.getAttribute("aria-label"))).toEqual(["Planner", "Reviewer", "Builder"]));
+    await expect(canvas.getByRole("button", { name: "Move Builder down" })).toBeDisabled();
+  },
+};
+
+export const FailedReorder: Story = {
+  args: {
+    ...CompactList.args,
+    persistence: {
+      save: async (agent) => agent,
+      delete: async () => {},
+      reorder: async () => { throw new Error("Storage unavailable"); },
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Move Reviewer up" }));
+    await within(canvasElement.ownerDocument.body).findByText("Could not reorder agents. Try again.");
+    await expect(canvas.getAllByRole("region").map((row) => row.getAttribute("aria-label"))).toEqual(["Planner", "Reviewer", "Builder"]);
+    await expect(canvas.getByRole("button", { name: "Move Reviewer up" })).toBeEnabled();
+  },
+};
+
+export const DragAgentOrder: Story = {
+  args: CompactList.args,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const list = canvas.getByRole("list", { name: "Agent order" });
+    const rows = within(list).getAllByRole("listitem");
+    const transfer = new DataTransfer();
+    fireEvent.dragStart(rows[0], { dataTransfer: transfer });
+    const bounds = rows[2].getBoundingClientRect();
+    fireEvent.dragOver(rows[2], { dataTransfer: transfer, clientY: bounds.bottom - 1 });
+    fireEvent.drop(rows[2], { dataTransfer: transfer, clientY: bounds.bottom - 1 });
+    fireEvent.dragEnd(rows[0], { dataTransfer: transfer });
+    await waitFor(() => expect(canvas.getAllByRole("region").map((row) => row.getAttribute("aria-label"))).toEqual(["Reviewer", "Builder", "Planner"]));
+  },
+};
+
+export const BoardCount: Story = {
+  args: {
+    initialAgents: [reviewer],
+    initialAssignments: [
+      { column: "To do", agentId: reviewer.id, boardId: "one", boardName: "Board" },
+      { column: "In review", agentId: reviewer.id, boardId: "one", boardName: "Board" },
+      { column: "Done", agentId: reviewer.id, boardId: "two", boardName: "Board" },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).getByText("2 Boards")).toBeVisible();
   },
 };

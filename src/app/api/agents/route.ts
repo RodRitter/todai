@@ -63,3 +63,19 @@ export async function DELETE(request: Request) {
     );
   }
 }
+
+export async function PATCH(request: Request) {
+  let input: unknown;
+  try {
+    input = await request.json();
+  } catch {
+    return Response.json({ error: "Send agent IDs as valid JSON." }, { status: 400 });
+  }
+  try {
+    return Response.json(withTaskStore(request, (store) => store.reorderAgents(input)));
+  } catch (error) {
+    if (error instanceof AgentValidationError)
+      return Response.json({ error: error.message }, { status: 400 });
+    return Response.json({ error: "Could not reorder agents. Try again." }, { status: 500 });
+  }
+}

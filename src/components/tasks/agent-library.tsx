@@ -1,9 +1,10 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { ChevronDown, ChevronUp, Pencil, Plus, Trash2 } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
-import { Card } from "@/components/ui/card";
+import { CountBadge } from "@/components/ui/count-badge";
+import { ReorderableList } from "@/components/ui/reorderable-list";
 import { DeleteConfirmation } from "@/components/ui/delete-confirmation";
 import { Button } from "@/components/ui/button";
 import { notifyOperation } from "@/components/ui/toast";
@@ -20,10 +21,11 @@ export function AgentLibrary({
   defaultExecutor?: ExecutionTool;
   executorStatuses?: ExecutorStatus[];
   initialAgents?: AgentProfile[];
-  initialAssignments?: (ColumnAssignment & { boardName?: string })[];
+  initialAssignments?: (ColumnAssignment & { boardId?: string; boardName?: string })[];
   persistence?: {
     save: (agent: AgentProfile) => Promise<AgentProfile>;
     delete: (id: string) => Promise<void>;
+    reorder?: (ids: string[]) => Promise<AgentProfile[]>;
   };
 }) {
   const [agents, setAgents] = useState(initialAgents);
@@ -34,6 +36,33 @@ export function AgentLibrary({
   const [pendingDelete, setPendingDelete] = useState<AgentProfile | null>(null);
   const [busy, setBusy] = useState(false);
   const deleting = useRef(false);
+
+  const reordering = useRef(false);
+
+  async function moveAgent(index: number, target: number) {
+    if (busy || reordering.current) return;
+    const next = [...agents];
+    if (target < 0 || target >= next.length || target === index) return;
+    const [agent] = next.splice(index, 1);
+    next.splice(target, 0, agent);
+    reordering.current = true;
+    setBusy(true);
+    try {
+      await notifyOperation(async () => {
+        const saved = persistence?.reorder ? await persistence.reorder(next.map((agent) => agent.id)) : next;
+        setAgents(saved);
+      }, {
+        loading: "Saving agent order…",
+        success: "Agent order saved.",
+        error: "Could not reorder agents. Try again.",
+      });
+    } catch {
+      /* Keep the saved order available for retry. */
+    } finally {
+      reordering.current = false;
+      setBusy(false);
+    }
+  }
 
   async function deleteAgent(agent: AgentProfile) {
     if (deleting.current) return;
@@ -75,27 +104,18 @@ export function AgentLibrary({
       }
     >
       <main className="p-4 md:p-8" aria-label="Agents">
-        <Card variant="flush" className="max-w-5xl">
+        <div className="max-w-5xl">
           {agents.length ? (
-            <ul className="divide-y">
-              {agents.map((agent) => {
-                const columns = assignments
+            <ReorderableList items={agents} label="Agent order" disabled={busy} onMove={(source, destination) => void moveAgent(source, destination)}>
+              {(agent, index) => {
+                const boardCount = new Set(assignments
                   .filter((item) => item.agentId === agent.id)
-                  .map((item) => item.boardName ? `${item.boardName} / ${item.column}` : item.column);
+                  .map((item) => item.boardId ?? item.boardName ?? "current")).size;
                 return (
-                  <li key={agent.id}>
                     <section
                       aria-label={agent.name}
-                      className="group relative grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-4 py-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_minmax(0,1fr)_auto]"
+                      className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 md:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_minmax(0,1fr)_auto]"
                     >
-                      <button
-                        type="button"
-                        aria-label={`Edit ${agent.name}`}
-                        aria-haspopup="dialog"
-                        disabled={busy}
-                        className="absolute inset-0 cursor-pointer transition-colors hover:bg-muted/50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed"
-                        onClick={() => setEditing(agent)}
-                      />
                       <h2 className="pointer-events-none relative col-start-1 min-w-0 break-words text-sm font-medium">
                         {agent.name}
                       </h2>
@@ -103,33 +123,40 @@ export function AgentLibrary({
                         {executorLabel(agent.tool)} · {agent.model} · {agent.effort}
                         {executorStatuses.some((status) => status.tool === agent.tool && (!status.installed || !status.signedIn)) && <span className="block">Executor unavailable — check Settings → AI tools</span>}
                       </p>
-                      <p className="pointer-events-none relative col-start-1 text-xs text-muted-foreground md:col-start-auto">
-                        {columns.length ? columns.join(", ") : "Unassigned"}
-                      </p>
-                      <div className="relative col-start-2 row-start-1 row-span-3 flex gap-1 md:col-start-auto md:row-auto md:row-span-1">
+                      <div className="col-start-1 md:col-start-auto">
+                        <CountBadge count={`${boardCount} Boards`} />
+                      </div>
+                      <div className="col-start-2 row-start-1 row-span-3 flex gap-0.5 md:col-start-auto md:row-auto md:row-span-1">
+                        <Button size="icon-xs" variant="ghost" aria-label={`Move ${agent.name} up`} title="Move up" disabled={busy || index === 0} onClick={() => void moveAgent(index, index - 1)}>
+                          <ChevronUp className="size-3.5" />
+                        </Button>
+                        <Button size="icon-xs" variant="ghost" aria-label={`Move ${agent.name} down`} title="Move down" disabled={busy || index === agents.length - 1} onClick={() => void moveAgent(index, index + 1)}>
+                          <ChevronDown className="size-3.5" />
+                        </Button>
+                        <Button size="icon-xs" variant="ghost" aria-label={`Edit ${agent.name}`} aria-haspopup="dialog" disabled={busy} onClick={() => setEditing(agent)}>
+                          <Pencil className="size-3.5" />
+                        </Button>
                         <Button
-                          size="icon"
+                          size="icon-xs"
                           variant="ghost-destructive"
                           aria-label="Delete agent"
                           title="Delete agent"
-                          reveal="hover"
                           disabled={busy}
                           onClick={() => setPendingDelete(agent)}
                         >
-                          <Trash2 className="size-4" />
+                          <Trash2 className="size-3.5" />
                         </Button>
                       </div>
                     </section>
-                  </li>
                 );
-              })}
-            </ul>
+              }}
+            </ReorderableList>
           ) : (
             <div className="px-4 py-6 text-sm text-muted-foreground">
               No agents yet. Create an agent to get started.
             </div>
           )}
-        </Card>
+        </div>
         {editing !== undefined && (
           <AgentEditor
             agent={editing ?? undefined}
