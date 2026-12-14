@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ChevronDown, ChevronUp, Pencil, Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { CountBadge } from "@/components/ui/count-badge";
 import { ReorderableList } from "@/components/ui/reorderable-list";
@@ -106,8 +106,8 @@ export function AgentLibrary({
       <main className="p-4 md:p-8" aria-label="Agents">
         <div className="max-w-5xl">
           {agents.length ? (
-            <ReorderableList items={agents} label="Agent order" disabled={busy} onMove={(source, destination) => void moveAgent(source, destination)}>
-              {(agent, index) => {
+            <ReorderableList activation={{ label: (agent) => `Edit ${agent.name}`, onActivate: setEditing }} items={agents} label="Agent order" disabled={busy} onMove={(source, destination) => void moveAgent(source, destination)}>
+              {(agent) => {
                 const boardCount = new Set(assignments
                   .filter((item) => item.agentId === agent.id)
                   .map((item) => item.boardId ?? item.boardName ?? "current")).size;
@@ -127,15 +127,6 @@ export function AgentLibrary({
                         <CountBadge count={`${boardCount} Boards`} />
                       </div>
                       <div className="col-start-2 row-start-1 row-span-3 flex gap-0.5 md:col-start-auto md:row-auto md:row-span-1">
-                        <Button size="icon-xs" variant="ghost" aria-label={`Move ${agent.name} up`} title="Move up" disabled={busy || index === 0} onClick={() => void moveAgent(index, index - 1)}>
-                          <ChevronUp className="size-3.5" />
-                        </Button>
-                        <Button size="icon-xs" variant="ghost" aria-label={`Move ${agent.name} down`} title="Move down" disabled={busy || index === agents.length - 1} onClick={() => void moveAgent(index, index + 1)}>
-                          <ChevronDown className="size-3.5" />
-                        </Button>
-                        <Button size="icon-xs" variant="ghost" aria-label={`Edit ${agent.name}`} aria-haspopup="dialog" disabled={busy} onClick={() => setEditing(agent)}>
-                          <Pencil className="size-3.5" />
-                        </Button>
                         <Button
                           size="icon-xs"
                           variant="ghost-destructive"
