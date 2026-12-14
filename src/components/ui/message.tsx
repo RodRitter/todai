@@ -19,7 +19,7 @@ function useMessageAttention(attention: boolean) {
       if (ref.current && isConversationInputActive(ref.current.ownerDocument)) return;
       ref.current?.scrollIntoView({
         behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
-        block: "center",
+        block: "nearest",
       });
     });
     return () => cancelAnimationFrame(frame);

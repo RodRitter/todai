@@ -1,16 +1,17 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { isConversationInputActive } from "@/components/ui/message";
 
-export function useBottomScroll(active: boolean) {
+export function useBottomScroll(active: boolean, followChanges = true) {
   const viewport = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const node = viewport.current;
     const body = content.current;
     if (!active || !node || !body) return;
+    node.scrollTo({ top: node.scrollHeight, behavior: "instant" });
     let frame: number | undefined;
     const follow = () => {
       if (frame !== undefined) cancelAnimationFrame(frame);
@@ -27,29 +28,34 @@ export function useBottomScroll(active: boolean) {
         }
       });
     };
-    const resize = new ResizeObserver(follow);
-    resize.observe(body);
+    let height = node.clientHeight;
+    const resize = new ResizeObserver(() => {
+      const wasAtBottom = node.scrollTop + height >= node.scrollHeight - 2;
+      const heightChanged = height !== node.clientHeight;
+      height = node.clientHeight;
+      if (followChanges || (heightChanged && wasAtBottom)) follow();
+    });
+    if (followChanges) resize.observe(body);
     resize.observe(node);
     const mutations = new MutationObserver(records => {
       const contentChanged = records.some(record => {
         const element = record.target instanceof Element ? record.target : record.target.parentElement;
         return !element?.closest('[data-slot="trace-duration"]');
       });
-      if (contentChanged) follow();
+      if (followChanges && contentChanged) follow();
     });
-    mutations.observe(body, { childList: true, characterData: true, subtree: true });
+    if (followChanges) mutations.observe(body, { childList: true, characterData: true, subtree: true });
     const resume = (event: FocusEvent) => {
       if (event.target instanceof Element && event.target.closest('[data-slot="message-reply-composer"]')) follow();
     };
-    node.ownerDocument.addEventListener("focusout", resume);
-    follow();
+    if (followChanges) node.ownerDocument.addEventListener("focusout", resume);
     return () => {
       resize.disconnect();
       mutations.disconnect();
       node.ownerDocument.removeEventListener("focusout", resume);
       if (frame !== undefined) cancelAnimationFrame(frame);
     };
-  }, [active]);
+  }, [active, followChanges]);
 
   return { viewport, content };
 }

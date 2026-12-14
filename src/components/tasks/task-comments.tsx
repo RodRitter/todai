@@ -83,7 +83,7 @@ export function TaskComments({ taskId, active = true, onChat, onResume, embedded
   const latestComment = comments.toSorted((a, b) => a.createdAt.localeCompare(b.createdAt)).at(-1);
   const pendingReplyId = liveRuns.length === 0 && (agentStatus === "Running" || agentStatus === "Queued") &&
     latestComment?.parentCommentId && isHumanComment(latestComment) ? latestComment.id : undefined;
-  const { viewport, content } = useBottomScroll(active && embedded);
+  const { viewport, content } = useBottomScroll(active && embedded, false);
   function scrollComments(edge: "top" | "bottom") {
     const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
     if (viewport.current) {
@@ -97,7 +97,7 @@ export function TaskComments({ taskId, active = true, onChat, onResume, embedded
   if (observed.comments !== comments || observed.taskId !== taskId || observed.active !== active) {
     const previousIds = new Set(observed.comments.map((comment) => comment.id));
     const latest = active && observed.active && observed.taskId === taskId
-      ? comments.filter((comment) => !previousIds.has(comment.id) && !isHumanComment(comment))
+      ? comments.filter((comment) => !previousIds.has(comment.id))
         .sort((a, b) => a.createdAt.localeCompare(b.createdAt)).at(-1)
       : undefined;
     setObserved({ taskId, comments, active });

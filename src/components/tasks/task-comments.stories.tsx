@@ -553,14 +553,14 @@ export const ResponseArrival: Story = {
       await new Promise((resolve) => requestAnimationFrame(resolve));
       await expect(scroll).toHaveBeenCalledTimes(1);
       await userEvent.click(canvas.getByRole("button", { name: "Add human comment" }));
-      await expect(scroll).toHaveBeenCalledTimes(1);
+      await waitFor(() => expect(scroll).toHaveBeenCalledTimes(2));
       await userEvent.click(canvas.getByRole("button", { name: "Leave activity" }));
       await userEvent.click(canvas.getByRole("button", { name: "Finish response" }));
       await userEvent.click(canvas.getByRole("button", { name: "Return to activity" }));
-      await expect(scroll).toHaveBeenCalledTimes(1);
+      await expect(scroll).toHaveBeenCalledTimes(2);
       await userEvent.click(canvas.getByRole("button", { name: "Finish response" }));
       await new Promise((resolve) => requestAnimationFrame(resolve));
-      await expect(scroll).toHaveBeenCalledTimes(2);
+      await expect(scroll).toHaveBeenCalledTimes(3);
     } finally { scroll.mockRestore(); }
   },
 };
@@ -1620,5 +1620,49 @@ export const DeleteStoppedPlaceholder: Story = {
     await userEvent.click(await body.findByRole("menuitem", { name: "Delete message" }));
     await userEvent.click(within(await body.findByRole("dialog", { name: "Delete message?" })).getByRole("button", { name: "Delete" }));
     await expect(args.onDeleteComment).toHaveBeenCalledWith("progress:work");
+  },
+};
+
+function ReplyScrollExample() {
+  const [comments, setComments] = useState<TaskComment[]>(ScrollControls.args!.comments!);
+  const [active, setActive] = useState(true);
+  return <>
+    <Button onClick={() => setActive(!active)}>{active ? "Leave activity" : "Return to activity"}</Button>
+    <div hidden={!active}>
+      <div className="flex h-96 max-w-xl flex-col">
+        <TaskComments embedded active={active} comments={comments} onPostComment={async (body, _, parentCommentId) => {
+          setComments((items) => [...items, { id: "posted-reply", taskId: "task", authorName: "Human", body, parentCommentId, createdAt: new Date().toISOString() }]);
+        }} />
+      </div>
+    </div>
+  </>;
+}
+
+export const ReplyScrollStaysInThread: Story = {
+  render: () => <ReplyScrollExample />,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const viewport = canvasElement.querySelector<HTMLElement>('[data-slot="scroll-area-viewport"]')!;
+    await waitFor(() => expect(viewport.scrollHeight - viewport.clientHeight - viewport.scrollTop).toBeLessThan(2));
+    viewport.scrollTo({ top: 0, behavior: "instant" });
+    await userEvent.click(canvas.getAllByRole("button", { name: /^Reply$/ })[0]);
+    await userEvent.type(canvas.getByRole("textbox", { name: "Your reply" }), "Reply to the first comment.");
+    await userEvent.click(canvas.getByRole("button", { name: "Send reply" }));
+    const reply = await canvas.findByText("Reply to the first comment.");
+    await waitFor(() => {
+      const visible = viewport.getBoundingClientRect();
+      const bounds = reply.getBoundingClientRect();
+      expect(bounds.top).toBeGreaterThanOrEqual(visible.top);
+      expect(bounds.bottom).toBeLessThanOrEqual(visible.bottom);
+    });
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    await expect(viewport.scrollHeight - viewport.clientHeight - viewport.scrollTop).toBeGreaterThan(200);
+    await userEvent.click(canvas.getByRole("button", { name: "Leave activity" }));
+    const scroll = spyOn(viewport, "scrollTo");
+    try {
+      await userEvent.click(canvas.getByRole("button", { name: "Return to activity" }));
+      await expect(scroll).toHaveBeenCalledWith({ top: viewport.scrollHeight, behavior: "instant" });
+      await expect(viewport.scrollHeight - viewport.clientHeight - viewport.scrollTop).toBeLessThan(2);
+    } finally { scroll.mockRestore(); }
   },
 };
