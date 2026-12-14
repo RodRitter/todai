@@ -1,12 +1,12 @@
 ---
 name: code-review
-description: Review code changes for defects, regressions, unmet requirements, and violations of documented project rules. Use for a commit, branch, pull request, or uncommitted changes. Report findings without implementing repairs.
+description: Review code changes for defects, regressions, unmet requirements, and violations of documented project rules. Use for a commit, branch, pull request, or uncommitted changes. Report findings and request approval through the approval UI before implementing suggested repairs.
 ---
 
 # Review code
 
 Review the requested changes and report findings supported by evidence.
-Do not implement repairs unless the user requests them.
+Do not implement suggested repairs before the user approves the specific proposal.
 Preserve existing files, staged changes, and the current branch.
 A review request does not authorize commits, publication, or messages to other people.
 
@@ -15,11 +15,11 @@ A review request does not authorize commits, publication, or messages to other p
 Read applicable `AGENTS.md` instructions and relevant project documentation.
 Use the user's specified files, revision, comparison, or pull request as the review scope.
 If no scope is specified, inspect Git status and review staged, unstaged, and untracked changes.
-If no changes exist and no revision is specified, ask which changes to review.
+If no changes exist and no revision is specified, report that no changes are available to review.
 
 Record the revision and comparison used. Distinguish these comparisons:
 
-- For a single commit, compare the commit with its parent. Clarify the intended parent for an ambiguous merge commit.
+- For a single commit, compare the commit with its parent. For an ambiguous merge parent, report the scope limitation.
 - For branch changes, compare the branch tip with its merge base against the target branch.
 - For changes since an exact revision, compare that revision directly with the requested endpoint.
 - For uncommitted changes, inspect staged and unstaged diffs plus relevant untracked files.
@@ -89,3 +89,28 @@ Follow the host's required review format when one is supplied.
 End with review scope, verification results, and material limitations.
 If no actionable findings remain, state: "No actionable findings were found."
 State missing checks or evidence without claiming that the code is defect-free.
+
+## Approval to implement repairs
+
+If actionable findings include suggested repairs, request approval to implement those repairs through the approval UI.
+Use `todai_artifacts.request_feedback` with `responseType: "approval"`.
+Supply nonempty `question` and `recommendation` values in Markdown.
+Include the review findings, scope, verification results, and material limitations in the request so the review remains visible.
+Ask: "Do you approve implementing the suggested repairs?"
+Describe the specific repairs, affected files, verification plan, and uncertainties in `recommendation`.
+After the tool succeeds, stop work and end the run.
+Do not edit files or claim that repairs are complete while approval is pending.
+
+If the tool is unavailable, return the fallback JSON envelope with the same review content:
+
+```json
+{"type":"feedback_request","question":"Do you approve implementing the suggested repairs? Include the review report here.","recommendation":"Describe the specific repairs, affected files, verification plan, and uncertainties here.","responseType":"approval"}
+```
+
+Replace the example text with the actual review and proposal.
+On `Approved`, implement only the approved repairs and verify the result.
+On `Rejected`, make no repairs and end with the review result.
+An unanswered or cancelled request does not authorize repairs.
+If the user already approved the specific repairs, proceed without asking again.
+If no repairs are proposed, output only the review report.
+Do not ask follow-up questions or offer unrelated work.
