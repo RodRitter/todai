@@ -1,0 +1,3 @@
+interface:
+  display_name: "Implement"
+  short_description: "Implement with TDD, review, and commit the work"
