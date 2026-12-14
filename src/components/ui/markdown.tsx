@@ -8,6 +8,7 @@ import { parseArtifactMention } from "@/domain/artifact-mentions";
 import { ArtifactMention } from "@/components/artifacts/artifact-mention";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { remarkOmitComments } from "@/lib/remark-omit-comments";
 import { richTextClassName } from "./rich-text-styles";
 
 export const Markdown = memo(function Markdown({
@@ -20,7 +21,7 @@ export const Markdown = memo(function Markdown({
   return (
     <div className={compact ? "min-w-0 text-sm leading-5 wrap-anywhere" : richTextClassName}>
       <ReactMarkdown
-        remarkPlugins={[remarkGfm]}
+        remarkPlugins={[remarkGfm, remarkOmitComments]}
         skipHtml
         components={compact ? compactComponents : fullComponents}
       >

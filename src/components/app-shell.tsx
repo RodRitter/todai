@@ -1,5 +1,6 @@
 "use client";
 
+import { AgentFilesNavigation } from "./instructions/agent-files-navigation";
 import { CountBadge } from "./ui/count-badge";
 import { useNavigationCounts, type NavigationCounts } from "./use-navigation-counts";
 import { SidebarDivider, SidebarPanel } from "./ui/sidebar-panel";
@@ -27,7 +28,7 @@ export function AppShell({
   navigationCounts?: NavigationCounts;
   headerActions?: ReactNode;
   headerTitle?: string;
-  screen?: "times" | "chat" | "board" | "agents" | "skills" | "artifacts" | "memory" | "settings";
+  screen?: "agent-files" | "times" | "chat" | "board" | "agents" | "skills" | "artifacts" | "memory" | "settings";
 }) {
   const counts = useNavigationCounts(navigationCounts);
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -51,6 +52,7 @@ export function AppShell({
           <WorkspaceSwitcher />
           <nav className="p-3" aria-label="Main navigation">
             <BoardNavigation active={screen === "board"} />
+            <AgentFilesNavigation activeFile={screen === "agent-files" ? headerTitle : undefined} />
             <SidebarDivider />
             <Button align="navigation" variant={screen === "chat" ? "secondary" : "ghost"} className="mt-1" asChild>
               <Link href="/chat" aria-current={screen === "chat" ? "page" : undefined} className="relative" aria-label="Chat" aria-description={counts.chat === undefined ? undefined : `${counts.chat} conversations`}><MessageSquare /><span className="hidden md:inline">Chat</span>
