@@ -1,0 +1,5 @@
+interface:
+  display_name: "Explain Simply"
+  short_description: "Explain again with brief context and simple words"
+policy:
+  allow_implicit_invocation: true
