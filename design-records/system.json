@@ -1,0 +1,5798 @@
+{
+  "schemaVersion": "0.1",
+  "manifest": {
+    "scope": {
+      "platform": "web",
+      "packages": [
+        "todai"
+      ]
+    },
+    "ownership": {
+      "mode": "existing-source",
+      "sourcePaths": [
+        "src/app/globals.css"
+      ],
+      "projectionPath": "tokens.tokens.json"
+    },
+    "adapters": [
+      {
+        "name": "plain-css",
+        "version": "0.1",
+        "coverage": "Authored custom properties only. No cascade or rendered verification.",
+        "warnings": [
+          {
+            "path": "src/app/globals.css",
+            "message": "Imported CSS was not followed: @import \"tailwindcss\""
+          },
+          {
+            "path": "src/app/globals.css",
+            "message": "Imported CSS was not followed: @import \"shadcn/tailwind.css\""
+          },
+          {
+            "path": "src/app/globals.css",
+            "message": "Imported CSS was not followed: @import \"tw-animate-css\""
+          },
+          {
+            "path": "src/app/globals.css",
+            "message": "Unsupported custom property declaration: --color-background: var(--background)"
+          },
+          {
+            "path": "src/app/globals.css",
+            "message": "Unsupported custom property declaration: --color-foreground: var(--foreground)"
+          },
+          {
+            "path": "src/app/globals.css",
+            "message": "Unsupported custom property declaration: --color-comment-header: var(--comment-header)"
+          },
+          {
+            "path": "src/app/globals.css",
+            "message": "Unsupported custom property declaration: --color-reply-header: var(--reply-header)"
+          },
+          {
+            "path": "src/app/globals.css",
+            "message": "Unsupported custom property declaration: --color-card: var(--card)"
+          },
+          {
+            "path": "src/app/globals.css",
+            "message": "Unsupported custom property declaration: --color-card-foreground: var(--card-foreground)"
+          },
+          {
+            "path": "src/app/globals.css",
+            "message": "Unsupported custom property declaration: --color-popover: var(--popover)"
+          },
+          {
+            "path": "src/app/globals.css",
+            "message": "Unsupported custom property declaration: --color-popover-foreground: var(--popover-foreground)"
+          },
+          {
+            "path": "src/app/globals.css",
+            "message": "Unsupported custom property declaration: --color-primary: var(--primary)"
+          },
+          {
+            "path": "src/app/globals.css",
+            "message": "Unsupported custom property declaration: --color-primary-foreground: var(--primary-foreground)"
+          },
+          {
+            "path": "src/app/globals.css",
+            "message": "Unsupported custom property declaration: --color-secondary: var(--secondary)"
+          },
+          {
+            "path": "src/app/globals.css",
+            "message": "Unsupported custom property declaration: --color-secondary-foreground: var(--secondary-foreground)"
+          },
+          {
+            "path": "src/app/globals.css",
+            "message": "Unsupported custom property declaration: --color-muted: var(--muted)"
+          },
+          {
+            "path": "src/app/globals.css",
+            "message": "Unsupported custom property declaration: --color-muted-foreground: var(--muted-foreground)"
+          },
+          {
+            "path": "src/app/globals.css",
+            "message": "Unsupported custom property declaration: --color-accent: var(--accent)"
+          },
+          {
+            "path": "src/app/globals.css",
+            "message": "Unsupported custom property declaration: --color-accent-foreground: var(--accent-foreground)"
+          },
+          {
+            "path": "src/app/globals.css",
+            "message": "Unsupported custom property declaration: --color-destructive: var(--destructive)"
+          },
+          {
+            "path": "src/app/globals.css",
+            "message": "Unsupported custom property declaration: --color-border: var(--border)"
+          },
+          {
+            "path": "src/app/globals.css",
+            "message": "Unsupported custom property declaration: --color-input: var(--input)"
+          },
+          {
+            "path": "src/app/globals.css",
+            "message": "Unsupported custom property declaration: --color-ring: var(--ring)"
+          },
+          {
+            "path": "src/app/globals.css",
+            "message": "Unsupported custom property declaration: --color-chart-1: var(--chart-1)"
+          },
+          {
+            "path": "src/app/globals.css",
+            "message": "Unsupported custom property declaration: --color-chart-2: var(--chart-2)"
+          },
+          {
+            "path": "src/app/globals.css",
+            "message": "Unsupported custom property declaration: --color-chart-3: var(--chart-3)"
+          },
+          {
+            "path": "src/app/globals.css",
+            "message": "Unsupported custom property declaration: --color-chart-4: var(--chart-4)"
+          },
+          {
+            "path": "src/app/globals.css",
+            "message": "Unsupported custom property declaration: --color-chart-5: var(--chart-5)"
+          },
+          {
+            "path": "src/app/globals.css",
+            "message": "Unsupported custom property declaration: --radius-sm: calc(var(--radius) - 4px)"
+          },
+          {
+            "path": "src/app/globals.css",
+            "message": "Unsupported custom property declaration: --radius-md: calc(var(--radius) - 2px)"
+          },
+          {
+            "path": "src/app/globals.css",
+            "message": "Unsupported custom property declaration: --radius-lg: var(--radius)"
+          },
+          {
+            "path": "src/app/globals.css",
+            "message": "Unsupported custom property declaration: --radius-xl: calc(var(--radius) + 2px)"
+          }
+        ]
+      }
+    ],
+    "validationProfile": "local-0.1",
+    "inventory": {
+      "files": [
+        {
+          "path": "AGENTS.md",
+          "category": "documentation",
+          "sha256": "9e0a1e38899291d7ec31facdf1d624c98291397ce3d1461c8850b77ee8d71242"
+        },
+        {
+          "path": "README.md",
+          "category": "documentation",
+          "sha256": "03e4118054e8e89a0e2ca73e939e1a5e51344b74aa1877d11bd1d7d6ff45ef34"
+        },
+        {
+          "path": "components.json",
+          "category": "configuration",
+          "sha256": "2cc1a8206b39ade49917b804fd9d67f95f2b9558ecc2a98bd35a211e0423b320"
+        },
+        {
+          "path": "docs/agent-output-formatting.md",
+          "category": "documentation",
+          "sha256": "441ac9c6afd778e9ced6d3c59a8f5f1700948b6b9cc805aebcd8b8c4ec47c7ad"
+        },
+        {
+          "path": "docs/design-guidelines.md",
+          "category": "documentation",
+          "sha256": "2a5a44f1809c6d3e5a1f8cd6ea5b310a611365b34852298e2dac0070992510a7"
+        },
+        {
+          "path": "docs/logo-mockups/README.md",
+          "category": "documentation",
+          "sha256": "5dc508539171636ab6bc72e1c492afd01e17cf348eb00bdc6fa4ebb72546f5ec"
+        },
+        {
+          "path": "docs/research/settings-ux.md",
+          "category": "documentation",
+          "sha256": "eb028350a5f58ec600277bdbfbb900ef4661c7c0082fa19dcea14080d5fa93a1"
+        },
+        {
+          "path": "docs/shadcn-ai-elements.md",
+          "category": "documentation",
+          "sha256": "6da30cbd195dfb39c77ab9fa4d9e5e1dded51f28b0e661b85e5c87ddfcfa2b1b"
+        },
+        {
+          "path": "docs/todai-plan.md",
+          "category": "documentation",
+          "sha256": "678d9a1f6bb4436660f6bb4ba6d1ff7726aad210a878a1b4336fbeb162131bb7"
+        },
+        {
+          "path": "docs/user-guide.md",
+          "category": "documentation",
+          "sha256": "002be1dd43f8be728ad7b787783ef19a51605a4932810ea3573ff0caea8de84c"
+        },
+        {
+          "path": "docs/writing-rules.md",
+          "category": "documentation",
+          "sha256": "ad7ef92025776c3650a5c5b0701b893630bc242243c12178631e77e879dcc4a5"
+        },
+        {
+          "path": "eslint.config.mjs",
+          "category": "configuration",
+          "sha256": "423cd6bcaf57d4ee785d9977ce48b7b8ad61fb8671a6a1e2ad818444864a50bb"
+        },
+        {
+          "path": "next.config.ts",
+          "category": "configuration",
+          "sha256": "a34da7eef3a96d814cb7d48b1c5fde9fb817d6fcc658134f9d60790e34e2e5fc"
+        },
+        {
+          "path": "package.json",
+          "category": "configuration",
+          "sha256": "f98be6bb3324dd832aca6b42a403e6e243b1579c76824eae7612ea93d6399e52"
+        },
+        {
+          "path": "postcss.config.mjs",
+          "category": "configuration",
+          "sha256": "b783348d5618047d0f37e12acd15c5a2c5f02809d8711e0764c9cea52750346c"
+        },
+        {
+          "path": "src/app/agents/page.tsx",
+          "category": "interface-source",
+          "sha256": "f9f385d40d6618c2c1b185cc6e66d10452a742ce2520059559d9b6e75f79aca5"
+        },
+        {
+          "path": "src/app/artifacts/page.tsx",
+          "category": "interface-source",
+          "sha256": "08cef48972c5f1211e625285d9aeed66385af9b855afec718c13fab65fe2f791"
+        },
+        {
+          "path": "src/app/chat/page.tsx",
+          "category": "interface-source",
+          "sha256": "77581124792ea5e5b3d159fa7a2631b1abbdbac6afaf46d0e4b7078012da5c70"
+        },
+        {
+          "path": "src/app/dev-journal/page.tsx",
+          "category": "interface-source",
+          "sha256": "90339a3eb13855cc2bf0ada884d2dc971da8471c4ec4a99de96ddc7a1ff37113"
+        },
+        {
+          "path": "src/app/globals.css",
+          "category": "css",
+          "sha256": "b699d1ce17f12f782aceb7cdc2f2f2992fed3116f1d5641c4ca29b958807e65f"
+        },
+        {
+          "path": "src/app/layout.tsx",
+          "category": "interface-source",
+          "sha256": "a8726a2e9cefed75496fb4813dc7767e64dd3b765a9928ab600d7db856e85773"
+        },
+        {
+          "path": "src/app/memory/page.tsx",
+          "category": "interface-source",
+          "sha256": "7c39e209338d35fbce1b77f4f3360ebbeb684c9b508d592e92f29adbdec4020e"
+        },
+        {
+          "path": "src/app/page.tsx",
+          "category": "interface-source",
+          "sha256": "145660b61c7cb08c3e2d2af41cd961cab00350e31072306b20e9adebe6e4439c"
+        },
+        {
+          "path": "src/app/settings/page.tsx",
+          "category": "interface-source",
+          "sha256": "1f0ab53dd71c15b6794d85ae09af86b81f0e3c45c1aeea0fe9dd3b76bfc8a9c9"
+        },
+        {
+          "path": "src/app/skills/page.tsx",
+          "category": "interface-source",
+          "sha256": "0f6eb2648d146fe155930167c29446377e9ced342a10d080d27bcc2aa45b7083"
+        },
+        {
+          "path": "src/app/tasks/[id]/page.tsx",
+          "category": "interface-source",
+          "sha256": "cf4f18b7ad7b7c55975eccdcf520acb2633e7b61a70701dae42d0479d9eb576c"
+        },
+        {
+          "path": "src/components/app-shell.stories.tsx",
+          "category": "interface-source",
+          "sha256": "0915ab648b6d605d76fd52b922ecbb752ae2619b3d1dc43d11a12318f3dfef13"
+        },
+        {
+          "path": "src/components/app-shell.tsx",
+          "category": "interface-source",
+          "sha256": "edee85aa032c79c418f4a83541e633387ea334eb685575e58068d60db9e6308b"
+        },
+        {
+          "path": "src/components/artifacts/artifact-attachments.stories.tsx",
+          "category": "interface-source",
+          "sha256": "0e1f2855c5f4ee9b103aa7d94c36edd0738c2288547e6d8a4e0d3a4454ab56c8"
+        },
+        {
+          "path": "src/components/artifacts/artifact-attachments.tsx",
+          "category": "interface-source",
+          "sha256": "f67a577640afa2b2666db8265a72814294f9a944339d4e66e2d1dbfff4b9c189"
+        },
+        {
+          "path": "src/components/artifacts/artifact-create-dialog.stories.tsx",
+          "category": "interface-source",
+          "sha256": "87ad3e8ddfdeed8bc5af8ed412ec05bcad38163bb101d066423de39c6f90696d"
+        },
+        {
+          "path": "src/components/artifacts/artifact-create-dialog.tsx",
+          "category": "interface-source",
+          "sha256": "56d48bd1ae64e585a98dc704acab86a086a18317ed7539cc68ecf71f76748248"
+        },
+        {
+          "path": "src/components/artifacts/artifact-mention.tsx",
+          "category": "interface-source",
+          "sha256": "f5609e4b8abf67a3990b0893b8390fec80d27ec0866c6d4420086c753df1073c"
+        },
+        {
+          "path": "src/components/artifacts/artifact-table.stories.tsx",
+          "category": "interface-source",
+          "sha256": "41b705ce75f85636260ef0b5b9bfb18afe842779f435c9d2f778694a2b42bc3a"
+        },
+        {
+          "path": "src/components/artifacts/artifact-table.tsx",
+          "category": "interface-source",
+          "sha256": "3718a8f9812f8daf66fc9bc8c064543f25a3b1a8a1f3d332acba41eb0031f997"
+        },
+        {
+          "path": "src/components/artifacts/artifact-upload.stories.tsx",
+          "category": "interface-source",
+          "sha256": "df1a96d145ec3d6ccf0f964cd5cbf54fb51fc8edd0a495fea94001001000987f"
+        },
+        {
+          "path": "src/components/artifacts/artifact-upload.tsx",
+          "category": "interface-source",
+          "sha256": "6ce3beef5b4a39bccd13b3fbffbee7241b4f2bae0523f3c36ece62f6a17dbafd"
+        },
+        {
+          "path": "src/components/artifacts/artifact-viewer.stories.tsx",
+          "category": "interface-source",
+          "sha256": "4ffb82cefa13ef1edafbae2a7db915f2aea44d81b976948b5344ab9eb66de54f"
+        },
+        {
+          "path": "src/components/artifacts/artifact-viewer.tsx",
+          "category": "interface-source",
+          "sha256": "810479d2e53703b2ba00a4f709ba84269d9b1f626c95131e6bf3ee4640ebfe91"
+        },
+        {
+          "path": "src/components/artifacts/artifacts-page.tsx",
+          "category": "interface-source",
+          "sha256": "24c3d0fad62f97e9e1aaa3f7833b1156681ed6d586f014f490abed7225252bb4"
+        },
+        {
+          "path": "src/components/artifacts/attachment-row.tsx",
+          "category": "interface-source",
+          "sha256": "c8c0e47dcb6875e93caa76807e1968875c41536abeea7b2c6c93d05a4da18591"
+        },
+        {
+          "path": "src/components/artifacts/comment-image-grid.stories.tsx",
+          "category": "interface-source",
+          "sha256": "598cf526905aedd86afead15a623d80dc75d8fe6d668ab81e94cda5f96d98567"
+        },
+        {
+          "path": "src/components/artifacts/comment-image-grid.tsx",
+          "category": "interface-source",
+          "sha256": "cd3de31cbdb052bba0f2539213bf990cda175598fbbb74d39c3e8bb7a21fdcf7"
+        },
+        {
+          "path": "src/components/artifacts/pdf-preview.tsx",
+          "category": "interface-source",
+          "sha256": "696c0868185fe17b10e1fa840c755adffef8d696894f49f40e73095a62451f1b"
+        },
+        {
+          "path": "src/components/chat/task-chat.stories.tsx",
+          "category": "interface-source",
+          "sha256": "639fd4ade09f28c98e7367777ae46bd1ffe7eed95a3072d9bb44be7dceedfa33"
+        },
+        {
+          "path": "src/components/chat/task-chat.tsx",
+          "category": "interface-source",
+          "sha256": "990bf1c3df9da7fc214a3f54dc109472c52014a982ddf0b1e37ae669402bb9e9"
+        },
+        {
+          "path": "src/components/chat/workspace-chat-view.tsx",
+          "category": "interface-source",
+          "sha256": "3702dc116fb2113b3fd517df2bf3bb650537032d05b8abaa1d5679b9ac27a025"
+        },
+        {
+          "path": "src/components/chat/workspace-chat.stories.tsx",
+          "category": "interface-source",
+          "sha256": "5806bb735a466ec71586ce037fb4245ec103f26ca423f16a05bb886b03ac98be"
+        },
+        {
+          "path": "src/components/chat/workspace-chat.tsx",
+          "category": "interface-source",
+          "sha256": "365f5ecf0a79e0e6f4e4101d2bb8f0225f5f2fe75ba90f1cfe48d2f5c6598cd7"
+        },
+        {
+          "path": "src/components/conversation/conversation-composer.tsx",
+          "category": "interface-source",
+          "sha256": "f0fae2d5af97669659d0e6626cca5b33cfbc983006b10e35f34a7a92cca641ad"
+        },
+        {
+          "path": "src/components/conversation/conversation-message.stories.tsx",
+          "category": "interface-source",
+          "sha256": "0078aa442b9ebd57f9a55a59b47c4a0b36220c0964ec20e647381b78e3d47dff"
+        },
+        {
+          "path": "src/components/conversation/conversation-message.tsx",
+          "category": "interface-source",
+          "sha256": "ea8ee20c75b73677e6e7d13154b525da7fb0d75bef26e56a6af124cc20223afa"
+        },
+        {
+          "path": "src/components/execution-activity.stories.tsx",
+          "category": "interface-source",
+          "sha256": "5f965760e8d5e5e1a280939ddb9c3bee15f3c88bff70778a65bdbd998ce6e848"
+        },
+        {
+          "path": "src/components/execution-activity.tsx",
+          "category": "interface-source",
+          "sha256": "10f0bee382ba5dab4822176c1c1e38cc8a22f186a86957f19fb509093eaf3089"
+        },
+        {
+          "path": "src/components/memory/memory-controls.stories.tsx",
+          "category": "interface-source",
+          "sha256": "40b609f12d3a7d2b80cbb0c85b84209ec4195d56937161730d8ce69f01bd70ff"
+        },
+        {
+          "path": "src/components/memory/memory-controls.tsx",
+          "category": "interface-source",
+          "sha256": "11180137616e3530f4933f7f482f3907d81d9e0b6a4d33604764ba596ee27f51"
+        },
+        {
+          "path": "src/components/memory/memory-page.stories.tsx",
+          "category": "interface-source",
+          "sha256": "1bf0b3e426aef8f5b524a9ec07064c3ff6db1bdbcf5638ef3ee42beb1e218fc4"
+        },
+        {
+          "path": "src/components/memory/memory-page.tsx",
+          "category": "interface-source",
+          "sha256": "6885cbae7799fdf04ea9d4b3cfd5b02cffcc327d62bfc84aa5940d64b760f42b"
+        },
+        {
+          "path": "src/components/memory/memory-preview.stories.tsx",
+          "category": "interface-source",
+          "sha256": "1b42588f31b8f69e092ffc89ddcd660d60ef44e49f346c55971cfa3243cdd0ba"
+        },
+        {
+          "path": "src/components/memory/memory-preview.tsx",
+          "category": "interface-source",
+          "sha256": "501accb2b8abde96437bcbf7f8d77e13e584bbfc9ec91d49ed8fac392e9654ec"
+        },
+        {
+          "path": "src/components/reset-credit-tracking-dialog.tsx",
+          "category": "interface-source",
+          "sha256": "4f021630d6786c9cf7b3f8fbde9b406d0087fa951f7ad01802206ed7900bde94"
+        },
+        {
+          "path": "src/components/server-notifications.stories.tsx",
+          "category": "interface-source",
+          "sha256": "cf3c0e6438b881f5473f9ce6b83bc93cb82870a8ec8a8f08a766f31434db31f2"
+        },
+        {
+          "path": "src/components/server-notifications.tsx",
+          "category": "interface-source",
+          "sha256": "41da1379e8a91d95c98afd88d454cafe2c6f72a476fdf2dc08169496944ab843"
+        },
+        {
+          "path": "src/components/skills/skill-tree.stories.tsx",
+          "category": "interface-source",
+          "sha256": "c1a0a61646d8f632779d6a486cde2ea4ff9d17e567492f09dd510c7d4617d77d"
+        },
+        {
+          "path": "src/components/skills/skill-tree.tsx",
+          "category": "interface-source",
+          "sha256": "d1f47fd3a5dddd31618380297c309f6967572b56c98076e7e725e947e2bf7b01"
+        },
+        {
+          "path": "src/components/skills/skills-page.tsx",
+          "category": "interface-source",
+          "sha256": "8cc903a630ef4f229816da4a47cf59737e70b0fff766085335a8c4d9363b1494"
+        },
+        {
+          "path": "src/components/tasks/activity-tab-trigger.stories.tsx",
+          "category": "interface-source",
+          "sha256": "921f72d5ca6638fabf69b379337f2f448b527519d8a42d990bb1a7d97e287add"
+        },
+        {
+          "path": "src/components/tasks/activity-tab-trigger.tsx",
+          "category": "interface-source",
+          "sha256": "5339a6ef7f805845eff6f93e9787106270f51c6fad12f783b17060684ad616b6"
+        },
+        {
+          "path": "src/components/tasks/agent-editor.stories.tsx",
+          "category": "interface-source",
+          "sha256": "22fff8d98e1954bd424042f5ec96bdb01ec8558c029122af5e1e62a526698544"
+        },
+        {
+          "path": "src/components/tasks/agent-editor.tsx",
+          "category": "interface-source",
+          "sha256": "ac8c9db17296b3931829d2b7c4c38ac356ad1200dfdd49ea33e04241d269f525"
+        },
+        {
+          "path": "src/components/tasks/agent-library.stories.tsx",
+          "category": "interface-source",
+          "sha256": "42928758403151256e770b188ca400a5c5cf53b90b265afb5e2f4feb968a52ee"
+        },
+        {
+          "path": "src/components/tasks/agent-library.tsx",
+          "category": "interface-source",
+          "sha256": "c6bcc2795dd5652a92df9f6869d72526b0d8256ae9a5bcee7925346dab16732c"
+        },
+        {
+          "path": "src/components/tasks/agent-status.stories.tsx",
+          "category": "interface-source",
+          "sha256": "ae72884cc96dbfee2c39d530b6ffab6086a39b913a842fcf29f581e0abd1151e"
+        },
+        {
+          "path": "src/components/tasks/agent-status.tsx",
+          "category": "interface-source",
+          "sha256": "e24f6db587316ae7ebdbdaab0a58cdb0b84345835df38a442fd4452f566fbc31"
+        },
+        {
+          "path": "src/components/tasks/board-header.tsx",
+          "category": "interface-source",
+          "sha256": "b087022edf7787649ba9d963d51be33aff1aa3bd950251568d968d12b3e4890d"
+        },
+        {
+          "path": "src/components/tasks/board-navigation.stories.tsx",
+          "category": "interface-source",
+          "sha256": "5266bf674a9c84e914518fd715e30c9171cef4fa6865b5c556ec1e5178c42d8b"
+        },
+        {
+          "path": "src/components/tasks/board-navigation.tsx",
+          "category": "interface-source",
+          "sha256": "696ed3ad24f20c1e4d4a87ffb713b5c170394a02ebfbb38f254a3788e9f29e42"
+        },
+        {
+          "path": "src/components/tasks/board-settings-dialog.tsx",
+          "category": "interface-source",
+          "sha256": "39da152dca0ed5386d85a4072d95b903b39542ad89d1a0a797ac888949aa3171"
+        },
+        {
+          "path": "src/components/tasks/board-settings.stories.tsx",
+          "category": "interface-source",
+          "sha256": "50c559818cfffad2d6b1f22358d6f88bbdebfd8988fd6ae4ac1519d18d3606ac"
+        },
+        {
+          "path": "src/components/tasks/board-settings.tsx",
+          "category": "interface-source",
+          "sha256": "2db91aa80bbb340d26506948b17fa141320282a3e63bb813cff011f8f4a1492a"
+        },
+        {
+          "path": "src/components/tasks/column-agent-picker.stories.tsx",
+          "category": "interface-source",
+          "sha256": "bc2bd17ec3677f5063e4b884ed326101280fab309f5093e9325bc1d481d5491b"
+        },
+        {
+          "path": "src/components/tasks/column-agent-picker.tsx",
+          "category": "interface-source",
+          "sha256": "5750b4aaab5f73856d27a3522f346c49d81f376d9e9a7d551da7b4ccaa9e43b0"
+        },
+        {
+          "path": "src/components/tasks/column-editor.stories.tsx",
+          "category": "interface-source",
+          "sha256": "1493c8415aa8bfffea0b36619dde1e343fa4d40b6c27998bccca87fa7bd8d6ff"
+        },
+        {
+          "path": "src/components/tasks/column-editor.tsx",
+          "category": "interface-source",
+          "sha256": "cd47c79ff33b100a309ee599e555f04d064502f084ce03ead07fb82e7958b376"
+        },
+        {
+          "path": "src/components/tasks/column-settings-dialog.tsx",
+          "category": "interface-source",
+          "sha256": "714338c76408ee3d16bf25cf85efec822b7dbb0feec9d73d16996bb28b90556e"
+        },
+        {
+          "path": "src/components/tasks/column-settings.stories.tsx",
+          "category": "interface-source",
+          "sha256": "93246461259139be68a4401fd7b1cfdcf2d8d286f620056060d877f227deece3"
+        },
+        {
+          "path": "src/components/tasks/column-settings.tsx",
+          "category": "interface-source",
+          "sha256": "9d84b1fc3d29b9735af416fafcdd0ae4f2425f8720795703a406f0c898365bdb"
+        },
+        {
+          "path": "src/components/tasks/comment-reference.stories.tsx",
+          "category": "interface-source",
+          "sha256": "edc65fbc0be32957d21952e752600a672d945cb8e0c7db232501a4e6d2fe6ff3"
+        },
+        {
+          "path": "src/components/tasks/comment-reference.tsx",
+          "category": "interface-source",
+          "sha256": "941cc84253e9e4aba193819aa711c02bd43ad6e4147d4cc8ef310034ad10b20f"
+        },
+        {
+          "path": "src/components/tasks/comment-run.tsx",
+          "category": "interface-source",
+          "sha256": "859afd7e47b8393b3231159f9bed529f932421fefe2266965602fa28d0591a0f"
+        },
+        {
+          "path": "src/components/tasks/configuration-transfer.stories.tsx",
+          "category": "configuration",
+          "sha256": "f991fac259587314d3cb208bb5b67332b4e5a7e2b0cfa0f42a5aa128497ffd63"
+        },
+        {
+          "path": "src/components/tasks/configuration-transfer.tsx",
+          "category": "configuration",
+          "sha256": "2ae81354b91abed1aa38b942db31b4111f987031fee09ea5c25a15f7052d5223"
+        },
+        {
+          "path": "src/components/tasks/create-workspace.stories.tsx",
+          "category": "interface-source",
+          "sha256": "cff744b95b7779c63f6de7ea39bc1bb6839d61668b8e14ffe1f642c51b299cc6"
+        },
+        {
+          "path": "src/components/tasks/create-workspace.tsx",
+          "category": "interface-source",
+          "sha256": "ad6355f1a496b591b8a5a8c8b9d25a3cda1eb096f74bf3cea3f9d69cc172b825"
+        },
+        {
+          "path": "src/components/tasks/credit-settings.tsx",
+          "category": "interface-source",
+          "sha256": "c13905d49838c5b891b83f763ace299f3aa9414f785aac790ccdbb1d54d69e23"
+        },
+        {
+          "path": "src/components/tasks/description-editor.stories.tsx",
+          "category": "interface-source",
+          "sha256": "22fc1f51f79c089ee5b6b2fec1bbb9099e9b9e3837a991d14a34dfd6038c2106"
+        },
+        {
+          "path": "src/components/tasks/description-editor.tsx",
+          "category": "interface-source",
+          "sha256": "27e2d30e82192066a1c8c16abdd788181f176fbe5cd1b902011b9b3e16eef24b"
+        },
+        {
+          "path": "src/components/tasks/description-field.tsx",
+          "category": "interface-source",
+          "sha256": "8696e107884c36b924022054b3dd7a9388540a32281d98ec4a685faef42622a3"
+        },
+        {
+          "path": "src/components/tasks/editor-features.tsx",
+          "category": "interface-source",
+          "sha256": "c416c02d8ba526a06a19563042055cc28d47f3f67a567340fc65dda0e2c29369"
+        },
+        {
+          "path": "src/components/tasks/entity-picker.tsx",
+          "category": "interface-source",
+          "sha256": "c13672d4552b54f8acc17267fc6c27d1c4a057368511ec7370bf5343dc48e32d"
+        },
+        {
+          "path": "src/components/tasks/executor-settings.stories.tsx",
+          "category": "interface-source",
+          "sha256": "449aa606bab74aa43936b1422c856a11575edf14dcb7899bf1bb1d4ae7a178f4"
+        },
+        {
+          "path": "src/components/tasks/executor-settings.tsx",
+          "category": "interface-source",
+          "sha256": "ec5504cf3a85937d53d5a8011001c649703ac01262288f8cd3cebe3c82aecdcf"
+        },
+        {
+          "path": "src/components/tasks/general-settings.stories.tsx",
+          "category": "interface-source",
+          "sha256": "a00df705af41f1c95cac7e7402ea391c30d8f45fcae41e878f8cb05dcb155945"
+        },
+        {
+          "path": "src/components/tasks/general-settings.tsx",
+          "category": "interface-source",
+          "sha256": "c029ce487be90621ca97d284e07d1aaa10c8e21d9261aa60d56aaa52be0883b5"
+        },
+        {
+          "path": "src/components/tasks/get-started.tsx",
+          "category": "interface-source",
+          "sha256": "cd63cebecc08f92364efcada2df3056a00a1657331cf2fb7c0f71af93b388e81"
+        },
+        {
+          "path": "src/components/tasks/jira-ticket-import.tsx",
+          "category": "interface-source",
+          "sha256": "54ad9786f6619c613d19c199994f9d7ce36fc90773299df0a7bbbec8815d91d4"
+        },
+        {
+          "path": "src/components/tasks/persistent-workspace.tsx",
+          "category": "interface-source",
+          "sha256": "405dd32d0e6f418268b3f7ecd453b664ddfc8834d8836d093fd5ad1606bec75e"
+        },
+        {
+          "path": "src/components/tasks/reference-popover.tsx",
+          "category": "interface-source",
+          "sha256": "1781765d89a25ad434853981cd076739e3a1e77e861f4d4b9acd6997caefad7f"
+        },
+        {
+          "path": "src/components/tasks/run-activity.tsx",
+          "category": "interface-source",
+          "sha256": "118326d08656068ae087e28033dd7b3eaed0c6bf40b6d8c1a2a378c709095029"
+        },
+        {
+          "path": "src/components/tasks/run-goals.stories.tsx",
+          "category": "interface-source",
+          "sha256": "5eda8e611b8192bf3598ca139d7a60285fe045ca30dfc2d1af45cb67de31121e"
+        },
+        {
+          "path": "src/components/tasks/run-goals.tsx",
+          "category": "interface-source",
+          "sha256": "9e555492c3860064e21ebb099251d025d944c4d0bd75de67f7f377639581ea0f"
+        },
+        {
+          "path": "src/components/tasks/settings-scope.tsx",
+          "category": "interface-source",
+          "sha256": "1218bb62804ceed79c71a8e24cf8a6a355084895238ef2d199725fb9dfe69855"
+        },
+        {
+          "path": "src/components/tasks/settings-sections.tsx",
+          "category": "interface-source",
+          "sha256": "db754e9a1113c9adfb17cce1686978a7680d998a296d62390b8cd12b4ee42318"
+        },
+        {
+          "path": "src/components/tasks/task-board.stories.tsx",
+          "category": "interface-source",
+          "sha256": "fd54ed2b3b63163f0e1d621826e99ab8143735b28f46e791609137e1de22a819"
+        },
+        {
+          "path": "src/components/tasks/task-board.tsx",
+          "category": "interface-source",
+          "sha256": "5065f4950bbfd5994d397edce95e3916502d7d8d0c45ffe67f39144767014737"
+        },
+        {
+          "path": "src/components/tasks/task-branch.tsx",
+          "category": "interface-source",
+          "sha256": "90f7b6ea4601958b4a1d13dc30cba23aa9ac202960fbbe57b24b2452a94b7c65"
+        },
+        {
+          "path": "src/components/tasks/task-card-metadata.tsx",
+          "category": "interface-source",
+          "sha256": "c20631b9dc78cd2b9eca782982b6e62fb800332cfc65f0e761c956d5809c449d"
+        },
+        {
+          "path": "src/components/tasks/task-card.stories.tsx",
+          "category": "interface-source",
+          "sha256": "10c092155008faa0f1d5379304b83ee9cee14580878b5525c03fc78958a884c9"
+        },
+        {
+          "path": "src/components/tasks/task-card.tsx",
+          "category": "interface-source",
+          "sha256": "792f69d67de9dc93f8da7fca12d0505cc7ed5c45cae5d03b8bd5dc0dce04a430"
+        },
+        {
+          "path": "src/components/tasks/task-column.stories.tsx",
+          "category": "interface-source",
+          "sha256": "71a88cd7e0f2fe0b93bc4a1185bf1787a07e7ae7242851f87e56942b4db11f4d"
+        },
+        {
+          "path": "src/components/tasks/task-column.tsx",
+          "category": "interface-source",
+          "sha256": "ff4c8f686b01e78c59f15b82d21e2b2046cc6e460460b2ea38d0e0e35147794a"
+        },
+        {
+          "path": "src/components/tasks/task-comments.stories.tsx",
+          "category": "interface-source",
+          "sha256": "e7011d3fdd4e503206bc936756b1f51f79ab58d85639d32b658a27d8f6ef9c30"
+        },
+        {
+          "path": "src/components/tasks/task-comments.tsx",
+          "category": "interface-source",
+          "sha256": "32ffe206c5da45e61757c54ffdac74ad0b1d2270fc9633921936681c0ab06e27"
+        },
+        {
+          "path": "src/components/tasks/task-editor.stories.tsx",
+          "category": "interface-source",
+          "sha256": "ab7c994972c707185ec0d2f20721c0ad40eb758cb548a9bd527a8926509ff44e"
+        },
+        {
+          "path": "src/components/tasks/task-editor.tsx",
+          "category": "interface-source",
+          "sha256": "2aa8d527ba99a1535dcb6e708bc4b9749a0654206eea7ef1ed9bac31fb5bad74"
+        },
+        {
+          "path": "src/components/tasks/task-id.tsx",
+          "category": "interface-source",
+          "sha256": "d7c3f583e317b81cc302580999a3a79aab778b798d8b69af195ba17493624978"
+        },
+        {
+          "path": "src/components/tasks/task-merge-dialog.stories.tsx",
+          "category": "interface-source",
+          "sha256": "e7b0e885caa8ef0830a17a30a781cf3a1fab5f2cfa636b438cce33e7aa92478e"
+        },
+        {
+          "path": "src/components/tasks/task-merge-dialog.tsx",
+          "category": "interface-source",
+          "sha256": "13453809b3b8d4ab321559407321448d9cf3ba67d1180ee8762f1fe7312bbe95"
+        },
+        {
+          "path": "src/components/tasks/task-reference-view.stories.tsx",
+          "category": "interface-source",
+          "sha256": "c1c77972b490628b2b470dc077333244d8e864d578497ebf5f1ab65e0ae8f8d0"
+        },
+        {
+          "path": "src/components/tasks/task-reference-view.tsx",
+          "category": "interface-source",
+          "sha256": "043492e9919b2e0d10e3cec69a63b28155d5998abc087fecc8e413ac050e2da2"
+        },
+        {
+          "path": "src/components/tasks/task-usage.stories.tsx",
+          "category": "interface-source",
+          "sha256": "2121fea84aa941999fe5cd047cae96c685a0c5dde760ccf49f8a66159fc88926"
+        },
+        {
+          "path": "src/components/tasks/task-usage.tsx",
+          "category": "interface-source",
+          "sha256": "eb7b3b5356a4496d3b5b10ae36e37cbaea396e9b02a1255018f30ebc334a00f2"
+        },
+        {
+          "path": "src/components/tasks/user-name-field.tsx",
+          "category": "interface-source",
+          "sha256": "93f568de73fdc1bbb9c12fd70bda625a0dc2b3fdaaeb5d06283d379a8530b269"
+        },
+        {
+          "path": "src/components/tasks/workspace-archive.stories.tsx",
+          "category": "interface-source",
+          "sha256": "9ecdc3a37fed2f5d401b7aaf317b229a5651a1a076af820aa73c6c25adc7ea36"
+        },
+        {
+          "path": "src/components/tasks/workspace-archive.tsx",
+          "category": "interface-source",
+          "sha256": "dc720bf87303d87464ba13fc937f3c3f40b1e2eb9c505dc48c776c930a84e0af"
+        },
+        {
+          "path": "src/components/tasks/workspace-cleanup.stories.tsx",
+          "category": "interface-source",
+          "sha256": "2ee56054b906e5695a5f53eaaad37ed0249b6be629fd0a94c6b245b9ffee8ed3"
+        },
+        {
+          "path": "src/components/tasks/workspace-cleanup.tsx",
+          "category": "interface-source",
+          "sha256": "67b7ec0d4122e8da6a1effe810ccd165b1c5981e82e1b7aefd36ad55b3e5d593"
+        },
+        {
+          "path": "src/components/tasks/workspace-settings-tab.stories.tsx",
+          "category": "interface-source",
+          "sha256": "825b689dfc0e655b08eb26a2a670e651addf3eea2b00221c77da6ed29b5f41dc"
+        },
+        {
+          "path": "src/components/tasks/workspace-settings-tab.tsx",
+          "category": "interface-source",
+          "sha256": "ac1359871d9160a8b375c2bee6e84a1cbcb39935929507851be263220b1e3f51"
+        },
+        {
+          "path": "src/components/tasks/workspace-settings.tsx",
+          "category": "interface-source",
+          "sha256": "3b1dbbe67695eec1bc5147f2ff971e6f439f79dd0ea8ad357eda990b083a6269"
+        },
+        {
+          "path": "src/components/theme-provider.tsx",
+          "category": "interface-source",
+          "sha256": "cdaed9b31b968def021b8d368aa0bace57e6a3493e9a472193413d6f7d120197"
+        },
+        {
+          "path": "src/components/theme-switcher.stories.tsx",
+          "category": "interface-source",
+          "sha256": "4190b198041ab8a38ee9c2ca618649a98eeaf857e6e2bfb5c475483c3a0f4b28"
+        },
+        {
+          "path": "src/components/theme-switcher.tsx",
+          "category": "interface-source",
+          "sha256": "59b36751837dded3379bd3fd92d2baece04e6531146626ffbbb14c7e75e76d88"
+        },
+        {
+          "path": "src/components/times/generation-controls.stories.tsx",
+          "category": "interface-source",
+          "sha256": "41bb4ac23308f3bc791fd0a3a4a5d6e517bc99205c963aea4783d83be07d64b6"
+        },
+        {
+          "path": "src/components/times/generation-controls.tsx",
+          "category": "interface-source",
+          "sha256": "5129f19aec462160eef59da2bbb423854639e824b35ab68f7f17ac98929196b7"
+        },
+        {
+          "path": "src/components/times/newspaper.module.css",
+          "category": "css",
+          "sha256": "58f7b1093f16cc7e864c730f0e76cb0b3643cc8815b7c1cafcb9246a3402f7e6"
+        },
+        {
+          "path": "src/components/times/newspaper.stories.tsx",
+          "category": "interface-source",
+          "sha256": "700603392299082e188df73e036090e7be6cda812a005f167554fab05eb4bdda"
+        },
+        {
+          "path": "src/components/times/newspaper.tsx",
+          "category": "interface-source",
+          "sha256": "f557932dd611530a1aa01fb53b9700c5ed8de546f1be557a96613a3671066149"
+        },
+        {
+          "path": "src/components/times/times-page.tsx",
+          "category": "interface-source",
+          "sha256": "c1a098101709a5b59e25ae620298297404beb80fe0192e98ed3e2940250e41d2"
+        },
+        {
+          "path": "src/components/tracked-credits.stories.tsx",
+          "category": "interface-source",
+          "sha256": "88976a5b848c47c6cf3b5964cca90633ff58c283d16f291fc2daa0efad1aef74"
+        },
+        {
+          "path": "src/components/tracked-credits.tsx",
+          "category": "interface-source",
+          "sha256": "47fb4fbb87c3c362cf08a1e20b6dc09878fac623b4ab0ccf386ca7ea22d565d3"
+        },
+        {
+          "path": "src/components/ui/accordion.tsx",
+          "category": "interface-source",
+          "sha256": "ac6885016ba1845aaa1f2ba532709f290a388bbfda1eba00c9585a048c19c3f4"
+        },
+        {
+          "path": "src/components/ui/alert.tsx",
+          "category": "interface-source",
+          "sha256": "1f7e82651f5e9a7b6c6230bcdd2ffa62c4a8ab83a92cce651c19cdccc873fdab"
+        },
+        {
+          "path": "src/components/ui/brand-logo.stories.tsx",
+          "category": "interface-source",
+          "sha256": "9fb8e63d8d1a29ae944258cf3697d0f35832b74d65555f32da3ef085d5516e77"
+        },
+        {
+          "path": "src/components/ui/brand-logo.tsx",
+          "category": "interface-source",
+          "sha256": "58a0158254f2feb623e9e3fd643fe834e742efbbe05b5b360cd39b250dc00a38"
+        },
+        {
+          "path": "src/components/ui/breadcrumb.stories.tsx",
+          "category": "interface-source",
+          "sha256": "07a6997b40cab6a6449eadc5bb8328404cba189d6d3a05cd81fb79ffeccdd44f"
+        },
+        {
+          "path": "src/components/ui/breadcrumb.tsx",
+          "category": "interface-source",
+          "sha256": "562ff3058c32f691d4b443c3ec8c8d35b2611a8b9a6b59258297278b17f6be2d"
+        },
+        {
+          "path": "src/components/ui/bubble.tsx",
+          "category": "interface-source",
+          "sha256": "64bcd36ae5bef0c96999bd816edad0faa269eb86e4e394c5895572977f81eacb"
+        },
+        {
+          "path": "src/components/ui/button.stories.tsx",
+          "category": "interface-source",
+          "sha256": "d365fec9bb824283e6875908efecbaa67891b4687a1ad86700a30ddfeb1b6b7f"
+        },
+        {
+          "path": "src/components/ui/button.tsx",
+          "category": "interface-source",
+          "sha256": "2bd47f0a3cc858ab613d8c459794a9240b1cb8c576df169f6444b623cf6ee500"
+        },
+        {
+          "path": "src/components/ui/card.stories.tsx",
+          "category": "interface-source",
+          "sha256": "2a06fc62aafbb918b8e9618d9296500318e60868f0dc85c27a4118aa752233fe"
+        },
+        {
+          "path": "src/components/ui/card.tsx",
+          "category": "interface-source",
+          "sha256": "16e1d2f60ef7a51c459f8c975880fa855f6a4ad622e30aa599fcefe7b2ca65f1"
+        },
+        {
+          "path": "src/components/ui/collapsible.tsx",
+          "category": "interface-source",
+          "sha256": "0481c3679cad4a6990ce5a2d43e63d040511f2a305eec700a41dee5f078cdc43"
+        },
+        {
+          "path": "src/components/ui/combobox.stories.tsx",
+          "category": "interface-source",
+          "sha256": "f027c1965a80da760839cdf141562b72af2b72d8239e1c8c650cd835b62b3b7e"
+        },
+        {
+          "path": "src/components/ui/combobox.tsx",
+          "category": "interface-source",
+          "sha256": "8f5616bb8490ed8fa17d2f0beecd8a14b6419bf4f376a3c685665cc88284d7bb"
+        },
+        {
+          "path": "src/components/ui/confirmation.stories.tsx",
+          "category": "interface-source",
+          "sha256": "383b093b418cf323e135e92c4bb1d9b8d47c798d57203080b8d3cccfb700cdf8"
+        },
+        {
+          "path": "src/components/ui/confirmation.tsx",
+          "category": "interface-source",
+          "sha256": "35b3d159750599e5ff1c0dff94d691c950cd82d40c0bfb5d73f7fb5d506e107b"
+        },
+        {
+          "path": "src/components/ui/conversation-empty-state.tsx",
+          "category": "interface-source",
+          "sha256": "89db5e913c41c9c104eca52ca363e2e3909448a005996b3dc488c180787ca585"
+        },
+        {
+          "path": "src/components/ui/count-badge.tsx",
+          "category": "interface-source",
+          "sha256": "cc8fdaf2695e8fd6f8af157b7bc7bc7935fb8203fb8b4c59658057ca5561b0df"
+        },
+        {
+          "path": "src/components/ui/delete-confirmation.stories.tsx",
+          "category": "interface-source",
+          "sha256": "e2837106534d728b148b48721457e9435135f38994f9097f0c9cbebf326a943b"
+        },
+        {
+          "path": "src/components/ui/delete-confirmation.tsx",
+          "category": "interface-source",
+          "sha256": "dde1b06147178e47e9b17ef3b70eb089e6ec9734a636c61ee3c7db7e1e183dd1"
+        },
+        {
+          "path": "src/components/ui/design-system.stories.tsx",
+          "category": "interface-source",
+          "sha256": "bd17f1f3433d639910f93825a629be8423c6e05e5baa8b55194d3576b82da8ec"
+        },
+        {
+          "path": "src/components/ui/dialog.stories.tsx",
+          "category": "interface-source",
+          "sha256": "35a7c188170789416295ab93917fb06a020788ceefabdb687cc6c212325e3e8f"
+        },
+        {
+          "path": "src/components/ui/dialog.tsx",
+          "category": "interface-source",
+          "sha256": "8dbd28cd1d3970351adb1ebb707875575bd0d0f2905566cd6079f4bc0f418ba1"
+        },
+        {
+          "path": "src/components/ui/dropdown-menu.tsx",
+          "category": "interface-source",
+          "sha256": "73dfd32f0c7547aeebd8c962c9ac2c0b8ef619f1d312be1798967be36a858af7"
+        },
+        {
+          "path": "src/components/ui/editable-setting.stories.tsx",
+          "category": "interface-source",
+          "sha256": "68b679ae8c3bf28bcfcc455c470cdd11bfe1ed637cd98bb28a6b85c74c815ee3"
+        },
+        {
+          "path": "src/components/ui/editable-setting.tsx",
+          "category": "interface-source",
+          "sha256": "ef9cb3069cd1556f86dc819b1cff13e094fe75ff3984f24e5016ffc0730170c9"
+        },
+        {
+          "path": "src/components/ui/editor-surface.tsx",
+          "category": "interface-source",
+          "sha256": "b98e7509c28b6665abc3c386d2112d2c9d7e9daa8adbcbd9ee13d6dcba77f23a"
+        },
+        {
+          "path": "src/components/ui/field-help.stories.tsx",
+          "category": "interface-source",
+          "sha256": "edd0f66c86b53b76da327f60e108f1cc1cc8a60c2612ac32317cba29aad5cc0c"
+        },
+        {
+          "path": "src/components/ui/field-help.tsx",
+          "category": "interface-source",
+          "sha256": "5644a87b35ab1655520c836d0d7bf66928844bcb274e7f12791e1b76eb85fd04"
+        },
+        {
+          "path": "src/components/ui/input-action-row.tsx",
+          "category": "interface-source",
+          "sha256": "ffc507d8c8388b5c36d35c1fe6d2722b77301903b27bde6872d00ed604db67f5"
+        },
+        {
+          "path": "src/components/ui/input-group.tsx",
+          "category": "interface-source",
+          "sha256": "a3dc8133e14d151dde90ce20ff804cb24699592d4dcfe0c4ef2847b78a305354"
+        },
+        {
+          "path": "src/components/ui/input.stories.tsx",
+          "category": "interface-source",
+          "sha256": "2ff693a76fe6b5e7134fcf4858f0988a1cf0e13a0a9bfc6329a910cb9a00de8e"
+        },
+        {
+          "path": "src/components/ui/input.tsx",
+          "category": "interface-source",
+          "sha256": "3adbabe857897e07a441e04f21bb274192fc2cb94508f2abbd70fbfd24f1d487"
+        },
+        {
+          "path": "src/components/ui/item.tsx",
+          "category": "interface-source",
+          "sha256": "9777f2aa961e7b735b63d41c676fe58a4abdd43f1a6bc433ad3b87ee1fa9202c"
+        },
+        {
+          "path": "src/components/ui/label.stories.tsx",
+          "category": "interface-source",
+          "sha256": "b79165c0ffd52469e8637863c42c55d9f1cd2915ce621bd4ae431f583171944b"
+        },
+        {
+          "path": "src/components/ui/label.tsx",
+          "category": "interface-source",
+          "sha256": "2fdf984f778abe1956030e984fa151996e86c7250c31b031f703a253deb8aee4"
+        },
+        {
+          "path": "src/components/ui/markdown.stories.tsx",
+          "category": "interface-source",
+          "sha256": "27c59af4be3e889c4c5031877e8c2e4a46ee0ea254e28e5fcd65402ea09aeaa0"
+        },
+        {
+          "path": "src/components/ui/markdown.tsx",
+          "category": "interface-source",
+          "sha256": "ff2416a55020490d5fa62434b22ede66819a4621d6d3a38d609a6ff679987d9a"
+        },
+        {
+          "path": "src/components/ui/message-scroller.tsx",
+          "category": "interface-source",
+          "sha256": "a9c0471081a3bc906ac8a86d60298c57860e959b7c456ac6a0341535a7051122"
+        },
+        {
+          "path": "src/components/ui/message.tsx",
+          "category": "interface-source",
+          "sha256": "c2228b9ec2509f105cab39f9c49198e5e3ba72180a827895af0a627c29fcb6c6"
+        },
+        {
+          "path": "src/components/ui/model-selection.tsx",
+          "category": "interface-source",
+          "sha256": "d55e4eae098d02001661040651888da7376f8989461436930680ff1e9d82e923"
+        },
+        {
+          "path": "src/components/ui/native-select.stories.tsx",
+          "category": "interface-source",
+          "sha256": "101bb7e2bc1a3d49311b067d49a60b4eaa2888d0412d2a1a1c1be327c9d65f54"
+        },
+        {
+          "path": "src/components/ui/native-select.tsx",
+          "category": "interface-source",
+          "sha256": "90f5d7c889eb5de947ebb0eda49b70169a30c69cdf8a13a41d12239cf26669ef"
+        },
+        {
+          "path": "src/components/ui/navigation-tree.tsx",
+          "category": "interface-source",
+          "sha256": "ac3a387b41d1e8ed99a4e8b6fe081835f2d21bf615ce2b5421bb423db6f2e230"
+        },
+        {
+          "path": "src/components/ui/popover.tsx",
+          "category": "interface-source",
+          "sha256": "8bc6ecf73f8c3b95387068f18ea811ce0b35487b853b4259c9dbe80c7ed46fd1"
+        },
+        {
+          "path": "src/components/ui/prompt-send.tsx",
+          "category": "interface-source",
+          "sha256": "bd5b1cefee9504f0c321cbecc79c2d9996e4976fd122ef708806c304c47cf2e0"
+        },
+        {
+          "path": "src/components/ui/reference-chip.tsx",
+          "category": "interface-source",
+          "sha256": "7193e369cdc7e77aeca539d7371030a83fff97aa001be1c3c529d4e7e16bbe91"
+        },
+        {
+          "path": "src/components/ui/reorderable-list.tsx",
+          "category": "interface-source",
+          "sha256": "531fc4dbf50f6ba15cf041a779d2befcf7b4a8ff219a5b1acdc4300cbfe56e16"
+        },
+        {
+          "path": "src/components/ui/scroll-area.stories.tsx",
+          "category": "interface-source",
+          "sha256": "f8032a2bcaa51fe722cdbda7792f034f72ffea56e4ec76bd3cd5f6a50439bdb1"
+        },
+        {
+          "path": "src/components/ui/scroll-area.tsx",
+          "category": "interface-source",
+          "sha256": "218d27bec295336db8ac9f7d212a784db0638d8788e11e0bef6af8691fc7edd9"
+        },
+        {
+          "path": "src/components/ui/select.tsx",
+          "category": "interface-source",
+          "sha256": "845972f208d95ff65fad346e99130a5d921de421255cf51b90280f1502fa8838"
+        },
+        {
+          "path": "src/components/ui/setting-field.stories.tsx",
+          "category": "interface-source",
+          "sha256": "0d9e1cd139bbd9c068501f3a78aa7ce9dde69d6c2ee5c94ffbf8780f14b2e29a"
+        },
+        {
+          "path": "src/components/ui/setting-field.tsx",
+          "category": "interface-source",
+          "sha256": "0cf201fda9ede3ffca992bd7a668d26f97d84f0866e04746483923c33ad14119"
+        },
+        {
+          "path": "src/components/ui/sidebar-panel.tsx",
+          "category": "interface-source",
+          "sha256": "69fe7457d8171bf3ab5b1c48bd00fad7c9fa296969065effdbcb6c94e741b12c"
+        },
+        {
+          "path": "src/components/ui/style-guide.mdx",
+          "category": "documentation",
+          "sha256": "2afedc5e92d314229bc78b14c0bf5d89244bbb2a8f5a8f1dc1ae17ae5c0ff265"
+        },
+        {
+          "path": "src/components/ui/switch.tsx",
+          "category": "interface-source",
+          "sha256": "1a0301dc6c6dc228ee728d8b35e162b69a039ad03e6d8c2ddc8309eb4b19b579"
+        },
+        {
+          "path": "src/components/ui/tabs.stories.tsx",
+          "category": "interface-source",
+          "sha256": "17e1d9752055b83f41090e7c8f3926aeb4c99600f802ce8b8825f7239be057d9"
+        },
+        {
+          "path": "src/components/ui/tabs.tsx",
+          "category": "interface-source",
+          "sha256": "fa82580e15124d46492bedf5f7e85ad6c884bb1b3b3866a899d03fda9872be0c"
+        },
+        {
+          "path": "src/components/ui/textarea.stories.tsx",
+          "category": "interface-source",
+          "sha256": "ce56d3102819b22c18e124e54bc7bfc93d016df3b03206898cff4e22845a8a5e"
+        },
+        {
+          "path": "src/components/ui/textarea.tsx",
+          "category": "interface-source",
+          "sha256": "dc1c7ffacc4206dde46d1a6bdcd7de38b5dd81644f58560dff95e1e9f6071d56"
+        },
+        {
+          "path": "src/components/ui/toast.stories.tsx",
+          "category": "interface-source",
+          "sha256": "cc383a71b64b02853592e06a24dde27efd0884250719ea5145795dcbeb8e12ec"
+        },
+        {
+          "path": "src/components/ui/toast.tsx",
+          "category": "interface-source",
+          "sha256": "a4428416d1a12bc49cd66f5abe1790ee32c4e92ac5c87acb0b6003e7ed160fcd"
+        },
+        {
+          "path": "src/components/ui/toggle-group.tsx",
+          "category": "interface-source",
+          "sha256": "bf11de7a6fbee4a38e39235c62f375da637f73346b4ef742bf245bcb5ff59458"
+        },
+        {
+          "path": "src/components/ui/tooltip.tsx",
+          "category": "interface-source",
+          "sha256": "ceb624034df1919ecb0b9aae073946dd7b4da8dbf8aec2fe82244813d7ed275d"
+        },
+        {
+          "path": "src/components/ui/trace.stories.tsx",
+          "category": "interface-source",
+          "sha256": "631569716c5f16b5c821f63cadfa50e902530623d36f0822092926d0004cf078"
+        },
+        {
+          "path": "src/components/ui/trace.tsx",
+          "category": "interface-source",
+          "sha256": "23a7cf46ab8a4e530054423222f4154182cf2a04584e8979dbfad18c6444137d"
+        },
+        {
+          "path": "src/components/ui/usage-metrics.tsx",
+          "category": "interface-source",
+          "sha256": "f5a60de31f907cf131735f6064e6fc5873aff0727b186a0bbc77e22d5962fd05"
+        },
+        {
+          "path": "src/components/ui/vscode-icon.tsx",
+          "category": "interface-source",
+          "sha256": "63d8326ee5974d62c2140c6c950345d11a4152a1bd5b89d441ff7f67c537a36f"
+        },
+        {
+          "path": "src/components/workspace-selection.tsx",
+          "category": "interface-source",
+          "sha256": "7f1f7be1bf4329fe2c4e7d4d656ba7832189a9cbd35054c200734e465226a798"
+        },
+        {
+          "path": "src/domain/configuration.ts",
+          "category": "configuration",
+          "sha256": "b8629450c617bc510ec890cdb9e33a4171cc9708f34d18a79f647cdd871f85d8"
+        },
+        {
+          "path": "src/server/configuration.test.ts",
+          "category": "configuration",
+          "sha256": "7ea930587b0772897d853099ff98f3eae4f7f46714ba2225df5d96adbaef97ec"
+        },
+        {
+          "path": "src/templates/prompts/README.md",
+          "category": "documentation",
+          "sha256": "b32697968287f9bdf0635bc60b3574ba1f3e16d8bf7ed800366a879704f69f06"
+        },
+        {
+          "path": "tsconfig.app.json",
+          "category": "configuration",
+          "sha256": "7ebb6b6ec0f9ff57e6ab0a038f9ed71bdc87ffc05179bc88b2b5e06bd49d222e"
+        },
+        {
+          "path": "tsconfig.json",
+          "category": "configuration",
+          "sha256": "5b72a91b111d7bc4cbd729374e0b6e778bfaddd98d2d4d8b8c39c7e828fc3616"
+        }
+      ],
+      "coverage": "Source inventory only. No configuration or interface was executed.",
+      "exclusions": [
+        "storybook-static/",
+        "workspace/",
+        ".agents/",
+        ".codex/",
+        "design-records/",
+        "*.tsbuildinfo"
+      ],
+      "note": "The raw scanner included generated files and nested applications. These files do not establish Todai design rules."
+    },
+    "applicationRevision": "c55a6454c25e19b691132b4f5e51ffabfa2c6307"
+  },
+  "records": [
+    {
+      "schemaVersion": "0.1",
+      "id": "token.t10eb6e1fa8c31556ad83",
+      "kind": "token",
+      "summary": "--radius in :root",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.t10eb6e1fa8c31556ad83"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "src/app/globals.css",
+        "name": "--radius",
+        "selector": ":root",
+        "conditions": []
+      },
+      "token": {
+        "file": "tokens.tokens.json",
+        "pointer": "/t10eb6e1fa8c31556ad83"
+      }
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "observation.t88fd12d7ed3fae0e0e0f",
+      "kind": "observation",
+      "summary": "--background in :root",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.t88fd12d7ed3fae0e0e0f"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "src/app/globals.css",
+        "name": "--background",
+        "selector": ":root",
+        "conditions": []
+      },
+      "unresolved": "oklch(1 0 0)"
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "observation.tbfcd03063800b277b1be",
+      "kind": "observation",
+      "summary": "--foreground in :root",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.tbfcd03063800b277b1be"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "src/app/globals.css",
+        "name": "--foreground",
+        "selector": ":root",
+        "conditions": []
+      },
+      "unresolved": "oklch(0.145 0 0)"
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "observation.td04cc487dadfdce179bf",
+      "kind": "observation",
+      "summary": "--comment-header in :root",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.td04cc487dadfdce179bf"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "src/app/globals.css",
+        "name": "--comment-header",
+        "selector": ":root",
+        "conditions": []
+      },
+      "unresolved": "oklch(0.46 0 0)"
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "observation.t4a03ce79124d4226aa9c",
+      "kind": "observation",
+      "summary": "--reply-header in :root",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.t4a03ce79124d4226aa9c"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "src/app/globals.css",
+        "name": "--reply-header",
+        "selector": ":root",
+        "conditions": []
+      },
+      "unresolved": "oklch(0.94 0 0)"
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "observation.t5ea9cb4294824f290e84",
+      "kind": "observation",
+      "summary": "--card in :root",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.t5ea9cb4294824f290e84"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "src/app/globals.css",
+        "name": "--card",
+        "selector": ":root",
+        "conditions": []
+      },
+      "unresolved": "oklch(1 0 0)"
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "observation.tacd2cc94a4cb33a40c1b",
+      "kind": "observation",
+      "summary": "--card-foreground in :root",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.tacd2cc94a4cb33a40c1b"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "src/app/globals.css",
+        "name": "--card-foreground",
+        "selector": ":root",
+        "conditions": []
+      },
+      "unresolved": "oklch(0.145 0 0)"
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "observation.t7af1ec85e77ca44ffb50",
+      "kind": "observation",
+      "summary": "--popover in :root",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.t7af1ec85e77ca44ffb50"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "src/app/globals.css",
+        "name": "--popover",
+        "selector": ":root",
+        "conditions": []
+      },
+      "unresolved": "oklch(1 0 0)"
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "observation.t7e2c01274839b9d5e2b0",
+      "kind": "observation",
+      "summary": "--popover-foreground in :root",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.t7e2c01274839b9d5e2b0"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "src/app/globals.css",
+        "name": "--popover-foreground",
+        "selector": ":root",
+        "conditions": []
+      },
+      "unresolved": "oklch(0.145 0 0)"
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "observation.t5f1de15cb209e5581091",
+      "kind": "observation",
+      "summary": "--primary in :root",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.t5f1de15cb209e5581091"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "src/app/globals.css",
+        "name": "--primary",
+        "selector": ":root",
+        "conditions": []
+      },
+      "unresolved": "oklch(0.457 0.24 277.023)"
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "observation.t6e5e724abb0d4d537fe3",
+      "kind": "observation",
+      "summary": "--primary-foreground in :root",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.t6e5e724abb0d4d537fe3"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "src/app/globals.css",
+        "name": "--primary-foreground",
+        "selector": ":root",
+        "conditions": []
+      },
+      "unresolved": "oklch(1 0 0)"
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "observation.t7bb8443ee867918bef20",
+      "kind": "observation",
+      "summary": "--secondary in :root",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.t7bb8443ee867918bef20"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "src/app/globals.css",
+        "name": "--secondary",
+        "selector": ":root",
+        "conditions": []
+      },
+      "unresolved": "oklch(0.97 0 0)"
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "observation.td1ceb8ceb5bd01ec6abd",
+      "kind": "observation",
+      "summary": "--secondary-foreground in :root",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.td1ceb8ceb5bd01ec6abd"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "src/app/globals.css",
+        "name": "--secondary-foreground",
+        "selector": ":root",
+        "conditions": []
+      },
+      "unresolved": "oklch(0.205 0 0)"
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "observation.t5bbb8fe64218284e6c44",
+      "kind": "observation",
+      "summary": "--muted in :root",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.t5bbb8fe64218284e6c44"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "src/app/globals.css",
+        "name": "--muted",
+        "selector": ":root",
+        "conditions": []
+      },
+      "unresolved": "oklch(0.97 0 0)"
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "observation.tec94215bd7235f1a0490",
+      "kind": "observation",
+      "summary": "--muted-foreground in :root",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.tec94215bd7235f1a0490"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "src/app/globals.css",
+        "name": "--muted-foreground",
+        "selector": ":root",
+        "conditions": []
+      },
+      "unresolved": "oklch(0.556 0 0)"
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "observation.tb120c95692045d979a31",
+      "kind": "observation",
+      "summary": "--accent in :root",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.tb120c95692045d979a31"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "src/app/globals.css",
+        "name": "--accent",
+        "selector": ":root",
+        "conditions": []
+      },
+      "unresolved": "oklch(0.97 0 0)"
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "observation.t41244ba0e74934c0bc94",
+      "kind": "observation",
+      "summary": "--accent-foreground in :root",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.t41244ba0e74934c0bc94"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "src/app/globals.css",
+        "name": "--accent-foreground",
+        "selector": ":root",
+        "conditions": []
+      },
+      "unresolved": "oklch(0.205 0 0)"
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "observation.tecf26e0558c52e9e3922",
+      "kind": "observation",
+      "summary": "--destructive in :root",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.tecf26e0558c52e9e3922"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "src/app/globals.css",
+        "name": "--destructive",
+        "selector": ":root",
+        "conditions": []
+      },
+      "unresolved": "oklch(0.577 0.245 27.325)"
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "observation.tc56b867c3a0ab2e14f7b",
+      "kind": "observation",
+      "summary": "--border in :root",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.tc56b867c3a0ab2e14f7b"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "src/app/globals.css",
+        "name": "--border",
+        "selector": ":root",
+        "conditions": []
+      },
+      "unresolved": "oklch(0.922 0 0)"
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "observation.tcccb83479cb3cb6b5280",
+      "kind": "observation",
+      "summary": "--input in :root",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.tcccb83479cb3cb6b5280"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "src/app/globals.css",
+        "name": "--input",
+        "selector": ":root",
+        "conditions": []
+      },
+      "unresolved": "oklch(0.922 0 0)"
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "observation.t9688e8554417bae208c3",
+      "kind": "observation",
+      "summary": "--ring in :root",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.t9688e8554417bae208c3"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "src/app/globals.css",
+        "name": "--ring",
+        "selector": ":root",
+        "conditions": []
+      },
+      "unresolved": "oklch(0.585 0.233 277.117)"
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "observation.td39b617d95e3a043d28f",
+      "kind": "observation",
+      "summary": "--chart-1 in :root",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.td39b617d95e3a043d28f"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "src/app/globals.css",
+        "name": "--chart-1",
+        "selector": ":root",
+        "conditions": []
+      },
+      "unresolved": "oklch(0.646 0.222 41.116)"
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "observation.te47fbe169944c40af329",
+      "kind": "observation",
+      "summary": "--chart-2 in :root",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.te47fbe169944c40af329"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "src/app/globals.css",
+        "name": "--chart-2",
+        "selector": ":root",
+        "conditions": []
+      },
+      "unresolved": "oklch(0.6 0.118 184.704)"
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "observation.t883445bb8803d14a4964",
+      "kind": "observation",
+      "summary": "--chart-3 in :root",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.t883445bb8803d14a4964"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "src/app/globals.css",
+        "name": "--chart-3",
+        "selector": ":root",
+        "conditions": []
+      },
+      "unresolved": "oklch(0.398 0.07 227.392)"
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "observation.tcfa5975cf2a47e7fe5d9",
+      "kind": "observation",
+      "summary": "--chart-4 in :root",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.tcfa5975cf2a47e7fe5d9"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "src/app/globals.css",
+        "name": "--chart-4",
+        "selector": ":root",
+        "conditions": []
+      },
+      "unresolved": "oklch(0.828 0.189 84.429)"
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "observation.t97a5afebd4164bbad9e1",
+      "kind": "observation",
+      "summary": "--chart-5 in :root",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.t97a5afebd4164bbad9e1"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "src/app/globals.css",
+        "name": "--chart-5",
+        "selector": ":root",
+        "conditions": []
+      },
+      "unresolved": "oklch(0.769 0.188 70.08)"
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "observation.t9239c0df5edcec9cbd6c",
+      "kind": "observation",
+      "summary": "--background in .dark",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.t9239c0df5edcec9cbd6c"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "src/app/globals.css",
+        "name": "--background",
+        "selector": ".dark",
+        "conditions": []
+      },
+      "unresolved": "oklch(0.145 0 0)"
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "observation.t733c4da4e594737ef66b",
+      "kind": "observation",
+      "summary": "--foreground in .dark",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.t733c4da4e594737ef66b"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "src/app/globals.css",
+        "name": "--foreground",
+        "selector": ".dark",
+        "conditions": []
+      },
+      "unresolved": "oklch(0.985 0 0)"
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "observation.t66320f55ba3838ba8d4d",
+      "kind": "observation",
+      "summary": "--comment-header in .dark",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.t66320f55ba3838ba8d4d"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "src/app/globals.css",
+        "name": "--comment-header",
+        "selector": ".dark",
+        "conditions": []
+      },
+      "unresolved": "oklch(0.269 0 0)"
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "observation.t04f81e377d62608b8058",
+      "kind": "observation",
+      "summary": "--reply-header in .dark",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.t04f81e377d62608b8058"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "src/app/globals.css",
+        "name": "--reply-header",
+        "selector": ".dark",
+        "conditions": []
+      },
+      "unresolved": "oklch(0.44 0 0)"
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "observation.tf7c1162dd14df9d72a0b",
+      "kind": "observation",
+      "summary": "--card in .dark",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.tf7c1162dd14df9d72a0b"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "src/app/globals.css",
+        "name": "--card",
+        "selector": ".dark",
+        "conditions": []
+      },
+      "unresolved": "oklch(0.205 0 0)"
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "observation.t83ccc66528a316343c2e",
+      "kind": "observation",
+      "summary": "--card-foreground in .dark",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.t83ccc66528a316343c2e"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "src/app/globals.css",
+        "name": "--card-foreground",
+        "selector": ".dark",
+        "conditions": []
+      },
+      "unresolved": "oklch(0.985 0 0)"
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "observation.t3e4f0828d464030cb753",
+      "kind": "observation",
+      "summary": "--popover in .dark",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.t3e4f0828d464030cb753"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "src/app/globals.css",
+        "name": "--popover",
+        "selector": ".dark",
+        "conditions": []
+      },
+      "unresolved": "oklch(0.205 0 0)"
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "observation.t479eedff1e1c6a6bcafe",
+      "kind": "observation",
+      "summary": "--popover-foreground in .dark",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.t479eedff1e1c6a6bcafe"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "src/app/globals.css",
+        "name": "--popover-foreground",
+        "selector": ".dark",
+        "conditions": []
+      },
+      "unresolved": "oklch(0.985 0 0)"
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "observation.t2c37057ebc95967a012c",
+      "kind": "observation",
+      "summary": "--primary in .dark",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.t2c37057ebc95967a012c"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "src/app/globals.css",
+        "name": "--primary",
+        "selector": ".dark",
+        "conditions": []
+      },
+      "unresolved": "oklch(0.785 0.115 274.713)"
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "observation.t11d8c28861f05e631c51",
+      "kind": "observation",
+      "summary": "--primary-foreground in .dark",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.t11d8c28861f05e631c51"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "src/app/globals.css",
+        "name": "--primary-foreground",
+        "selector": ".dark",
+        "conditions": []
+      },
+      "unresolved": "oklch(0.257 0.09 281.288)"
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "observation.tcd9789cdc1527c16a96a",
+      "kind": "observation",
+      "summary": "--secondary in .dark",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.tcd9789cdc1527c16a96a"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "src/app/globals.css",
+        "name": "--secondary",
+        "selector": ".dark",
+        "conditions": []
+      },
+      "unresolved": "oklch(0.269 0 0)"
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "observation.tff5ec6124cd0d7197af8",
+      "kind": "observation",
+      "summary": "--secondary-foreground in .dark",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.tff5ec6124cd0d7197af8"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "src/app/globals.css",
+        "name": "--secondary-foreground",
+        "selector": ".dark",
+        "conditions": []
+      },
+      "unresolved": "oklch(0.985 0 0)"
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "observation.te43ef55e0d350534dbc0",
+      "kind": "observation",
+      "summary": "--muted in .dark",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.te43ef55e0d350534dbc0"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "src/app/globals.css",
+        "name": "--muted",
+        "selector": ".dark",
+        "conditions": []
+      },
+      "unresolved": "oklch(0.269 0 0)"
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "observation.t3bc47f2140b9e8acc4b7",
+      "kind": "observation",
+      "summary": "--muted-foreground in .dark",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.t3bc47f2140b9e8acc4b7"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "src/app/globals.css",
+        "name": "--muted-foreground",
+        "selector": ".dark",
+        "conditions": []
+      },
+      "unresolved": "oklch(0.708 0 0)"
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "observation.t249817e04333aa450208",
+      "kind": "observation",
+      "summary": "--accent in .dark",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.t249817e04333aa450208"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "src/app/globals.css",
+        "name": "--accent",
+        "selector": ".dark",
+        "conditions": []
+      },
+      "unresolved": "oklch(0.269 0 0)"
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "observation.tbbc20458d34b354466f4",
+      "kind": "observation",
+      "summary": "--accent-foreground in .dark",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.tbbc20458d34b354466f4"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "src/app/globals.css",
+        "name": "--accent-foreground",
+        "selector": ".dark",
+        "conditions": []
+      },
+      "unresolved": "oklch(0.985 0 0)"
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "observation.t2c803c1e95e2e2d610f9",
+      "kind": "observation",
+      "summary": "--destructive in .dark",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.t2c803c1e95e2e2d610f9"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "src/app/globals.css",
+        "name": "--destructive",
+        "selector": ".dark",
+        "conditions": []
+      },
+      "unresolved": "oklch(0.704 0.191 22.216)"
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "observation.tb77f31519e87edf063bc",
+      "kind": "observation",
+      "summary": "--border in .dark",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.tb77f31519e87edf063bc"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "src/app/globals.css",
+        "name": "--border",
+        "selector": ".dark",
+        "conditions": []
+      },
+      "unresolved": "oklch(1 0 0 / 10%)"
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "observation.tc72a4dba61641ec49035",
+      "kind": "observation",
+      "summary": "--input in .dark",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.tc72a4dba61641ec49035"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "src/app/globals.css",
+        "name": "--input",
+        "selector": ".dark",
+        "conditions": []
+      },
+      "unresolved": "oklch(1 0 0 / 15%)"
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "observation.t903dc3a7b8aa02a75088",
+      "kind": "observation",
+      "summary": "--ring in .dark",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.t903dc3a7b8aa02a75088"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "src/app/globals.css",
+        "name": "--ring",
+        "selector": ".dark",
+        "conditions": []
+      },
+      "unresolved": "oklch(0.673 0.182 276.935)"
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "observation.tb079af65c97ca95621f8",
+      "kind": "observation",
+      "summary": "--chart-1 in .dark",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.tb079af65c97ca95621f8"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "src/app/globals.css",
+        "name": "--chart-1",
+        "selector": ".dark",
+        "conditions": []
+      },
+      "unresolved": "oklch(0.488 0.243 264.376)"
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "observation.t5918666459db70931f93",
+      "kind": "observation",
+      "summary": "--chart-2 in .dark",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.t5918666459db70931f93"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "src/app/globals.css",
+        "name": "--chart-2",
+        "selector": ".dark",
+        "conditions": []
+      },
+      "unresolved": "oklch(0.696 0.17 162.48)"
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "observation.t24fde7989c15bb52bbad",
+      "kind": "observation",
+      "summary": "--chart-3 in .dark",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.t24fde7989c15bb52bbad"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "src/app/globals.css",
+        "name": "--chart-3",
+        "selector": ".dark",
+        "conditions": []
+      },
+      "unresolved": "oklch(0.769 0.188 70.08)"
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "observation.t6213ae3a748ba60d8faa",
+      "kind": "observation",
+      "summary": "--chart-4 in .dark",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.t6213ae3a748ba60d8faa"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "src/app/globals.css",
+        "name": "--chart-4",
+        "selector": ".dark",
+        "conditions": []
+      },
+      "unresolved": "oklch(0.627 0.265 303.9)"
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "observation.t37baa721befa0042f0b0",
+      "kind": "observation",
+      "summary": "--chart-5 in .dark",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.t37baa721befa0042f0b0"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "src/app/globals.css",
+        "name": "--chart-5",
+        "selector": ".dark",
+        "conditions": []
+      },
+      "unresolved": "oklch(0.645 0.246 16.439)"
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "observation.tb2c37243e600250ff998",
+      "kind": "observation",
+      "summary": "--reference-color in :where([data-slot=\"reference-chip\"], .tiptap a:is([href^=\"#agent/\"], [href^=\"#artifact/\"], [href^=\"#comment/\"], [href^=\"/\"]:not([href^=\"//\"])))",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.tb2c37243e600250ff998"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "src/app/globals.css",
+        "name": "--reference-color",
+        "selector": ":where([data-slot=\"reference-chip\"], .tiptap a:is([href^=\"#agent/\"], [href^=\"#artifact/\"], [href^=\"#comment/\"], [href^=\"/\"]:not([href^=\"//\"])))",
+        "conditions": []
+      },
+      "unresolved": "var(--color-slate-700)"
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "observation.tf4a33c60dc1ea9281bba",
+      "kind": "observation",
+      "summary": "--reference-color in :is([data-reference-kind=\"agent\"], .tiptap a[href^=\"#agent/\"])",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.tf4a33c60dc1ea9281bba"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "src/app/globals.css",
+        "name": "--reference-color",
+        "selector": ":is([data-reference-kind=\"agent\"], .tiptap a[href^=\"#agent/\"])",
+        "conditions": []
+      },
+      "unresolved": "var(--color-blue-700)"
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "observation.tb2226d1373f8ab356e07",
+      "kind": "observation",
+      "summary": "--reference-color in :is([data-reference-kind=\"artifact\"], .tiptap a[href^=\"#artifact/\"])",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.tb2226d1373f8ab356e07"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "src/app/globals.css",
+        "name": "--reference-color",
+        "selector": ":is([data-reference-kind=\"artifact\"], .tiptap a[href^=\"#artifact/\"])",
+        "conditions": []
+      },
+      "unresolved": "var(--color-orange-700)"
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "observation.tc63b3c536f958077b0a1",
+      "kind": "observation",
+      "summary": "--reference-color in :is([data-reference-kind=\"comment\"], .tiptap a[href^=\"#comment/\"])",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.tc63b3c536f958077b0a1"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "src/app/globals.css",
+        "name": "--reference-color",
+        "selector": ":is([data-reference-kind=\"comment\"], .tiptap a[href^=\"#comment/\"])",
+        "conditions": []
+      },
+      "unresolved": "var(--color-amber-800)"
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "observation.tfd1b16807d50e49ee62a",
+      "kind": "observation",
+      "summary": "--reference-color in :is([data-reference-kind=\"skill\"], .tiptap a[href$=\"/SKILL.md\"])",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.tfd1b16807d50e49ee62a"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "src/app/globals.css",
+        "name": "--reference-color",
+        "selector": ":is([data-reference-kind=\"skill\"], .tiptap a[href$=\"/SKILL.md\"])",
+        "conditions": []
+      },
+      "unresolved": "var(--color-emerald-700)"
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "observation.t60043ead33bb914a6ae2",
+      "kind": "observation",
+      "summary": "--reference-color in .dark :where([data-slot=\"reference-chip\"], .tiptap a:is([href^=\"#agent/\"], [href^=\"#artifact/\"], [href^=\"#comment/\"], [href^=\"/\"]:not([href^=\"//\"])))",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.t60043ead33bb914a6ae2"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "src/app/globals.css",
+        "name": "--reference-color",
+        "selector": ".dark :where([data-slot=\"reference-chip\"], .tiptap a:is([href^=\"#agent/\"], [href^=\"#artifact/\"], [href^=\"#comment/\"], [href^=\"/\"]:not([href^=\"//\"])))",
+        "conditions": []
+      },
+      "unresolved": "var(--color-slate-300)"
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "observation.t33ab833e20bd11d4c41b",
+      "kind": "observation",
+      "summary": "--reference-color in .dark :is([data-reference-kind=\"agent\"], .tiptap a[href^=\"#agent/\"])",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.t33ab833e20bd11d4c41b"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "src/app/globals.css",
+        "name": "--reference-color",
+        "selector": ".dark :is([data-reference-kind=\"agent\"], .tiptap a[href^=\"#agent/\"])",
+        "conditions": []
+      },
+      "unresolved": "var(--color-blue-300)"
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "observation.tfa9ab4be0619903e4edb",
+      "kind": "observation",
+      "summary": "--reference-color in .dark :is([data-reference-kind=\"artifact\"], .tiptap a[href^=\"#artifact/\"])",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.tfa9ab4be0619903e4edb"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "src/app/globals.css",
+        "name": "--reference-color",
+        "selector": ".dark :is([data-reference-kind=\"artifact\"], .tiptap a[href^=\"#artifact/\"])",
+        "conditions": []
+      },
+      "unresolved": "var(--color-orange-300)"
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "observation.t18e154e81c045656088c",
+      "kind": "observation",
+      "summary": "--reference-color in .dark :is([data-reference-kind=\"comment\"], .tiptap a[href^=\"#comment/\"])",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.t18e154e81c045656088c"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "src/app/globals.css",
+        "name": "--reference-color",
+        "selector": ".dark :is([data-reference-kind=\"comment\"], .tiptap a[href^=\"#comment/\"])",
+        "conditions": []
+      },
+      "unresolved": "var(--color-amber-300)"
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "observation.tc0617106732b75b9d00d",
+      "kind": "observation",
+      "summary": "--reference-color in .dark :is([data-reference-kind=\"skill\"], .tiptap a[href$=\"/SKILL.md\"])",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.tc0617106732b75b9d00d"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "src/app/globals.css",
+        "name": "--reference-color",
+        "selector": ".dark :is([data-reference-kind=\"skill\"], .tiptap a[href$=\"/SKILL.md\"])",
+        "conditions": []
+      },
+      "unresolved": "var(--color-emerald-300)"
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "binding.button",
+      "kind": "binding",
+      "summary": "Native import for Button.",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.button"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "import": "@/components/ui/button",
+        "export": "Button"
+      }
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "binding.input",
+      "kind": "binding",
+      "summary": "Native import for Input.",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.input"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "import": "@/components/ui/input",
+        "export": "Input"
+      }
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "binding.card",
+      "kind": "binding",
+      "summary": "Native import for Card.",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.card"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "import": "@/components/ui/card",
+        "export": "Card"
+      }
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "binding.dialog",
+      "kind": "binding",
+      "summary": "Native import for DialogContent.",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.dialog"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "import": "@/components/ui/dialog",
+        "export": "DialogContent"
+      }
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "binding.edit",
+      "kind": "binding",
+      "summary": "Native import for EditableSetting.",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.edit"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "import": "@/components/ui/editable-setting",
+        "export": "EditableSetting"
+      }
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "binding.field",
+      "kind": "binding",
+      "summary": "Native import for SettingField.",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.field"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "import": "@/components/ui/setting-field",
+        "export": "SettingField"
+      }
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "binding.notifications",
+      "kind": "binding",
+      "summary": "Native import for notifyOperation.",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.notifications"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "import": "@/components/ui/toast",
+        "export": "notifyOperation"
+      }
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "principle.foundations",
+      "kind": "principle",
+      "summary": "Preserve the existing theme and component owners.",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.css",
+        "ev.framework",
+        "ev.guidelines",
+        "ev.layout",
+        "ev.components",
+        "ev.postcss"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "contract": {
+        "purpose": "Preserve the existing theme and component owners.",
+        "rules": [
+          "Keep semantic color declarations in globals.css.",
+          "Keep light and dark roles separate, including equal-valued roles.",
+          "Keep Tailwind defaults under the installed package owner.",
+          "Keep control appearance in typed shared components.",
+          "Treat tokens.tokens.json as a read-only projection."
+        ],
+        "reason": "The inspected sources support this candidate. Rod has not approved this record.",
+        "exceptions": [],
+        "verification": [
+          "Inspect both themes at 390px and 1280px widths.",
+          "Check keyboard focus, 200% zoom, errors, and long content."
+        ]
+      }
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "observation.theme-adapter",
+      "kind": "observation",
+      "summary": "The CSS adapter omits @theme declarations and cannot resolve OKLCH colors.",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.css"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "unresolved": "The @theme inline map requires manual evidence. The one projected token is --radius: 0.5rem. No color conversion is proposed."
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "component.button",
+      "kind": "component",
+      "summary": "Reuse Button for shared actions.",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.button",
+        "ev.guidelines",
+        "ev.gallery"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [
+        "binding.button"
+      ],
+      "supersedes": [],
+      "contract": {
+        "purpose": "Reuse Button for shared actions.",
+        "rules": [
+          "Use typed variant and size props for appearance.",
+          "Keep accessible names on icon-only actions."
+        ],
+        "reason": "The inspected sources support this candidate. Rod has not approved this record.",
+        "exceptions": [],
+        "verification": [
+          "Inspect both themes at 390px and 1280px widths.",
+          "Check keyboard focus, 200% zoom, errors, and long content."
+        ],
+        "useWhen": [
+          "Actions and link actions."
+        ],
+        "avoidWhen": [
+          "Plain noninteractive text."
+        ],
+        "variants": [
+          "variant",
+          "size",
+          "weight",
+          "reveal",
+          "align",
+          "segment"
+        ],
+        "states": [
+          "default",
+          "hover",
+          "focus-visible",
+          "disabled",
+          "aria-invalid"
+        ],
+        "inputs": [
+          "Native button props",
+          "asChild"
+        ],
+        "composition": [
+          "Use asChild for link semantics."
+        ],
+        "accessibility": [
+          "Name icon buttons.",
+          "Verify revealed actions with keyboard and touch."
+        ],
+        "examples": [
+          "src/components/ui/button.stories.tsx"
+        ]
+      }
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "component.settings-field",
+      "kind": "component",
+      "summary": "Reuse the shared settings field and edit behavior.",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.edit",
+        "ev.field",
+        "ev.general",
+        "ev.notifications",
+        "ev.edit-stories",
+        "ev.research"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [
+        "binding.edit",
+        "binding.field",
+        "binding.notifications",
+        "binding.input",
+        "binding.button"
+      ],
+      "supersedes": [],
+      "contract": {
+        "purpose": "Reuse the shared settings field and edit behavior.",
+        "rules": [
+          "Compose SettingField and EditableSetting.",
+          "Commit text edits on Enter or blur.",
+          "Cancel edits on Escape.",
+          "Keep drafts after failed saves.",
+          "Use notifyOperation for save feedback and toast.error for load failures.",
+          "Keep validation associations and retry controls accessible."
+        ],
+        "reason": "The inspected sources support this candidate. Rod has not approved this record.",
+        "exceptions": [],
+        "verification": [
+          "Inspect both themes at 390px and 1280px widths.",
+          "Check keyboard focus, 200% zoom, errors, and long content."
+        ],
+        "useWhen": [
+          "Saved text and number settings."
+        ],
+        "avoidWhen": [
+          "Unreviewed rich-text or combobox behavior."
+        ],
+        "variants": [
+          "text",
+          "number"
+        ],
+        "states": [
+          "saved",
+          "editing",
+          "pending",
+          "invalid",
+          "save failure",
+          "load failure"
+        ],
+        "inputs": [
+          "id",
+          "label",
+          "value",
+          "onSave",
+          "disabled",
+          "required",
+          "maxLength",
+          "describedBy"
+        ],
+        "composition": [
+          "SettingField > EditableSetting > Button or Input",
+          "Root Toaster"
+        ],
+        "accessibility": [
+          "Associated label",
+          "aria-invalid",
+          "aria-busy",
+          "Focus restoration after Enter and Escape"
+        ],
+        "examples": [
+          "src/components/tasks/general-settings.stories.tsx"
+        ]
+      }
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "layout.settings-identity",
+      "kind": "layout",
+      "summary": "Record the Global Identity settings layout.",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.route",
+        "ev.workspace",
+        "ev.columns",
+        "ev.sections",
+        "ev.general"
+      ],
+      "approval": null,
+      "conflictIds": [],
+      "dependsOn": [
+        "component.settings-field"
+      ],
+      "supersedes": [],
+      "contract": {
+        "purpose": "Record the Global Identity settings layout.",
+        "rules": [
+          "Keep scope and category navigation before the field.",
+          "Use existing settings layout components."
+        ],
+        "reason": "The inspected sources support this candidate. Rod has not approved this record.",
+        "exceptions": [],
+        "verification": [
+          "Inspect both themes at 390px and 1280px widths.",
+          "Check keyboard focus, 200% zoom, errors, and long content."
+        ],
+        "regions": [
+          "App shell",
+          "Global scope tab",
+          "Identity category",
+          "Your name field"
+        ],
+        "readingOrder": [
+          "Scope",
+          "Category",
+          "Field"
+        ],
+        "spacing": [
+          "p-4 md:p-8",
+          "space-y-8",
+          "gap-6 md:gap-8",
+          "space-y-2 within fields"
+        ],
+        "width": [
+          "max-w-7xl",
+          "14rem category column at md"
+        ],
+        "responsive": [
+          "Stack below md; two columns at md."
+        ],
+        "overflow": [
+          "min-w-0 permits shrinking."
+        ],
+        "empty": [
+          "The saved field displays Not set."
+        ],
+        "longContent": [
+          "The saved row uses break-words. Runtime reflow is unverified."
+        ]
+      }
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "component.card",
+      "kind": "component",
+      "summary": "Record the current card surface and task spacing.",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.card",
+        "ev.style-guide",
+        "ev.guidelines"
+      ],
+      "approval": null,
+      "conflictIds": [
+        "conflict.card-spacing"
+      ],
+      "dependsOn": [
+        "binding.card"
+      ],
+      "supersedes": [],
+      "contract": {
+        "purpose": "Record the current card surface and task spacing.",
+        "rules": [
+          "Keep current code unchanged until Rod resolves the documentation conflict."
+        ],
+        "reason": "The inspected sources support this candidate. Rod has not approved this record.",
+        "exceptions": [],
+        "verification": [
+          "Inspect both themes at 390px and 1280px widths.",
+          "Check keyboard focus, 200% zoom, errors, and long content."
+        ],
+        "useWhen": [
+          "Existing shared surfaces."
+        ],
+        "avoidWhen": [
+          "New shared rules before review."
+        ],
+        "variants": [],
+        "states": [],
+        "inputs": [],
+        "composition": [],
+        "accessibility": [
+          "Runtime checks remain pending."
+        ],
+        "examples": []
+      }
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "component.dialog",
+      "kind": "component",
+      "summary": "Record the current dialog header composition.",
+      "status": "candidate",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.dialog",
+        "ev.style-guide",
+        "ev.guidelines"
+      ],
+      "approval": null,
+      "conflictIds": [
+        "conflict.dialog-header"
+      ],
+      "dependsOn": [
+        "binding.dialog"
+      ],
+      "supersedes": [],
+      "contract": {
+        "purpose": "Record the current dialog header composition.",
+        "rules": [
+          "Keep current code unchanged until Rod resolves the documentation conflict."
+        ],
+        "reason": "The inspected sources support this candidate. Rod has not approved this record.",
+        "exceptions": [],
+        "verification": [
+          "Inspect both themes at 390px and 1280px widths.",
+          "Check keyboard focus, 200% zoom, errors, and long content."
+        ],
+        "useWhen": [
+          "Existing shared surfaces."
+        ],
+        "avoidWhen": [
+          "New shared rules before review."
+        ],
+        "variants": [],
+        "states": [],
+        "inputs": [],
+        "composition": [],
+        "accessibility": [
+          "Runtime checks remain pending."
+        ],
+        "examples": []
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev.t10eb6e1fa8c31556ad83",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "b699d1ce17f12f782aceb7cdc2f2f2992fed3116f1d5641c4ca29b958807e65f"
+      },
+      "locator": {
+        "path": "src/app/globals.css",
+        "symbol": ":root",
+        "line": 41
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": {
+        "name": "--radius",
+        "raw": "0.5rem",
+        "selector": ":root",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.t88fd12d7ed3fae0e0e0f",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "b699d1ce17f12f782aceb7cdc2f2f2992fed3116f1d5641c4ca29b958807e65f"
+      },
+      "locator": {
+        "path": "src/app/globals.css",
+        "symbol": ":root",
+        "line": 42
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": {
+        "name": "--background",
+        "raw": "oklch(1 0 0)",
+        "selector": ":root",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.tbfcd03063800b277b1be",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "b699d1ce17f12f782aceb7cdc2f2f2992fed3116f1d5641c4ca29b958807e65f"
+      },
+      "locator": {
+        "path": "src/app/globals.css",
+        "symbol": ":root",
+        "line": 43
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": {
+        "name": "--foreground",
+        "raw": "oklch(0.145 0 0)",
+        "selector": ":root",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.td04cc487dadfdce179bf",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "b699d1ce17f12f782aceb7cdc2f2f2992fed3116f1d5641c4ca29b958807e65f"
+      },
+      "locator": {
+        "path": "src/app/globals.css",
+        "symbol": ":root",
+        "line": 44
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": {
+        "name": "--comment-header",
+        "raw": "oklch(0.46 0 0)",
+        "selector": ":root",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.t4a03ce79124d4226aa9c",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "b699d1ce17f12f782aceb7cdc2f2f2992fed3116f1d5641c4ca29b958807e65f"
+      },
+      "locator": {
+        "path": "src/app/globals.css",
+        "symbol": ":root",
+        "line": 45
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": {
+        "name": "--reply-header",
+        "raw": "oklch(0.94 0 0)",
+        "selector": ":root",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.t5ea9cb4294824f290e84",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "b699d1ce17f12f782aceb7cdc2f2f2992fed3116f1d5641c4ca29b958807e65f"
+      },
+      "locator": {
+        "path": "src/app/globals.css",
+        "symbol": ":root",
+        "line": 46
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": {
+        "name": "--card",
+        "raw": "oklch(1 0 0)",
+        "selector": ":root",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.tacd2cc94a4cb33a40c1b",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "b699d1ce17f12f782aceb7cdc2f2f2992fed3116f1d5641c4ca29b958807e65f"
+      },
+      "locator": {
+        "path": "src/app/globals.css",
+        "symbol": ":root",
+        "line": 47
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": {
+        "name": "--card-foreground",
+        "raw": "oklch(0.145 0 0)",
+        "selector": ":root",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.t7af1ec85e77ca44ffb50",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "b699d1ce17f12f782aceb7cdc2f2f2992fed3116f1d5641c4ca29b958807e65f"
+      },
+      "locator": {
+        "path": "src/app/globals.css",
+        "symbol": ":root",
+        "line": 48
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": {
+        "name": "--popover",
+        "raw": "oklch(1 0 0)",
+        "selector": ":root",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.t7e2c01274839b9d5e2b0",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "b699d1ce17f12f782aceb7cdc2f2f2992fed3116f1d5641c4ca29b958807e65f"
+      },
+      "locator": {
+        "path": "src/app/globals.css",
+        "symbol": ":root",
+        "line": 49
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": {
+        "name": "--popover-foreground",
+        "raw": "oklch(0.145 0 0)",
+        "selector": ":root",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.t5f1de15cb209e5581091",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "b699d1ce17f12f782aceb7cdc2f2f2992fed3116f1d5641c4ca29b958807e65f"
+      },
+      "locator": {
+        "path": "src/app/globals.css",
+        "symbol": ":root",
+        "line": 50
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": {
+        "name": "--primary",
+        "raw": "oklch(0.457 0.24 277.023)",
+        "selector": ":root",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.t6e5e724abb0d4d537fe3",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "b699d1ce17f12f782aceb7cdc2f2f2992fed3116f1d5641c4ca29b958807e65f"
+      },
+      "locator": {
+        "path": "src/app/globals.css",
+        "symbol": ":root",
+        "line": 51
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": {
+        "name": "--primary-foreground",
+        "raw": "oklch(1 0 0)",
+        "selector": ":root",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.t7bb8443ee867918bef20",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "b699d1ce17f12f782aceb7cdc2f2f2992fed3116f1d5641c4ca29b958807e65f"
+      },
+      "locator": {
+        "path": "src/app/globals.css",
+        "symbol": ":root",
+        "line": 52
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": {
+        "name": "--secondary",
+        "raw": "oklch(0.97 0 0)",
+        "selector": ":root",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.td1ceb8ceb5bd01ec6abd",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "b699d1ce17f12f782aceb7cdc2f2f2992fed3116f1d5641c4ca29b958807e65f"
+      },
+      "locator": {
+        "path": "src/app/globals.css",
+        "symbol": ":root",
+        "line": 53
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": {
+        "name": "--secondary-foreground",
+        "raw": "oklch(0.205 0 0)",
+        "selector": ":root",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.t5bbb8fe64218284e6c44",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "b699d1ce17f12f782aceb7cdc2f2f2992fed3116f1d5641c4ca29b958807e65f"
+      },
+      "locator": {
+        "path": "src/app/globals.css",
+        "symbol": ":root",
+        "line": 54
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": {
+        "name": "--muted",
+        "raw": "oklch(0.97 0 0)",
+        "selector": ":root",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.tec94215bd7235f1a0490",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "b699d1ce17f12f782aceb7cdc2f2f2992fed3116f1d5641c4ca29b958807e65f"
+      },
+      "locator": {
+        "path": "src/app/globals.css",
+        "symbol": ":root",
+        "line": 55
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": {
+        "name": "--muted-foreground",
+        "raw": "oklch(0.556 0 0)",
+        "selector": ":root",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.tb120c95692045d979a31",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "b699d1ce17f12f782aceb7cdc2f2f2992fed3116f1d5641c4ca29b958807e65f"
+      },
+      "locator": {
+        "path": "src/app/globals.css",
+        "symbol": ":root",
+        "line": 56
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": {
+        "name": "--accent",
+        "raw": "oklch(0.97 0 0)",
+        "selector": ":root",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.t41244ba0e74934c0bc94",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "b699d1ce17f12f782aceb7cdc2f2f2992fed3116f1d5641c4ca29b958807e65f"
+      },
+      "locator": {
+        "path": "src/app/globals.css",
+        "symbol": ":root",
+        "line": 57
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": {
+        "name": "--accent-foreground",
+        "raw": "oklch(0.205 0 0)",
+        "selector": ":root",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.tecf26e0558c52e9e3922",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "b699d1ce17f12f782aceb7cdc2f2f2992fed3116f1d5641c4ca29b958807e65f"
+      },
+      "locator": {
+        "path": "src/app/globals.css",
+        "symbol": ":root",
+        "line": 58
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": {
+        "name": "--destructive",
+        "raw": "oklch(0.577 0.245 27.325)",
+        "selector": ":root",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.tc56b867c3a0ab2e14f7b",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "b699d1ce17f12f782aceb7cdc2f2f2992fed3116f1d5641c4ca29b958807e65f"
+      },
+      "locator": {
+        "path": "src/app/globals.css",
+        "symbol": ":root",
+        "line": 59
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": {
+        "name": "--border",
+        "raw": "oklch(0.922 0 0)",
+        "selector": ":root",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.tcccb83479cb3cb6b5280",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "b699d1ce17f12f782aceb7cdc2f2f2992fed3116f1d5641c4ca29b958807e65f"
+      },
+      "locator": {
+        "path": "src/app/globals.css",
+        "symbol": ":root",
+        "line": 60
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": {
+        "name": "--input",
+        "raw": "oklch(0.922 0 0)",
+        "selector": ":root",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.t9688e8554417bae208c3",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "b699d1ce17f12f782aceb7cdc2f2f2992fed3116f1d5641c4ca29b958807e65f"
+      },
+      "locator": {
+        "path": "src/app/globals.css",
+        "symbol": ":root",
+        "line": 61
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": {
+        "name": "--ring",
+        "raw": "oklch(0.585 0.233 277.117)",
+        "selector": ":root",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.td39b617d95e3a043d28f",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "b699d1ce17f12f782aceb7cdc2f2f2992fed3116f1d5641c4ca29b958807e65f"
+      },
+      "locator": {
+        "path": "src/app/globals.css",
+        "symbol": ":root",
+        "line": 62
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": {
+        "name": "--chart-1",
+        "raw": "oklch(0.646 0.222 41.116)",
+        "selector": ":root",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.te47fbe169944c40af329",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "b699d1ce17f12f782aceb7cdc2f2f2992fed3116f1d5641c4ca29b958807e65f"
+      },
+      "locator": {
+        "path": "src/app/globals.css",
+        "symbol": ":root",
+        "line": 63
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": {
+        "name": "--chart-2",
+        "raw": "oklch(0.6 0.118 184.704)",
+        "selector": ":root",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.t883445bb8803d14a4964",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "b699d1ce17f12f782aceb7cdc2f2f2992fed3116f1d5641c4ca29b958807e65f"
+      },
+      "locator": {
+        "path": "src/app/globals.css",
+        "symbol": ":root",
+        "line": 64
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": {
+        "name": "--chart-3",
+        "raw": "oklch(0.398 0.07 227.392)",
+        "selector": ":root",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.tcfa5975cf2a47e7fe5d9",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "b699d1ce17f12f782aceb7cdc2f2f2992fed3116f1d5641c4ca29b958807e65f"
+      },
+      "locator": {
+        "path": "src/app/globals.css",
+        "symbol": ":root",
+        "line": 65
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": {
+        "name": "--chart-4",
+        "raw": "oklch(0.828 0.189 84.429)",
+        "selector": ":root",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.t97a5afebd4164bbad9e1",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "b699d1ce17f12f782aceb7cdc2f2f2992fed3116f1d5641c4ca29b958807e65f"
+      },
+      "locator": {
+        "path": "src/app/globals.css",
+        "symbol": ":root",
+        "line": 66
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": {
+        "name": "--chart-5",
+        "raw": "oklch(0.769 0.188 70.08)",
+        "selector": ":root",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.t9239c0df5edcec9cbd6c",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "b699d1ce17f12f782aceb7cdc2f2f2992fed3116f1d5641c4ca29b958807e65f"
+      },
+      "locator": {
+        "path": "src/app/globals.css",
+        "symbol": ".dark",
+        "line": 71
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": {
+        "name": "--background",
+        "raw": "oklch(0.145 0 0)",
+        "selector": ".dark",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.t733c4da4e594737ef66b",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "b699d1ce17f12f782aceb7cdc2f2f2992fed3116f1d5641c4ca29b958807e65f"
+      },
+      "locator": {
+        "path": "src/app/globals.css",
+        "symbol": ".dark",
+        "line": 72
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": {
+        "name": "--foreground",
+        "raw": "oklch(0.985 0 0)",
+        "selector": ".dark",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.t66320f55ba3838ba8d4d",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "b699d1ce17f12f782aceb7cdc2f2f2992fed3116f1d5641c4ca29b958807e65f"
+      },
+      "locator": {
+        "path": "src/app/globals.css",
+        "symbol": ".dark",
+        "line": 73
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": {
+        "name": "--comment-header",
+        "raw": "oklch(0.269 0 0)",
+        "selector": ".dark",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.t04f81e377d62608b8058",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "b699d1ce17f12f782aceb7cdc2f2f2992fed3116f1d5641c4ca29b958807e65f"
+      },
+      "locator": {
+        "path": "src/app/globals.css",
+        "symbol": ".dark",
+        "line": 74
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": {
+        "name": "--reply-header",
+        "raw": "oklch(0.44 0 0)",
+        "selector": ".dark",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.tf7c1162dd14df9d72a0b",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "b699d1ce17f12f782aceb7cdc2f2f2992fed3116f1d5641c4ca29b958807e65f"
+      },
+      "locator": {
+        "path": "src/app/globals.css",
+        "symbol": ".dark",
+        "line": 75
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": {
+        "name": "--card",
+        "raw": "oklch(0.205 0 0)",
+        "selector": ".dark",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.t83ccc66528a316343c2e",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "b699d1ce17f12f782aceb7cdc2f2f2992fed3116f1d5641c4ca29b958807e65f"
+      },
+      "locator": {
+        "path": "src/app/globals.css",
+        "symbol": ".dark",
+        "line": 76
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": {
+        "name": "--card-foreground",
+        "raw": "oklch(0.985 0 0)",
+        "selector": ".dark",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.t3e4f0828d464030cb753",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "b699d1ce17f12f782aceb7cdc2f2f2992fed3116f1d5641c4ca29b958807e65f"
+      },
+      "locator": {
+        "path": "src/app/globals.css",
+        "symbol": ".dark",
+        "line": 77
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": {
+        "name": "--popover",
+        "raw": "oklch(0.205 0 0)",
+        "selector": ".dark",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.t479eedff1e1c6a6bcafe",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "b699d1ce17f12f782aceb7cdc2f2f2992fed3116f1d5641c4ca29b958807e65f"
+      },
+      "locator": {
+        "path": "src/app/globals.css",
+        "symbol": ".dark",
+        "line": 78
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": {
+        "name": "--popover-foreground",
+        "raw": "oklch(0.985 0 0)",
+        "selector": ".dark",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.t2c37057ebc95967a012c",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "b699d1ce17f12f782aceb7cdc2f2f2992fed3116f1d5641c4ca29b958807e65f"
+      },
+      "locator": {
+        "path": "src/app/globals.css",
+        "symbol": ".dark",
+        "line": 79
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": {
+        "name": "--primary",
+        "raw": "oklch(0.785 0.115 274.713)",
+        "selector": ".dark",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.t11d8c28861f05e631c51",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "b699d1ce17f12f782aceb7cdc2f2f2992fed3116f1d5641c4ca29b958807e65f"
+      },
+      "locator": {
+        "path": "src/app/globals.css",
+        "symbol": ".dark",
+        "line": 80
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": {
+        "name": "--primary-foreground",
+        "raw": "oklch(0.257 0.09 281.288)",
+        "selector": ".dark",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.tcd9789cdc1527c16a96a",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "b699d1ce17f12f782aceb7cdc2f2f2992fed3116f1d5641c4ca29b958807e65f"
+      },
+      "locator": {
+        "path": "src/app/globals.css",
+        "symbol": ".dark",
+        "line": 81
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": {
+        "name": "--secondary",
+        "raw": "oklch(0.269 0 0)",
+        "selector": ".dark",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.tff5ec6124cd0d7197af8",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "b699d1ce17f12f782aceb7cdc2f2f2992fed3116f1d5641c4ca29b958807e65f"
+      },
+      "locator": {
+        "path": "src/app/globals.css",
+        "symbol": ".dark",
+        "line": 82
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": {
+        "name": "--secondary-foreground",
+        "raw": "oklch(0.985 0 0)",
+        "selector": ".dark",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.te43ef55e0d350534dbc0",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "b699d1ce17f12f782aceb7cdc2f2f2992fed3116f1d5641c4ca29b958807e65f"
+      },
+      "locator": {
+        "path": "src/app/globals.css",
+        "symbol": ".dark",
+        "line": 83
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": {
+        "name": "--muted",
+        "raw": "oklch(0.269 0 0)",
+        "selector": ".dark",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.t3bc47f2140b9e8acc4b7",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "b699d1ce17f12f782aceb7cdc2f2f2992fed3116f1d5641c4ca29b958807e65f"
+      },
+      "locator": {
+        "path": "src/app/globals.css",
+        "symbol": ".dark",
+        "line": 84
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": {
+        "name": "--muted-foreground",
+        "raw": "oklch(0.708 0 0)",
+        "selector": ".dark",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.t249817e04333aa450208",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "b699d1ce17f12f782aceb7cdc2f2f2992fed3116f1d5641c4ca29b958807e65f"
+      },
+      "locator": {
+        "path": "src/app/globals.css",
+        "symbol": ".dark",
+        "line": 85
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": {
+        "name": "--accent",
+        "raw": "oklch(0.269 0 0)",
+        "selector": ".dark",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.tbbc20458d34b354466f4",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "b699d1ce17f12f782aceb7cdc2f2f2992fed3116f1d5641c4ca29b958807e65f"
+      },
+      "locator": {
+        "path": "src/app/globals.css",
+        "symbol": ".dark",
+        "line": 86
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": {
+        "name": "--accent-foreground",
+        "raw": "oklch(0.985 0 0)",
+        "selector": ".dark",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.t2c803c1e95e2e2d610f9",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "b699d1ce17f12f782aceb7cdc2f2f2992fed3116f1d5641c4ca29b958807e65f"
+      },
+      "locator": {
+        "path": "src/app/globals.css",
+        "symbol": ".dark",
+        "line": 87
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": {
+        "name": "--destructive",
+        "raw": "oklch(0.704 0.191 22.216)",
+        "selector": ".dark",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.tb77f31519e87edf063bc",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "b699d1ce17f12f782aceb7cdc2f2f2992fed3116f1d5641c4ca29b958807e65f"
+      },
+      "locator": {
+        "path": "src/app/globals.css",
+        "symbol": ".dark",
+        "line": 88
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": {
+        "name": "--border",
+        "raw": "oklch(1 0 0 / 10%)",
+        "selector": ".dark",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.tc72a4dba61641ec49035",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "b699d1ce17f12f782aceb7cdc2f2f2992fed3116f1d5641c4ca29b958807e65f"
+      },
+      "locator": {
+        "path": "src/app/globals.css",
+        "symbol": ".dark",
+        "line": 89
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": {
+        "name": "--input",
+        "raw": "oklch(1 0 0 / 15%)",
+        "selector": ".dark",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.t903dc3a7b8aa02a75088",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "b699d1ce17f12f782aceb7cdc2f2f2992fed3116f1d5641c4ca29b958807e65f"
+      },
+      "locator": {
+        "path": "src/app/globals.css",
+        "symbol": ".dark",
+        "line": 90
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": {
+        "name": "--ring",
+        "raw": "oklch(0.673 0.182 276.935)",
+        "selector": ".dark",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.tb079af65c97ca95621f8",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "b699d1ce17f12f782aceb7cdc2f2f2992fed3116f1d5641c4ca29b958807e65f"
+      },
+      "locator": {
+        "path": "src/app/globals.css",
+        "symbol": ".dark",
+        "line": 91
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": {
+        "name": "--chart-1",
+        "raw": "oklch(0.488 0.243 264.376)",
+        "selector": ".dark",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.t5918666459db70931f93",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "b699d1ce17f12f782aceb7cdc2f2f2992fed3116f1d5641c4ca29b958807e65f"
+      },
+      "locator": {
+        "path": "src/app/globals.css",
+        "symbol": ".dark",
+        "line": 92
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": {
+        "name": "--chart-2",
+        "raw": "oklch(0.696 0.17 162.48)",
+        "selector": ".dark",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.t24fde7989c15bb52bbad",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "b699d1ce17f12f782aceb7cdc2f2f2992fed3116f1d5641c4ca29b958807e65f"
+      },
+      "locator": {
+        "path": "src/app/globals.css",
+        "symbol": ".dark",
+        "line": 93
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": {
+        "name": "--chart-3",
+        "raw": "oklch(0.769 0.188 70.08)",
+        "selector": ".dark",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.t6213ae3a748ba60d8faa",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "b699d1ce17f12f782aceb7cdc2f2f2992fed3116f1d5641c4ca29b958807e65f"
+      },
+      "locator": {
+        "path": "src/app/globals.css",
+        "symbol": ".dark",
+        "line": 94
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": {
+        "name": "--chart-4",
+        "raw": "oklch(0.627 0.265 303.9)",
+        "selector": ".dark",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.t37baa721befa0042f0b0",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "b699d1ce17f12f782aceb7cdc2f2f2992fed3116f1d5641c4ca29b958807e65f"
+      },
+      "locator": {
+        "path": "src/app/globals.css",
+        "symbol": ".dark",
+        "line": 95
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": {
+        "name": "--chart-5",
+        "raw": "oklch(0.645 0.246 16.439)",
+        "selector": ".dark",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.tb2c37243e600250ff998",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "b699d1ce17f12f782aceb7cdc2f2f2992fed3116f1d5641c4ca29b958807e65f"
+      },
+      "locator": {
+        "path": "src/app/globals.css",
+        "symbol": ":where([data-slot=\"reference-chip\"], .tiptap a:is([href^=\"#agent/\"], [href^=\"#artifact/\"], [href^=\"#comment/\"], [href^=\"/\"]:not([href^=\"//\"])))",
+        "line": 126
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": {
+        "name": "--reference-color",
+        "raw": "var(--color-slate-700)",
+        "selector": ":where([data-slot=\"reference-chip\"], .tiptap a:is([href^=\"#agent/\"], [href^=\"#artifact/\"], [href^=\"#comment/\"], [href^=\"/\"]:not([href^=\"//\"])))",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.tf4a33c60dc1ea9281bba",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "b699d1ce17f12f782aceb7cdc2f2f2992fed3116f1d5641c4ca29b958807e65f"
+      },
+      "locator": {
+        "path": "src/app/globals.css",
+        "symbol": ":is([data-reference-kind=\"agent\"], .tiptap a[href^=\"#agent/\"])",
+        "line": 146
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": {
+        "name": "--reference-color",
+        "raw": "var(--color-blue-700)",
+        "selector": ":is([data-reference-kind=\"agent\"], .tiptap a[href^=\"#agent/\"])",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.tb2226d1373f8ab356e07",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "b699d1ce17f12f782aceb7cdc2f2f2992fed3116f1d5641c4ca29b958807e65f"
+      },
+      "locator": {
+        "path": "src/app/globals.css",
+        "symbol": ":is([data-reference-kind=\"artifact\"], .tiptap a[href^=\"#artifact/\"])",
+        "line": 149
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": {
+        "name": "--reference-color",
+        "raw": "var(--color-orange-700)",
+        "selector": ":is([data-reference-kind=\"artifact\"], .tiptap a[href^=\"#artifact/\"])",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.tc63b3c536f958077b0a1",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "b699d1ce17f12f782aceb7cdc2f2f2992fed3116f1d5641c4ca29b958807e65f"
+      },
+      "locator": {
+        "path": "src/app/globals.css",
+        "symbol": ":is([data-reference-kind=\"comment\"], .tiptap a[href^=\"#comment/\"])",
+        "line": 155
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": {
+        "name": "--reference-color",
+        "raw": "var(--color-amber-800)",
+        "selector": ":is([data-reference-kind=\"comment\"], .tiptap a[href^=\"#comment/\"])",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.tfd1b16807d50e49ee62a",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "b699d1ce17f12f782aceb7cdc2f2f2992fed3116f1d5641c4ca29b958807e65f"
+      },
+      "locator": {
+        "path": "src/app/globals.css",
+        "symbol": ":is([data-reference-kind=\"skill\"], .tiptap a[href$=\"/SKILL.md\"])",
+        "line": 158
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": {
+        "name": "--reference-color",
+        "raw": "var(--color-emerald-700)",
+        "selector": ":is([data-reference-kind=\"skill\"], .tiptap a[href$=\"/SKILL.md\"])",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.t60043ead33bb914a6ae2",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "b699d1ce17f12f782aceb7cdc2f2f2992fed3116f1d5641c4ca29b958807e65f"
+      },
+      "locator": {
+        "path": "src/app/globals.css",
+        "symbol": ".dark :where([data-slot=\"reference-chip\"], .tiptap a:is([href^=\"#agent/\"], [href^=\"#artifact/\"], [href^=\"#comment/\"], [href^=\"/\"]:not([href^=\"//\"])))",
+        "line": 161
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": {
+        "name": "--reference-color",
+        "raw": "var(--color-slate-300)",
+        "selector": ".dark :where([data-slot=\"reference-chip\"], .tiptap a:is([href^=\"#agent/\"], [href^=\"#artifact/\"], [href^=\"#comment/\"], [href^=\"/\"]:not([href^=\"//\"])))",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.t33ab833e20bd11d4c41b",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "b699d1ce17f12f782aceb7cdc2f2f2992fed3116f1d5641c4ca29b958807e65f"
+      },
+      "locator": {
+        "path": "src/app/globals.css",
+        "symbol": ".dark :is([data-reference-kind=\"agent\"], .tiptap a[href^=\"#agent/\"])",
+        "line": 164
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": {
+        "name": "--reference-color",
+        "raw": "var(--color-blue-300)",
+        "selector": ".dark :is([data-reference-kind=\"agent\"], .tiptap a[href^=\"#agent/\"])",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.tfa9ab4be0619903e4edb",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "b699d1ce17f12f782aceb7cdc2f2f2992fed3116f1d5641c4ca29b958807e65f"
+      },
+      "locator": {
+        "path": "src/app/globals.css",
+        "symbol": ".dark :is([data-reference-kind=\"artifact\"], .tiptap a[href^=\"#artifact/\"])",
+        "line": 167
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": {
+        "name": "--reference-color",
+        "raw": "var(--color-orange-300)",
+        "selector": ".dark :is([data-reference-kind=\"artifact\"], .tiptap a[href^=\"#artifact/\"])",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.t18e154e81c045656088c",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "b699d1ce17f12f782aceb7cdc2f2f2992fed3116f1d5641c4ca29b958807e65f"
+      },
+      "locator": {
+        "path": "src/app/globals.css",
+        "symbol": ".dark :is([data-reference-kind=\"comment\"], .tiptap a[href^=\"#comment/\"])",
+        "line": 170
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": {
+        "name": "--reference-color",
+        "raw": "var(--color-amber-300)",
+        "selector": ".dark :is([data-reference-kind=\"comment\"], .tiptap a[href^=\"#comment/\"])",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.tc0617106732b75b9d00d",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "b699d1ce17f12f782aceb7cdc2f2f2992fed3116f1d5641c4ca29b958807e65f"
+      },
+      "locator": {
+        "path": "src/app/globals.css",
+        "symbol": ".dark :is([data-reference-kind=\"skill\"], .tiptap a[href$=\"/SKILL.md\"])",
+        "line": 173
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": {
+        "name": "--reference-color",
+        "raw": "var(--color-emerald-300)",
+        "selector": ".dark :is([data-reference-kind=\"skill\"], .tiptap a[href$=\"/SKILL.md\"])",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.guidelines",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "2a5a44f1809c6d3e5a1f8cd6ea5b310a611365b34852298e2dac0070992510a7"
+      },
+      "locator": {
+        "path": "docs/design-guidelines.md",
+        "line": 1
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": "The project requires shared variants, semantic tokens, accessible controls, and theme checks."
+    },
+    {
+      "id": "ev.package",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "f98be6bb3324dd832aca6b42a403e6e243b1579c76824eae7612ea93d6399e52"
+      },
+      "locator": {
+        "path": "package.json",
+        "line": 1
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": "The app declares Next.js 16.2.10, Tailwind CSS 4.3.5, and Storybook 10.6.3."
+    },
+    {
+      "id": "ev.css",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "b699d1ce17f12f782aceb7cdc2f2f2992fed3116f1d5641c4ca29b958807e65f"
+      },
+      "locator": {
+        "path": "src/app/globals.css",
+        "line": 1
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": "The CSS owns semantic light and dark colors, radius aliases, reference palettes, and motion."
+    },
+    {
+      "id": "ev.framework",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "443d7af364200f8ec8352dc78e39485a118a1840d498c97967bf0ae402b39167"
+      },
+      "locator": {
+        "path": "node_modules/tailwindcss/theme.css",
+        "line": 1
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": "Installed Tailwind defines spacing 0.25rem, md 48rem, radius-2xl 1rem, radius-3xl 1.5rem, and system font stacks."
+    },
+    {
+      "id": "ev.button",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "2bd47f0a3cc858ab613d8c459794a9240b1cb8c576df169f6444b623cf6ee500"
+      },
+      "locator": {
+        "path": "src/components/ui/button.tsx",
+        "line": 1
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": "Button owns typed appearance axes, focus, disabled, invalid, and reveal treatments."
+    },
+    {
+      "id": "ev.input",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "3adbabe857897e07a441e04f21bb274192fc2cb94508f2abbd70fbfd24f1d487"
+      },
+      "locator": {
+        "path": "src/components/ui/input.tsx",
+        "line": 1
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": "Input has default, title, and search variants. Default text is text-base below md and text-sm above md."
+    },
+    {
+      "id": "ev.card",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "16e1d2f60ef7a51c459f8c975880fa855f6a4ad622e30aa599fcefe7b2ca65f1"
+      },
+      "locator": {
+        "path": "src/components/ui/card.tsx",
+        "line": 1
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": "Card owns rounded-2xl and shadow. The task variant uses py-4, gap-3, and px-4."
+    },
+    {
+      "id": "ev.dialog",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "8dbd28cd1d3970351adb1ebb707875575bd0d0f2905566cd6079f4bc0f418ba1"
+      },
+      "locator": {
+        "path": "src/components/ui/dialog.tsx",
+        "line": 1
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": "The modal header puts the title first and the close control in the last grid column. The header has no divider."
+    },
+    {
+      "id": "ev.style-guide",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "2afedc5e92d314229bc78b14c0bf5d89244bbb2a8f5a8f1dc1ae17ae5c0ff265"
+      },
+      "locator": {
+        "path": "src/components/ui/style-guide.mdx",
+        "line": 1
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": "The guide describes task padding and gap as 20px. It describes a left close button, right title, and divider."
+    },
+    {
+      "id": "ev.edit",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "ef9cb3069cd1556f86dc819b1cff13e094fe75ff3984f24e5016ffc0730170c9"
+      },
+      "locator": {
+        "path": "src/components/ui/editable-setting.tsx",
+        "line": 1
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": "Saved values use a ghost row button. Enter and blur commit. Escape cancels. Failed saves retain drafts."
+    },
+    {
+      "id": "ev.field",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "0cf201fda9ede3ffca992bd7a668d26f97d84f0866e04746483923c33ad14119"
+      },
+      "locator": {
+        "path": "src/components/ui/setting-field.tsx",
+        "line": 1
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": "SettingField associates Label with the child identifier and uses space-y-2."
+    },
+    {
+      "id": "ev.notifications",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "a4428416d1a12bc49cd66f5abe1790ee32c4e92ac5c87acb0b6003e7ed160fcd"
+      },
+      "locator": {
+        "path": "src/components/ui/toast.tsx",
+        "line": 1
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": "notifyOperation replaces a loading toast with success or error. Error toasts persist. Toaster uses semantic colors and resolved theme."
+    },
+    {
+      "id": "ev.general",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "c029ce487be90621ca97d284e07d1aaa10c8e21d9261aa60d56aaa52be0883b5"
+      },
+      "locator": {
+        "path": "src/components/tasks/general-settings.tsx",
+        "line": 1
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": "Your name loads from the API. Load failure uses toast.error and a retry button. Editing is disabled until load succeeds."
+    },
+    {
+      "id": "ev.general-stories",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "a00df705af41f1c95cac7e7402ea391c30d8f45fcae41e878f8cb05dcb155945"
+      },
+      "locator": {
+        "path": "src/components/tasks/general-settings.stories.tsx",
+        "line": 1
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": "Stories cover saved name, save, save failure, narrow layout, and dark theme. Fetch is mocked."
+    },
+    {
+      "id": "ev.edit-stories",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "68b679ae8c3bf28bcfcc455c470cdd11bfe1ed637cd98bb28a6b85c74c815ee3"
+      },
+      "locator": {
+        "path": "src/components/ui/editable-setting.stories.tsx",
+        "line": 1
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": "Interaction stories cover Enter, blur, cancel, invalid number, failure, and pending. These are authored checks, not executed results."
+    },
+    {
+      "id": "ev.gallery",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "bd17f1f3433d639910f93825a629be8423c6e05e5baa8b55194d3576b82da8ec"
+      },
+      "locator": {
+        "path": "src/components/ui/design-system.stories.tsx",
+        "line": 1
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": "The gallery composes production components in light, dark, and narrow stories."
+    },
+    {
+      "id": "ev.preview",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "c8cb216dbfa9345142266a711d02841d28f57db5bcd14a065efeb36a8c60886b"
+      },
+      "locator": {
+        "path": ".storybook/preview.ts",
+        "line": 1
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": "Storybook loads application CSS, ThemeProvider, and Toaster. The theme toolbar applies a forced theme."
+    },
+    {
+      "id": "ev.main",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "20e9a41aaa453fc7cc9b394510bfefa0e83d9c087aa8bdda2b5c3be98d77123f"
+      },
+      "locator": {
+        "path": ".storybook/main.ts",
+        "line": 1
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": "Storybook discovers component TS/TSX stories and MDX. Docs and accessibility addons are configured."
+    },
+    {
+      "id": "ev.route",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "1f0ab53dd71c15b6794d85ae09af86b81f0e3c45c1aeea0fe9dd3b76bfc8a9c9"
+      },
+      "locator": {
+        "path": "src/app/settings/page.tsx",
+        "line": 1
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": "The settings route mounts PersistentWorkspace with screen=settings."
+    },
+    {
+      "id": "ev.workspace",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "405dd32d0e6f418268b3f7ecd453b664ddfc8834d8836d093fd5ad1606bec75e"
+      },
+      "locator": {
+        "path": "src/components/tasks/persistent-workspace.tsx",
+        "line": 1
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": "The settings screen passes GeneralSettings to ColumnSettings after workspace data loads."
+    },
+    {
+      "id": "ev.columns",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "9d84b1fc3d29b9735af416fafcdd0ae4f2425f8720795703a406f0c898365bdb"
+      },
+      "locator": {
+        "path": "src/components/tasks/column-settings.tsx",
+        "line": 1
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": "Global contains Identity. The settings main uses max-w-7xl, p-4 md:p-8, and space-y-8."
+    },
+    {
+      "id": "ev.sections",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "db754e9a1113c9adfb17cce1686978a7680d998a296d62390b8cd12b4ee42318"
+      },
+      "locator": {
+        "path": "src/components/tasks/settings-sections.tsx",
+        "line": 1
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": "Sections stack below md. At md, navigation uses 14rem beside flexible content, with gap-8."
+    },
+    {
+      "id": "ev.layout",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "a8726a2e9cefed75496fb4813dc7767e64dd3b765a9928ab600d7db856e85773"
+      },
+      "locator": {
+        "path": "src/app/layout.tsx",
+        "line": 1
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": "The root uses English, font-sans, antialiasing, the startup theme script, ThemeProvider, and Toaster."
+    },
+    {
+      "id": "ev.research",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "eb028350a5f58ec600277bdbfbb900ef4661c7c0082fa19dcea14080d5fa93a1"
+      },
+      "locator": {
+        "path": "docs/research/settings-ux.md",
+        "line": 1
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": "The document recommends blur or Enter saves, Escape cancellation, draft retention, and shared toast feedback. It is not a human approval record."
+    },
+    {
+      "id": "ev.api",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "235ca2b3a5680ece810cf82db31fcf145be96f9844618b5958a58d99e81126b9"
+      },
+      "locator": {
+        "path": "src/app/api/general-settings/route.ts",
+        "line": 1
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": "GET reads the stored name. PUT writes the name and returns validation or server errors."
+    },
+    {
+      "id": "ev.components",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "2cc1a8206b39ade49917b804fd9d67f95f2b9558ecc2a98bd35a211e0423b320"
+      },
+      "locator": {
+        "path": "components.json",
+        "line": 1
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": "The shadcn configuration names globals.css and has no Tailwind configuration file."
+    },
+    {
+      "id": "ev.postcss",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "b783348d5618047d0f37e12acd15c5a2c5f02809d8711e0764c9cea52750346c"
+      },
+      "locator": {
+        "path": "postcss.config.mjs",
+        "line": 1
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "todai"
+        ]
+      },
+      "observation": "PostCSS uses @tailwindcss/postcss."
+    }
+  ],
+  "decisions": [],
+  "conflicts": [
+    {
+      "id": "conflict.card-spacing",
+      "status": "open",
+      "recordIds": [
+        "component.card"
+      ],
+      "evidenceIds": [
+        "ev.style-guide",
+        "ev.guidelines",
+        "ev.card"
+      ],
+      "description": "The Storybook guide specifies 20px task padding and gap. Card uses py-4 and gap-3: 16px and 12px at a 16px root."
+    },
+    {
+      "id": "conflict.dialog-header",
+      "status": "open",
+      "recordIds": [
+        "component.dialog"
+      ],
+      "evidenceIds": [
+        "ev.style-guide",
+        "ev.guidelines",
+        "ev.dialog"
+      ],
+      "description": "The Storybook guide specifies a left close button, right title, and divider. Code and design guidelines specify the opposite positions without a divider."
+    }
+  ],
+  "proposals": [
+    {
+      "id": "proposal.initial-baseline",
+      "status": "proposed",
+      "recordIds": [
+        "binding.button",
+        "binding.input",
+        "binding.card",
+        "binding.dialog",
+        "binding.edit",
+        "binding.field",
+        "binding.notifications",
+        "principle.foundations",
+        "component.button",
+        "component.settings-field",
+        "layout.settings-identity",
+        "component.card",
+        "component.dialog"
+      ],
+      "evidenceIds": [
+        "ev.guidelines",
+        "ev.package",
+        "ev.css",
+        "ev.framework",
+        "ev.button",
+        "ev.input",
+        "ev.card",
+        "ev.dialog",
+        "ev.style-guide",
+        "ev.edit",
+        "ev.field",
+        "ev.notifications",
+        "ev.general",
+        "ev.general-stories",
+        "ev.edit-stories",
+        "ev.gallery",
+        "ev.preview",
+        "ev.main",
+        "ev.route",
+        "ev.workspace",
+        "ev.columns",
+        "ev.sections",
+        "ev.layout",
+        "ev.research",
+        "ev.api",
+        "ev.components",
+        "ev.postcss"
+      ],
+      "summary": "Review shared foundations and the Global Identity name-edit flow.",
+      "alternatives": [
+        "Accept the evidence as a source-only baseline, with the two conflicts left open.",
+        "Defer baseline acceptance until interface checks are complete."
+      ],
+      "recommendation": "Accept the source inventory and ownership map for review. Require interface evidence before approving new visual or accessibility rules.",
+      "impact": "Records only. No application, configuration, dependency, or visual baseline change.",
+      "verification": [
+        "Record validation",
+        "Source drift check",
+        "Skill fixture tests",
+        "Theme tests",
+        "Runtime checks listed in REVIEW.md"
+      ]
+    }
+  ]
+}

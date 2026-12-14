@@ -1,0 +1,9 @@
+{
+  "t10eb6e1fa8c31556ad83": {
+    "$type": "dimension",
+    "$value": {
+      "value": 0.5,
+      "unit": "rem"
+    }
+  }
+}

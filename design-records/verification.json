@@ -1,0 +1,21 @@
+{
+  "recordValidation": "passed",
+  "sourceDrift": [],
+  "skillTests": {
+    "passed": 31
+  },
+  "themeTests": {
+    "passed": 4,
+    "warning": "Node MODULE_TYPELESS_PACKAGE_JSON"
+  },
+  "hostSkillValidator": {
+    "status": "unavailable",
+    "reason": "ModuleNotFoundError: No module named yaml"
+  },
+  "runtimeEvidence": "not collected",
+  "storybookBuild": "not run",
+  "storybookInteractions": "not run",
+  "applicationLint": "not run; records-only change",
+  "applicationTypecheck": "not run; records-only change",
+  "accessibility": "unverified"
+}
