@@ -111,3 +111,28 @@ test("run history includes saved goals and Resume queues a linked attempt", asyn
     rmSync(directory, { recursive: true, force: true });
   }
 });
+
+test("deleted stopped messages stay absent from activity after reload", async () => {
+  const directory = mkdtempSync(join(tmpdir(), "todai-deleted-run-history-"));
+  const previous = process.env.TODAI_DB_PATH;
+  process.env.TODAI_DB_PATH = join(directory, "tasks.sqlite");
+  const store = new TaskStore(process.env.TODAI_DB_PATH);
+  try {
+    store.setWorkspacePath(directory);
+    store.saveAgent({ id: "agent", name: "Builder", tool: "codex", model: "test", effort: "high", instructions: "", permissions: "workspace-write" });
+    store.assignColumnAgent({ column: "In progress", agentId: "agent" });
+    store.save({ id: "task", title: "Build", description: "", status: "In progress", autoRun: true });
+    const run = store.claimRun()!;
+    store.stopTask("task");
+    store.finishRun(run.id, "Stopped", "Stopped.");
+    const request = () => new Request("http://localhost/api/tasks/run?taskId=task", { headers: { "X-Todai-Workspace": store.workspaceId } });
+    assert.equal((await GET(request()).json())[0].canResume, true);
+    store.deleteComment("task", `progress:${run.id}`);
+    assert.deepEqual(await GET(request()).json(), []);
+    assert.equal(store.history("task").length, 1);
+  } finally {
+    store.close();
+    if (previous === undefined) delete process.env.TODAI_DB_PATH; else process.env.TODAI_DB_PATH = previous;
+    rmSync(directory, { recursive: true, force: true });
+  }
+});

@@ -11,7 +11,7 @@ export function GET(request: Request) {
   if (!taskId) return Response.json({ error: "A task ID is required." }, { status: 400 });
   try {
     const history = withTaskStore(request, (store) => store.history(taskId)
-      .filter((run) => run.kind !== "intent")
+      .filter((run) => run.kind !== "intent" && !store.getProgress(run.id).commentDeleted)
       .reverse()
       .map((run): RunHistoryEntry => {
         const progress = store.getProgress(run.id);

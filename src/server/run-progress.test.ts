@@ -219,3 +219,54 @@ test("repeated feedback keeps questions with their answers in one progress threa
     assert.ok(comments.slice(1).every(comment => comment.parentCommentId === original.id));
   } finally { f.close(); }
 });
+
+test("a stopped message can be deleted before its first update and a fresh run can start", () => {
+  const f = fixture();
+  try {
+    const run = f.store.claimRun()!;
+    assert.throws(() => f.store.deleteComment("task", `progress:${run.id}`), /Stop the agent/);
+    f.store.stopTask("task");
+    f.store.finishRun(run.id, "Stopped", "Stopped.");
+    assert.equal(f.store.resumeReason(run.id), undefined);
+    assert.equal(f.store.deleteComment("task", `progress:${run.id}`).comments!.length, 0);
+    const reopened = new TaskStore(f.path);
+    try {
+      assert.match(reopened.resumeReason(run.id)!, /deleted/);
+      assert.throws(() => reopened.resumeTask("task", run.id), /deleted/);
+      assert.equal(reopened.runTask("task").agentStatus, "Queued");
+      assert.notEqual(reopened.claimRun()!.id, run.id);
+    } finally { reopened.close(); }
+  } finally { f.close(); }
+});
+
+test("deleting saved progress prevents recovery across all attempts", () => {
+  const f = fixture();
+  try {
+    const first = f.store.claimRun()!;
+    const progress = f.store.updateProgress(first.id, { revision: 0, body: "Saved work." });
+    f.store.finishRun(first.id, "Failed", "Connection lost.");
+    f.store.resumeTask("task", first.id);
+    const resumed = f.store.claimRun()!;
+    f.store.stopTask("task");
+    f.store.finishRun(resumed.id, "Stopped", "Stopped.");
+    f.store.deleteComment("task", progress.commentId!);
+    for (const run of [first, resumed]) assert.equal(f.store.getProgress(run.id).commentDeleted, true);
+    assert.match(f.store.resumeReason(resumed.id)!, /deleted/);
+    assert.equal(f.store.list()[0].comments!.length, 0);
+  } finally { f.close(); }
+});
+
+test("a recovery stopped before any update can delete its displayed placeholder", () => {
+  const f = fixture();
+  try {
+    const first = f.store.claimRun()!;
+    f.store.stopTask("task");
+    f.store.finishRun(first.id, "Stopped", "Stopped.");
+    f.store.resumeTask("task", first.id);
+    const resumed = f.store.claimRun()!;
+    f.store.stopTask("task");
+    f.store.finishRun(resumed.id, "Stopped", "Stopped.");
+    f.store.deleteComment("task", `progress:${resumed.id}`);
+    assert.match(f.store.resumeReason(resumed.id)!, /deleted/);
+  } finally { f.close(); }
+});

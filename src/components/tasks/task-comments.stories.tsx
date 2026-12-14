@@ -1601,3 +1601,24 @@ export const FeedbackInProgressComment: Story = {
   },
 };
 export const FeedbackInProgressCommentDark: Story = { ...FeedbackInProgressComment, globals: { theme: "dark" } };
+
+export const DeleteStoppedPlaceholder: Story = {
+  args: {
+    taskId: "task", agentStatus: "Stopped", comments: [], onResume: fn(async () => {}),
+    onDeleteComment: fn(async () => {}),
+    loadActivity: async () => [{ ...commentProgressRun, progressCommentId: undefined, status: "Stopped", canResume: true }],
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    await expect(await canvas.findByRole("button", { name: "Resume" })).toBeVisible();
+    await userEvent.click(canvas.getByRole("button", { name: "Message actions" }));
+    await userEvent.click(await body.findByRole("menuitem", { name: "Delete message" }));
+    await userEvent.click(within(await body.findByRole("dialog", { name: "Delete message?" })).getByRole("button", { name: "Cancel" }));
+    await expect(args.onDeleteComment).not.toHaveBeenCalled();
+    await userEvent.click(canvas.getByRole("button", { name: "Message actions" }));
+    await userEvent.click(await body.findByRole("menuitem", { name: "Delete message" }));
+    await userEvent.click(within(await body.findByRole("dialog", { name: "Delete message?" })).getByRole("button", { name: "Delete" }));
+    await expect(args.onDeleteComment).toHaveBeenCalledWith("progress:work");
+  },
+};

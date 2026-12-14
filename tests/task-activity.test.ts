@@ -168,3 +168,12 @@ test("a nested feedback answer has only one active agent trace", () => {
   assert.ok(html.indexOf("Builder is working") > html.indexOf('id="comment-feedback"'));
   assert.doesNotMatch(html, /Run history/);
 });
+
+test("stopped placeholders offer message actions and resume", () => {
+  recorded.runs = [{ ...run, status: "Stopped", canResume: true }];
+  const html = renderToStaticMarkup(createElement(loaded.exports.TaskComments, {
+    taskId: "task", agentStatus: "Stopped", onDeleteComment: async () => {}, onResume: async () => {},
+  }));
+  assert.match(html, /Message actions/);
+  assert.match(html, /Resume/);
+});

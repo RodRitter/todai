@@ -187,7 +187,9 @@ function ActivityMessage({ active, commentRuns, placeholders, onResume, pendingR
     setReplyRequest((value) => value + 1);
     requestAnimationFrame(() => replyInput.current?.querySelector<HTMLElement>('[role="textbox"]')?.focus());
   }
-  const actions = placeholder ? undefined : <>
+  const actions = placeholder ? commentRun?.canResume && onDeleteComment
+    ? <CommentActions comment={comment} onDelete={onDeleteComment} disabled={disabled} />
+    : undefined : <>
     {(onPostComment || onReply) && <Button ref={replyButton} type="button" size="xs" variant="comment-header" disabled={disabled}
       onClick={() => requestReply(replyAgent)}><Reply aria-hidden="true" />Reply</Button>}
     {onChat && <Button type="button" size="xs" variant="comment-header" onClick={() => onChat(comment)}><MessageCircle aria-hidden="true" />Chat</Button>}

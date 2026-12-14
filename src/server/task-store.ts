@@ -1,3 +1,4 @@
+import { isHumanComment } from "../domain/comment-author.ts";
 import { readProgress, writeProgress, parseProgressUpdate } from "./run-progress.ts";
 import { previewCleanup, executeCleanup } from "./workspace-cleanup.ts";
 import type { CleanupConfirmation } from "../domain/workspace-cleanup.ts";
@@ -947,6 +948,7 @@ export class TaskStore {
     const run = this.history().find(item => item.id === runId);
     if (!run || (run.kind && run.kind !== "reply") || !["Failed", "Interrupted", "Stopped"].includes(run.status))
       return "Choose a failed, interrupted, or stopped task run.";
+    if (this.getProgress(run.id).commentDeleted) return "This message was deleted. Start a new run.";
     const task = this.list().find(item => item.id === run.taskId);
     if (!task) return "This task is not available on this board.";
     const history = this.history(task.id);
@@ -1474,14 +1476,32 @@ export class TaskStore {
     return this.transaction(() => {
       const task = this.list().find((item) => item.id === taskId);
       const comment = task?.comments?.find((item) => item.id === commentId);
-      if (!task || !comment) throw new CommentValidationError("This comment no longer exists.");
+      if (!task) throw new CommentValidationError("This comment no longer exists.");
       if (task.agentStatus === "Running" || task.agentStatus === "Queued")
         throw new CommentValidationError("Stop the agent or wait for it to finish before deleting comments.");
-      const deleting = conversationDeletion(task.comments ?? [], commentId);
+      const history = this.history(taskId);
+      const placeholderRun = !comment && commentId.startsWith("progress:")
+        ? history.find(run => {
+          const progress = this.getProgress(run.id);
+          return `progress:${progress.revision > 0 ? progress.id : run.id}` === commentId && !progress.commentDeleted &&
+            !task.comments?.some(item => item.id === progress.commentId || item.runId === run.id) &&
+            !this.resumeReason(run.id);
+        }) : undefined;
+      if (!comment && !placeholderRun) throw new CommentValidationError("This comment no longer exists.");
+      const deleting = comment ? conversationDeletion(task.comments ?? [], commentId) : [];
       const ids = new Set(deleting.map((item) => item.id));
       if (this.history(taskId).some((run) => run.status === "Waiting" && run.commentId && ids.has(run.commentId) && task.comments?.some((item) => item.runId === run.id && item.feedbackStatus === "pending" && !ids.has(item.id))))
         throw new CommentValidationError("Answer or cancel this feedback request before deleting it.");
-      removeConversationMessages(this.db, { kind: "comments", workspaceId: this.workspaceId, taskId }, task.comments ?? [], commentId);
+      const deletedProgress = new Set(history.filter(run => {
+        const progress = this.getProgress(run.id);
+        return run.id === placeholderRun?.id || (progress.commentId && ids.has(progress.commentId)) ||
+          deleting.some(item => item.runId === run.id && !isHumanComment(item));
+      }).map(run => this.getProgress(run.id).id));
+      for (const run of history) {
+        const progress = this.getProgress(run.id);
+        if (deletedProgress.has(progress.id)) writeProgress(this.db, run.id, { ...progress, commentDeleted: true });
+      }
+      if (comment) removeConversationMessages(this.db, { kind: "comments", workspaceId: this.workspaceId, taskId }, task.comments ?? [], commentId);
       const pending = deleting.filter((item) => item.feedbackStatus === "pending");
       for (const request of pending) {
         this.db.prepare("UPDATE runs SET status = 'Stopped' WHERE workspaceId = workspace_id() AND taskId = ? AND id = ? AND status = 'Waiting'")

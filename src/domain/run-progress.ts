@@ -9,6 +9,7 @@ export type RunProgress = {
   id: string;
   revision: number;
   commentId?: string;
+  commentDeleted?: boolean;
   body?: string;
   goals: RunGoal[];
   recoverySummary: string;
