@@ -1,0 +1,15 @@
+{
+  "id": "decision.example",
+  "status": "proposed",
+  "scope": {
+    "platform": "web",
+    "packages": [
+      "example"
+    ]
+  },
+  "evidenceId": "ev.original-human-message",
+  "recordDigests": {},
+  "alternatives": [],
+  "impact": "State affected areas.",
+  "verification": []
+}

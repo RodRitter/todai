@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "0.1",
+  "id": "binding.example",
+  "kind": "binding",
+  "summary": "Candidate binding record.",
+  "status": "candidate",
+  "scope": {
+    "platform": "web",
+    "packages": [
+      "example"
+    ]
+  },
+  "evidenceGrade": "unknown",
+  "freshness": "unavailable",
+  "evidenceIds": [],
+  "approval": null,
+  "conflictIds": [],
+  "dependsOn": [],
+  "supersedes": [],
+  "binding": {
+    "import": "Replace with the native module path.",
+    "export": "Replace with the native export."
+  }
+}

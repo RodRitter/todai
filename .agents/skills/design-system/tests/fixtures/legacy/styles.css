@@ -1,0 +1,5 @@
+:root { --gap: 8px; --gap: 12px; --equal-role-a: 8px; --equal-role-b: 8px; }
+.panel { --gap: 1rem; --fluid: clamp(1rem, 2vw, 3rem); --fallback: var(--missing, 8px); }
+.card { --gap: 16px; --ambiguous: var(--gap); }
+.cycle { --a: var(--b); --b: var(--a); }
+@supports (display: grid) { .panel { --fluid: 10%; } }

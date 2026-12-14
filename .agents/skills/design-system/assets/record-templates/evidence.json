@@ -1,0 +1,20 @@
+{
+  "id": "ev.example",
+  "sourceKind": "repository",
+  "sourceRevision": {
+    "kind": "sha256",
+    "id": "<actual file digest>"
+  },
+  "locator": {
+    "path": "src/example.css",
+    "symbol": ".example",
+    "line": 1
+  },
+  "scope": {
+    "platform": "web",
+    "packages": [
+      "example"
+    ]
+  },
+  "observation": "Replace with the authored fact and source context."
+}

@@ -1,0 +1,14 @@
+{
+  "schemaVersion": "0.1",
+  "manifest": {
+    "scope": {"platform": "web", "packages": []},
+    "ownership": {"mode": "unassigned", "sourcePaths": [], "projectionPath": "tokens.tokens.json"},
+    "adapters": [],
+    "validationProfile": "local-0.1"
+  },
+  "records": [],
+  "evidence": [],
+  "decisions": [],
+  "conflicts": [],
+  "proposals": []
+}

@@ -1,0 +1,13 @@
+/* Fictional established fixture. These declarations are not project rules. */
+:root {
+  --space-2: 0.5rem;
+  --control-gap: var(--space-2);
+  --ink: #112233;
+  --overlay: #1238;
+}
+[data-theme="dark"] {
+  --ink: #eeeeee;
+}
+@media (max-width: 40rem) {
+  .form { --columns: 1; }
+}

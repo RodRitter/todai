@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "0.1",
+  "id": "principle.example",
+  "kind": "principle",
+  "summary": "Candidate principle record.",
+  "status": "candidate",
+  "scope": {
+    "platform": "web",
+    "packages": [
+      "example"
+    ]
+  },
+  "evidenceGrade": "unknown",
+  "freshness": "unavailable",
+  "evidenceIds": [],
+  "approval": null,
+  "conflictIds": [],
+  "dependsOn": [],
+  "supersedes": [],
+  "contract": {
+    "purpose": "Replace this example with an evidenced purpose.",
+    "rules": [],
+    "reason": "No project rule is established by this template.",
+    "exceptions": [],
+    "verification": []
+  }
+}

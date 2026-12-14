@@ -1,0 +1,11 @@
+{
+  "id": "conflict.example",
+  "status": "open",
+  "recordIds": [
+    "component.example"
+  ],
+  "evidenceIds": [
+    "ev.example"
+  ],
+  "description": "State the source disagreement and affected scope."
+}

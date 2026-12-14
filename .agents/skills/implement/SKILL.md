@@ -15,7 +15,7 @@ Do not push or publish changes unless the user requests that action.
 
 Read applicable `AGENTS.md` instructions, the task requirements, and relevant project documentation.
 Read `CONTEXT.md` and relevant architecture decision records when available.
-For UI work, read the design guidelines before making changes.
+For interface work, follow the design workflow below.
 For agent output work, read the output policy and formatting documentation.
 
 Record the current branch, revision, and existing staged, unstaged, and untracked changes.
@@ -46,6 +46,50 @@ Keep design cleanup separate from the failing-test cycle and preserve verified b
 For a repair, first add a regression test that reproduces the reported defect.
 If automated verification is unavailable, state the blocker and use the strongest practical check.
 Do not claim that a manual check or an unexecuted test completed a TDD cycle.
+
+## Design workflow
+
+Apply this section when changes affect interface appearance, content, layout, or interaction.
+
+### Before implementation
+
+Read the project design instructions and the designated design-system skill.
+Locate application records separately from the skill package.
+Check record validity, scope, approval, and source freshness.
+
+Load task-relevant contracts, tokens, bindings, dependencies, and approved principles.
+Inspect their current implementations and relevant documentation.
+Identify required states, responsive behavior, accessibility requirements, and exceptions.
+
+State which existing components and patterns the change will use.
+Identify missing decisions and conflicting evidence.
+Ask Rod only about decisions that block the affected work.
+Continue independent work within approved rules.
+
+### During implementation
+
+Reuse established components and semantic tokens.
+Preserve native token ownership.
+Follow approved behavior, content, and layout contracts.
+Keep page-specific decisions within their approved scope.
+
+Prepare candidates for new shared rules or changes to established rules.
+Preserve decision evidence and approval scope.
+
+### Before final code review
+
+Check affected widths, themes, keyboard focus, errors, loading, empty states, and long content, as applicable.
+Use browser checks when the application can run.
+Run relevant automated checks.
+Report unavailable checks and unvisited states.
+
+Reconcile affected records against the starting records.
+Preserve approved rule content when recording new usage evidence.
+Validate updated records.
+Regenerate the design summary when approved content changes.
+
+Review implementation and record changes together.
+Report reused patterns, approved exceptions, verification results, and unresolved decisions in the handover.
 
 ## Verification cadence
 

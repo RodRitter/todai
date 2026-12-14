@@ -1,0 +1,11 @@
+{
+  "id": "proposal.example",
+  "status": "proposed",
+  "recordIds": [],
+  "summary": "State the unresolved decision.",
+  "evidenceIds": [],
+  "alternatives": [],
+  "recommendation": "State the proposed option and reason.",
+  "impact": "State affected areas and migration work.",
+  "verification": []
+}
