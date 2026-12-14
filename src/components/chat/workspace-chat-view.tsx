@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, memo, useEffect, useMemo, useState } from "react";
+import { Fragment, memo, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUp, ChevronDown, MessageSquare, Pencil, Plus, Trash2, Wrench, Check, X, Copy, LoaderCircle } from "lucide-react";
 import type { WorkspaceChat, WorkspaceChatSummary, WorkspaceChatActivity, ChatModel } from "@/domain/workspace-chat";
 import { executionTools, type ExecutorStatus } from "@/domain/column-agent";
@@ -18,7 +18,6 @@ import { Dialog, DialogContent, DialogTitle, DialogHeader, DialogFooter, DialogD
 import { DeleteConfirmation } from "@/components/ui/delete-confirmation";
 import { MessageScrollerProvider, MessageScroller, MessageScrollerViewport, MessageScrollerContent, MessageScrollerItem, MessageScrollerButton } from "@/components/ui/message-scroller";
 import { Trace, TraceCollapsible, TraceCollapsibleTrigger, TraceLine, TraceTitle, TraceIcon, TraceCollapsibleContent, TraceOutput, TraceSteps } from "@/components/ui/trace";
-import { Markdown } from "@/components/ui/markdown";
 import { ConversationMessage } from "@/components/conversation/conversation-message";
 import { PromptSend } from "@/components/ui/prompt-send";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -77,6 +76,11 @@ function ReplyFooter({ body, model, effort }: { body: string; model?: string; ef
   </TooltipTrigger><TooltipContent>{copied ? "Copied" : "Copy reply"}</TooltipContent></Tooltip><span>{model} · {effort ?? "medium"}</span></MessageFooter>;
 }
 function WorkspaceConversation({ session, statuses, busy, onSend, onRename, onDelete, onModelChange }: WorkspaceChatViewProps & { session: WorkspaceChat }) {
+  const reportedError = useRef<string | null>(null);
+  useEffect(() => {
+    if (session.error && session.error !== reportedError.current) toast.error(session.error);
+    reportedError.current = session.error;
+  }, [session.error]);
   const [body, setBody] = useState("");
   const [draftVersion, setDraftVersion] = useState(0);
   const [selection, setSelection] = useState<ChatModel>({ tool: session.tool, model: session.model, effort: session.effort });
@@ -103,10 +107,9 @@ function WorkspaceConversation({ session, statuses, busy, onSend, onRename, onDe
     </div>
     <MessageScrollerProvider autoScroll>
       <MessageScroller className="min-h-0 flex-1"><MessageScrollerViewport><MessageScrollerContent className="pr-3 pb-4">
-        {!session.messages.length && !locked && !session.error && <ConversationEmptyState variant="workspace-chat" />}
+        {!session.messages.length && !locked && <ConversationEmptyState variant="workspace-chat" />}
         <WorkspaceMessages session={session} />
         {(session.running || submitting) && <MessageAgentStatus status="Running" />}
-        {session.error && <Markdown>{session.error}</Markdown>}
       </MessageScrollerContent></MessageScrollerViewport><MessageScrollerButton /></MessageScroller>
     </MessageScrollerProvider>
     <ConversationComposer variant="fixed">

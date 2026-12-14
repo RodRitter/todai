@@ -3,10 +3,11 @@
 import { useCallback, useRef, useState } from "react";
 
 // Both presentations use the same confirmation, retry, and focus lifecycle.
-export function useMessageDeletion<T>({ disabled, onDelete, onDeleted }: {
+export function useMessageDeletion<T>({ disabled, onDelete, onDeleted, onError }: {
   disabled: boolean;
   onDelete: (target: T) => Promise<void>;
   onDeleted?: () => void;
+  onError?: (error: unknown) => void;
 }) {
   const [selection, setSelection] = useState<{ target: T; trigger: HTMLElement | null } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -33,7 +34,8 @@ export function useMessageDeletion<T>({ disabled, onDelete, onDeleted }: {
       setSelection(null);
       onDeleted?.();
     } catch (error) {
-      setError(error instanceof Error ? error.message : "Could not delete message.");
+      if (onError) onError(error);
+      else setError(error instanceof Error ? error.message : "Could not delete message.");
     } finally { pending.current = false; setBusy(false); }
   }
   return { target: selection?.target, request, busy, confirmation: {

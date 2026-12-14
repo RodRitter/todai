@@ -88,7 +88,6 @@ export function WorkspaceChatPage() {
       if (!live.current) return;
       if (selectedRef.current === id) setSession(value);
       reportActivities(value, true);
-      if (value.error) toast.error(value.error);
       window.dispatchEvent(new Event("todai:boards-changed"));
       window.dispatchEvent(new Event("todai:usage-changed"));
       await refreshList();

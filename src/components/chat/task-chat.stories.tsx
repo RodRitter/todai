@@ -73,7 +73,8 @@ export const FailedSend: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     await userEvent.click(canvas.getByRole("button", { name: "Send chat message" }));
-    await expect(await canvas.findByRole("alert")).toHaveTextContent("Could not send the message.");
+    await expect(await within(canvasElement.ownerDocument.body).findByText("Could not send the message.")).toBeVisible();
+    await expect(canvas.queryByRole("alert")).not.toBeInTheDocument();
     await expect(canvas.getByRole("textbox", { name: "Your chat message" })).toHaveTextContent("Keep this draft");
   },
 };
@@ -117,7 +118,8 @@ export const FailedDelete: Story = {
     await userEvent.click(canvas.getAllByRole("button", { name: "Delete chat message" })[0]);
     const confirmation = within(await within(canvasElement.ownerDocument.body).findByRole("dialog", { name: /^(Delete|Clear|Archive)/ }));
     await userEvent.click(confirmation.getByRole("button", { name: "Delete" }));
-    await expect(await confirmation.findByRole("alert")).toHaveTextContent("Could not delete the message.");
+    await expect(await within(canvasElement.ownerDocument.body).findByText("Could not delete the message.")).toBeVisible();
+    await expect(confirmation.queryByRole("alert")).not.toBeInTheDocument();
     await expect(canvas.getAllByRole("button", { name: "Delete chat message", hidden: true })).toHaveLength(2);
   },
 };
@@ -248,5 +250,18 @@ export const TypingWithLongHistory: Story = {
       await expect(reads).toBe(0);
       await expect(canvas.getByRole("textbox", { name: "Your chat message" })).toHaveTextContent("Check the next step");
     } finally { Object.defineProperty(message, "body", { configurable: true, writable: true, value: body }); }
+  },
+};
+
+export const TaskAgentBusy: Story = {
+  ...FailedSend,
+  args: { body: "Keep this draft", onSend: async () => { throw new Error("Wait for the task agent to finish before starting a chat response."); } },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("button", { name: "Send chat message" }));
+    const message = "Wait for the task agent to finish before starting a chat response.";
+    await expect(await within(canvasElement.ownerDocument.body).findByText(message)).toBeVisible();
+    await expect(canvas.queryByText(message)).not.toBeInTheDocument();
+    await expect(canvas.getByRole("textbox", { name: "Your chat message" })).toHaveTextContent("Keep this draft");
   },
 };

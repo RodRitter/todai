@@ -19,6 +19,7 @@ import type { ChatMessage, ChatSession } from "@/domain/chat";
 import type { AgentProfile } from "@/domain/column-agent";
 import { CommentReferenceProvider } from "@/components/tasks/comment-reference";
 import { chatRequest } from "./chat-client";
+import { notifyOperation, toast } from "@/components/ui/toast";
 
 export function ChatConversation({ session, busy, onSend, onDelete, onClear, agents = [], body, onBodyChange, draftVersion = 0, active = true }: {
   session: ChatSession; busy: boolean; onSend: (body: string) => Promise<void>; agents?: AgentProfile[];
@@ -28,7 +29,13 @@ export function ChatConversation({ session, busy, onSend, onDelete, onClear, age
   const { viewport, content } = useBottomScroll(active);
   const region = useRef<HTMLElement>(null);
   const [version, setVersion] = useState(0);
-  const [error, setError] = useState("");
+  const reportedError = useRef<string | null>(null);
+  useEffect(() => {
+    if (!active) return;
+    const key = session.error ? `${session.id}:${session.error}` : null;
+    if (key && key !== reportedError.current) toast.error(session.error);
+    reportedError.current = key;
+  }, [active, session.id, session.error]);
   const submitting = useRef(false);
   const [pending, setPending] = useState<{ message: ChatMessage; previousIds: Set<string> } | null>(null);
   const latestBody = useRef(body);
@@ -40,16 +47,19 @@ export function ChatConversation({ session, busy, onSend, onDelete, onClear, age
   const deletion = useMessageDeletion<string | null>({
     disabled: busy || session.running || pending !== null,
     onDelete: async (messageId) => {
-      if (messageId) await onDelete(messageId);
-      else { await onClear(); setError(""); }
+      await notifyOperation(() => messageId ? onDelete(messageId) : onClear(), {
+        loading: messageId ? "Deleting message…" : "Clearing chat…",
+        success: messageId ? "Message deleted." : "Chat cleared.",
+        error: error => error instanceof Error ? error.message : "Could not update chat.",
+      });
     },
+    onError: () => { /* notifyOperation reports the failure. */ },
     onDeleted: () => requestAnimationFrame(() => region.current?.querySelector<HTMLElement>('[role="textbox"]')?.focus()),
   });
   const locked = busy || session.running || deletion.busy || pending !== null;
   async function submit() {
     if (locked || submitting.current || !body.trim()) return;
     submitting.current = true;
-    setError("");
     setPending({ message: { id: crypto.randomUUID(), taskId: session.taskId, authorName: "Human", body: body.trim(), createdAt: new Date().toISOString() }, previousIds: new Set(session.messages.map((message) => message.id)) });
     latestBody.current = "";
     onBodyChange("");
@@ -58,7 +68,7 @@ export function ChatConversation({ session, busy, onSend, onDelete, onClear, age
       await onSend(body.trim());
     } catch (error) {
       if (!latestBody.current) { onBodyChange(body); setVersion((value) => value + 1); }
-      setError(error instanceof Error ? error.message : "Could not send the message.");
+      toast.error(error instanceof Error ? error.message : "Could not send the message.");
     }
     finally { submitting.current = false; setPending(null); }
   }
@@ -66,8 +76,7 @@ export function ChatConversation({ session, busy, onSend, onDelete, onClear, age
     <ScrollArea fade="vertical" className="min-h-0 flex-1" viewportProps={{ ref: viewport }}><div ref={content} className="space-y-6 pr-4 pb-4">
     <ChatMessages messages={messages} locked={locked} onDelete={deletion.request} />
     {agentStatus && <MessageAgentStatus status={agentStatus} />}
-    {(error || session.error) && <p role="alert">{error || session.error}</p>}
-    {!messages.length && !locked && !error && !session.error && <ConversationEmptyState variant="chat" />}
+    {!messages.length && !locked && <ConversationEmptyState variant="chat" />}
     </div></ScrollArea>
     <ConversationComposer variant="fixed">
     <DescriptionEditor key={`${draftVersion}:${version}`} id="task-chat-message" label="Your chat message" variant="prompt" compact
@@ -92,7 +101,8 @@ export function TaskChat({ taskId, active, onNavigateComment, onCountChange, ...
   agents?: AgentProfile[]; body: string; onBodyChange: (body: string) => void; draftVersion: number;
 }) {
   const [session, setSession] = useState<ChatSession | null>(null);
-  const [error, setError] = useState("");
+  const [failed, setFailed] = useState(false);
+  const loadError = useRef<string | null>(null);
   const [busy, setBusy] = useState(false);
   const sending = useRef(false);
   const deleting = useRef(false);
@@ -108,8 +118,13 @@ export function TaskChat({ taskId, active, onNavigateComment, onCountChange, ...
       const requestGeneration = generation.current;
       try {
         const result = await chatRequest<ChatSession>(`?taskId=${encodeURIComponent(taskId)}`, undefined, controller.signal);
-        if (!controller.signal.aborted && !deleting.current && requestGeneration === generation.current) { setSession(result); setError(""); }
-      } catch (error) { if (!controller.signal.aborted && requestGeneration === generation.current) setError(error instanceof Error ? error.message : "Could not load chat."); }
+        if (!controller.signal.aborted && !deleting.current && requestGeneration === generation.current) { setSession(result); setFailed(false); loadError.current = null; }
+      } catch (error) { if (!controller.signal.aborted && requestGeneration === generation.current) {
+        const message = error instanceof Error ? error.message : "Could not load chat.";
+        if (loadError.current !== message) toast.error(message);
+        loadError.current = message;
+        setFailed(true);
+      } }
       finally { loading = false; }
     }
     void load();
@@ -122,12 +137,12 @@ export function TaskChat({ taskId, active, onNavigateComment, onCountChange, ...
   async function mutate(input: { body: string } | { messageId: string } | { clear: true }, method: "POST" | "DELETE" = "POST") {
     if (sending.current) throw new Error("The chat is already processing a request.");
     sending.current = true; deleting.current = method === "DELETE"; generation.current++; setBusy(true);
-    try { setSession(await chatRequest<ChatSession>("", { taskId, ...input }, undefined, method)); setError(""); }
+    try { setSession(await chatRequest<ChatSession>("", { taskId, ...input }, undefined, method)); setFailed(false); loadError.current = null; }
     finally { generation.current++; sending.current = false; deleting.current = false; setBusy(false); }
   }
   return <CommentReferenceProvider taskId={taskId} onNavigate={onNavigateComment}>
-    {error && <div role="alert">{error} <Button type="button" variant="outline" onClick={() => setRetry((value) => value + 1)}>Retry chat</Button></div>}
-    {session ? <ChatConversation active={active} session={session} busy={busy} onSend={(body) => mutate({ body })} onDelete={(messageId) => mutate({ messageId }, "DELETE")} onClear={() => mutate({ clear: true }, "DELETE")} {...composer} /> : !error && <p role="status">Loading chat…</p>}
+    {failed && <Button type="button" variant="outline" onClick={() => setRetry((value) => value + 1)}>Retry chat</Button>}
+    {session ? <ChatConversation active={active} session={session} busy={busy} onSend={(body) => mutate({ body })} onDelete={(messageId) => mutate({ messageId }, "DELETE")} onClear={() => mutate({ clear: true }, "DELETE")} {...composer} /> : !failed && <p role="status">Loading chat…</p>}
   </CommentReferenceProvider>;
 }
 
