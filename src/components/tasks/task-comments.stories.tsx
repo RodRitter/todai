@@ -548,19 +548,19 @@ export const ResponseArrival: Story = {
       await expect(scroll).not.toHaveBeenCalled();
       await userEvent.click(canvas.getByRole("button", { name: "Collapse comment by Reviewer" }));
       await userEvent.click(canvas.getByRole("button", { name: "Finish reply" }));
-      await expect(await canvas.findByText("Reviewer response 2")).toBeVisible();
-      await expect(canvasElement.querySelector("#comment-arrival-2")).toHaveAttribute("data-attention", "true");
+      await expect(await canvas.findByText("Reviewer response 2")).not.toBeVisible();
+      await expect(canvasElement.querySelector("#comment-arrival-2")).not.toHaveAttribute("data-attention");
       await new Promise((resolve) => requestAnimationFrame(resolve));
-      await expect(scroll).toHaveBeenCalledTimes(1);
+      await expect(scroll).not.toHaveBeenCalled();
       await userEvent.click(canvas.getByRole("button", { name: "Add human comment" }));
-      await waitFor(() => expect(scroll).toHaveBeenCalledTimes(2));
+      await waitFor(() => expect(scroll).toHaveBeenCalledTimes(1));
       await userEvent.click(canvas.getByRole("button", { name: "Leave activity" }));
       await userEvent.click(canvas.getByRole("button", { name: "Finish response" }));
       await userEvent.click(canvas.getByRole("button", { name: "Return to activity" }));
-      await expect(scroll).toHaveBeenCalledTimes(2);
+      await expect(scroll).toHaveBeenCalledTimes(1);
       await userEvent.click(canvas.getByRole("button", { name: "Finish response" }));
       await new Promise((resolve) => requestAnimationFrame(resolve));
-      await expect(scroll).toHaveBeenCalledTimes(3);
+      await expect(scroll).toHaveBeenCalledTimes(1);
     } finally { scroll.mockRestore(); }
   },
 };
@@ -585,7 +585,8 @@ export const ReplyTypingPreventsScroll: Story = {
       await expect(scroll).not.toHaveBeenCalled();
       await expect(editor).toHaveTextContent("Keep this draft.");
       await userEvent.click(canvas.getByRole("button", { name: "Finish response" }));
-      await waitFor(() => expect(scroll).toHaveBeenCalledTimes(1));
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      await expect(scroll).not.toHaveBeenCalled();
     } finally { scroll.mockRestore(); }
   },
 };

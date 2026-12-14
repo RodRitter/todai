@@ -97,7 +97,7 @@ export function TaskComments({ taskId, active = true, onChat, onResume, embedded
   if (observed.comments !== comments || observed.taskId !== taskId || observed.active !== active) {
     const previousIds = new Set(observed.comments.map((comment) => comment.id));
     const latest = active && observed.active && observed.taskId === taskId
-      ? comments.filter((comment) => !previousIds.has(comment.id))
+      ? comments.filter((comment) => isHumanComment(comment) && !previousIds.has(comment.id))
         .sort((a, b) => a.createdAt.localeCompare(b.createdAt)).at(-1)
       : undefined;
     setObserved({ taskId, comments, active });
