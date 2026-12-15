@@ -930,3 +930,38 @@ export const TaskBranchCopy: Story = {
   },
 };
 export const TaskBranchActiveDark: Story = { ...TaskBranchActive, globals: { theme: "dark" } };
+
+export const RetainNewTaskDraft: Story = {
+  args: { worktreesEnabled: true },
+  play: async ({ canvasElement, args }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    const open = async () => {
+      await userEvent.click(within(canvasElement).getByRole("button", { name: "New task" }));
+      return within(await page.findByRole("dialog"));
+    };
+    let dialog = await open();
+    await userEvent.type(dialog.getByLabelText("Title"), "Keep this draft");
+    await userEvent.type(dialog.getByLabelText("Description"), "Details to keep.");
+    await userEvent.type(dialog.getByLabelText("Branch name (optional)"), "draft-branch");
+    await userEvent.selectOptions(dialog.getByLabelText("Status"), "In review");
+    await userEvent.click(dialog.getByRole("button", { name: "Close" }));
+    await waitFor(() => expect(page.queryByRole("dialog")).not.toBeInTheDocument());
+    dialog = await open();
+    await expect(dialog.getByRole("heading", { name: "Keep this draft" })).toBeVisible();
+    await expect(dialog.getByLabelText("Description")).toHaveTextContent("Details to keep.");
+    await expect(dialog.getByLabelText("Branch name (optional)")).toHaveValue("draft-branch");
+    await expect(dialog.getByLabelText("Status")).toHaveValue("In review");
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(page.queryByRole("dialog")).not.toBeInTheDocument());
+    dialog = await open();
+    await userEvent.click(dialog.getByRole("button", { name: "Create task" }));
+    await waitFor(() => expect(args.onSave).toHaveBeenCalledWith(expect.objectContaining({
+      title: "Keep this draft", description: "Details to keep.", branchName: "draft-branch", status: "In review",
+    })));
+    await userEvent.click(dialog.getByRole("button", { name: "Close" }));
+    await waitFor(() => expect(page.queryByRole("dialog")).not.toBeInTheDocument());
+    dialog = await open();
+    await expect(dialog.getByLabelText("Title")).toHaveValue("");
+    await expect(dialog.getByLabelText("Branch name (optional)")).toHaveValue("");
+  },
+};

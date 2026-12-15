@@ -304,7 +304,6 @@ export function TaskBoard({
         <TaskEditor
           boards={boards}
           boardId={boardId}
-          key={editing?.id ?? "new"}
           columns={columns}
           defaultStatus={columns[0]}
           open={open}

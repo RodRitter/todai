@@ -67,17 +67,29 @@ export type TaskEditorProps = {
   onReset?: (id: string) => Promise<void>;
 };
 
+type NewTaskDraft = Pick<Task, "title" | "description" | "boardId" | "status" | "autoWorkflow" | "autoRun" | "attachments" | "branchName"> & { id: string | null };
+
+type TaskEditorSessionProps = TaskEditorProps & {
+  draft?: NewTaskDraft | null;
+  onDraftChange: (draft: NewTaskDraft | null) => void;
+};
+
 export function TaskEditor(props: TaskEditorProps) {
   const session = useDialogSessionKey(props.open);
+  const [draft, setDraft] = useState<NewTaskDraft | null>(null);
   return (
     <TaskEditorSession
       key={`${props.task?.id ?? "new"}:${session}`}
       {...props}
+      draft={props.task ? null : draft}
+      onDraftChange={setDraft}
     />
   );
 }
 
 function TaskEditorSession({
+  draft,
+  onDraftChange,
   boards,
   boardId,
   columns: initialColumns = statuses,
@@ -103,12 +115,12 @@ function TaskEditorSession({
   onPostComment,
   onDeleteComment,
   agents,
-}: TaskEditorProps) {
+}: TaskEditorSessionProps) {
   const formId = useId();
   const assignedAgent = agents?.find((agent) =>
     agent.id === assignments.find((assignment) => assignment.column === editing?.status)?.agentId,
   );
-  const [selectedBoard, setSelectedBoard] = useState(editing?.boardId ?? boardId);
+  const [selectedBoard, setSelectedBoard] = useState(editing?.boardId ?? draft?.boardId ?? boardId);
   const columns = selectedBoard === boardId ? initialColumns : (boards?.find((board) => board.id === selectedBoard)?.columns ?? initialColumns);
   const movedBoard = selectedBoard !== (editing?.boardId ?? boardId);
   const pendingRun =
@@ -120,10 +132,12 @@ function TaskEditorSession({
   const [chatCount, setChatCount] = useState(0);
   const [usageCredits, setUsageCredits] = useState<string | null>(null);
   const [artifactCount, setArtifactCount] = useState(0);
-  const draftId = useRef<string | null>(null);
+  const draftId = useRef<string | null>(draft?.id ?? null);
+  const created = useRef(false);
+  const [branchName, setBranchName] = useState(draft?.branchName ?? "");
   const [isEditingTitle, setIsEditingTitle] = useState(!editing);
   const [titleError, setTitleError] = useState(false);
-  const [selectedStatus, setSelectedStatus] = useState<Status | null>(null);
+  const [selectedStatus, setSelectedStatus] = useState<Status | null>(draft?.status ?? null);
   const currentStatus =
     selectedStatus !== null && columns.includes(selectedStatus)
       ? selectedStatus
@@ -134,12 +148,12 @@ function TaskEditorSession({
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [autoWorkflow, setAutoWorkflow] = useState(
-    editing?.autoWorkflow ?? false,
+    editing?.autoWorkflow ?? draft?.autoWorkflow ?? false,
   );
-  const [autoRun, setAutoRun] = useState(editing?.autoRun ?? false);
-  const [title, setTitle] = useState(editing?.title ?? "");
-  const [description, setDescription] = useState(editing?.description ?? "");
-  const [attachments, setAttachments] = useState<AttachmentReference[]>(editing?.attachments ?? []);
+  const [autoRun, setAutoRun] = useState(editing?.autoRun ?? draft?.autoRun ?? false);
+  const [title, setTitle] = useState(editing?.title ?? draft?.title ?? "");
+  const [description, setDescription] = useState(editing?.description ?? draft?.description ?? "");
+  const [attachments, setAttachments] = useState<AttachmentReference[]>(editing?.attachments ?? draft?.attachments ?? []);
   const attachmentDraft = useRef(attachments);
   function changeAttachments(next: AttachmentReference[]) {
     attachmentDraft.current = next;
@@ -150,7 +164,7 @@ function TaskEditorSession({
     changeAttachments([...attachmentDraft.current, { attachmentId: file.id }]);
   }
   const [savedDescription, setSavedDescription] = useState(
-    editing?.description ?? "",
+    editing?.description ?? draft?.description ?? "",
   );
   const [savedFields, setSavedFields] = useState(editing);
   const savedTask = useRef(editing);
@@ -213,6 +227,10 @@ function TaskEditorSession({
   async function closeEditor() {
     if (busy || uploading) return;
     if (editing && !(await saveDraft())) return;
+    if (!editing && !created.current) {
+      onDraftChange({ id: draftId.current, title, description, boardId: selectedBoard,
+        status: currentStatus, autoWorkflow, autoRun, attachments, branchName });
+    }
     onOpenChange(false);
   }
 
@@ -294,6 +312,8 @@ function TaskEditorSession({
         branchName: String(data.get("branchName") ?? "").trim() || undefined,
         comments: [],
       });
+      created.current = true;
+      onDraftChange(null);
       setSavedDescription(description);
     });
   }
@@ -517,7 +537,7 @@ function TaskEditorSession({
                   <div className="flex flex-col gap-4">
                     {!editing && worktreesEnabled && <div className="space-y-2">
                       <Label htmlFor={`${formId}-branch`}>Branch name (optional)</Label>
-                      <Input id={`${formId}-branch`} name="branchName" placeholder="Automatic branch name" aria-describedby={`${formId}-branch-help`} />
+                      <Input id={`${formId}-branch`} name="branchName" value={branchName} onChange={(event) => setBranchName(event.target.value)} placeholder="Automatic branch name" aria-describedby={`${formId}-branch-help`} />
                       <Label variant="metadata" asChild>
                         <p id={`${formId}-branch-help`}>Leave blank to create a name automatically. If the name exists, add -1, -2, or the next available number.</p>
                       </Label>
