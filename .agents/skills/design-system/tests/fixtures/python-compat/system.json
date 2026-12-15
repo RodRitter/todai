@@ -1,0 +1,638 @@
+{
+  "schemaVersion": "0.1",
+  "manifest": {
+    "scope": {
+      "platform": "web",
+      "packages": [
+        "app"
+      ]
+    },
+    "ownership": {
+      "mode": "existing-source",
+      "sourcePaths": [
+        "theme.css"
+      ],
+      "projectionPath": "tokens.tokens.json"
+    },
+    "adapters": [
+      {
+        "name": "plain-css",
+        "version": "0.1",
+        "coverage": "Authored custom properties only. No cascade or rendered verification.",
+        "warnings": []
+      }
+    ],
+    "validationProfile": "local-0.1",
+    "inventory": {
+      "files": [
+        {
+          "path": "DESIGN.md",
+          "category": "documentation",
+          "sha256": "61c46523cad07a4a82b1c361e2de3eee777200f0b1d54bfc42da63b29b140771"
+        },
+        {
+          "path": "theme.css",
+          "category": "css",
+          "sha256": "eee481d57de79861f418005936fe1af940d4abe41a01019f54b9b634f3797422"
+        }
+      ],
+      "coverage": "Source inventory only. No configuration or interface was executed."
+    }
+  },
+  "records": [
+    {
+      "schemaVersion": "0.1",
+      "id": "token.t6f5e5076c811d7122de7",
+      "kind": "token",
+      "summary": "--space-2 in :root",
+      "status": "approved",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "app"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.t6f5e5076c811d7122de7"
+      ],
+      "approval": {
+        "decisionId": "decision.token.t6f5e5076c811d7122de7",
+        "contentDigest": "b8b52f67b26ffbb51d71e45c9a0bbc238711d218e077ba555a9f4cca7a3697bf"
+      },
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "theme.css",
+        "name": "--space-2",
+        "selector": ":root",
+        "conditions": []
+      },
+      "token": {
+        "file": "tokens.tokens.json",
+        "pointer": "/t6f5e5076c811d7122de7"
+      }
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "token.t03a9faca0b0eb5200c07",
+      "kind": "token",
+      "summary": "--control-gap in :root",
+      "status": "approved",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "app"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.t03a9faca0b0eb5200c07"
+      ],
+      "approval": {
+        "decisionId": "decision.token.t03a9faca0b0eb5200c07",
+        "contentDigest": "dcaebd507db5841292bc1d787e88c3f919cf8f4e49b92142d03a3ab9b6897a75"
+      },
+      "conflictIds": [],
+      "dependsOn": [
+        "token.t6f5e5076c811d7122de7"
+      ],
+      "supersedes": [],
+      "binding": {
+        "path": "theme.css",
+        "name": "--control-gap",
+        "selector": ":root",
+        "conditions": []
+      },
+      "token": {
+        "file": "tokens.tokens.json",
+        "pointer": "/t03a9faca0b0eb5200c07"
+      }
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "token.tf39a1c66ac6de2da928e",
+      "kind": "token",
+      "summary": "--ink in :root",
+      "status": "approved",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "app"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.tf39a1c66ac6de2da928e"
+      ],
+      "approval": {
+        "decisionId": "decision.token.tf39a1c66ac6de2da928e",
+        "contentDigest": "e920fd09cba50f087418066d91d223c276cf17f0e998a94584ef721252a50ffb"
+      },
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "theme.css",
+        "name": "--ink",
+        "selector": ":root",
+        "conditions": []
+      },
+      "token": {
+        "file": "tokens.tokens.json",
+        "pointer": "/tf39a1c66ac6de2da928e"
+      }
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "token.tcfc56c8f2fd150ecf296",
+      "kind": "token",
+      "summary": "--overlay in :root",
+      "status": "approved",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "app"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.tcfc56c8f2fd150ecf296"
+      ],
+      "approval": {
+        "decisionId": "decision.token.tcfc56c8f2fd150ecf296",
+        "contentDigest": "b60067233ee8c16705ecbed8cc41cafa1226936787a814d8167cc19a2f3dec8c"
+      },
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "theme.css",
+        "name": "--overlay",
+        "selector": ":root",
+        "conditions": []
+      },
+      "token": {
+        "file": "tokens.tokens.json",
+        "pointer": "/tcfc56c8f2fd150ecf296"
+      }
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "token.t1fdb908f5b3ccbb0d82e",
+      "kind": "token",
+      "summary": "--ink in [data-theme=\"dark\"]",
+      "status": "approved",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "app"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.t1fdb908f5b3ccbb0d82e"
+      ],
+      "approval": {
+        "decisionId": "decision.token.t1fdb908f5b3ccbb0d82e",
+        "contentDigest": "ee9bf398a760da5aa08c62d03a42adaacb51ad2a18585c02358f48e4c18502bf"
+      },
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "theme.css",
+        "name": "--ink",
+        "selector": "[data-theme=\"dark\"]",
+        "conditions": []
+      },
+      "token": {
+        "file": "tokens.tokens.json",
+        "pointer": "/t1fdb908f5b3ccbb0d82e"
+      }
+    },
+    {
+      "schemaVersion": "0.1",
+      "id": "token.t766fe300f5dbb8eade23",
+      "kind": "token",
+      "summary": "--columns in .form",
+      "status": "approved",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "app"
+        ]
+      },
+      "evidenceGrade": "observed",
+      "freshness": "current",
+      "evidenceIds": [
+        "ev.t766fe300f5dbb8eade23"
+      ],
+      "approval": {
+        "decisionId": "decision.token.t766fe300f5dbb8eade23",
+        "contentDigest": "4f7552cd3904b4240fa1cec82c9d30e71b6445dae3d5e2224e20935f40660df7"
+      },
+      "conflictIds": [],
+      "dependsOn": [],
+      "supersedes": [],
+      "binding": {
+        "path": "theme.css",
+        "name": "--columns",
+        "selector": ".form",
+        "conditions": [
+          "@media (max-width: 40rem)"
+        ]
+      },
+      "token": {
+        "file": "tokens.tokens.json",
+        "pointer": "/t766fe300f5dbb8eade23"
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev.t6f5e5076c811d7122de7",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "eee481d57de79861f418005936fe1af940d4abe41a01019f54b9b634f3797422"
+      },
+      "locator": {
+        "path": "theme.css",
+        "symbol": ":root",
+        "line": 3
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "app"
+        ]
+      },
+      "observation": {
+        "name": "--space-2",
+        "raw": "0.5rem",
+        "selector": ":root",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.t03a9faca0b0eb5200c07",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "eee481d57de79861f418005936fe1af940d4abe41a01019f54b9b634f3797422"
+      },
+      "locator": {
+        "path": "theme.css",
+        "symbol": ":root",
+        "line": 4
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "app"
+        ]
+      },
+      "observation": {
+        "name": "--control-gap",
+        "raw": "var(--space-2)",
+        "selector": ":root",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.tf39a1c66ac6de2da928e",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "eee481d57de79861f418005936fe1af940d4abe41a01019f54b9b634f3797422"
+      },
+      "locator": {
+        "path": "theme.css",
+        "symbol": ":root",
+        "line": 5
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "app"
+        ]
+      },
+      "observation": {
+        "name": "--ink",
+        "raw": "#112233",
+        "selector": ":root",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.tcfc56c8f2fd150ecf296",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "eee481d57de79861f418005936fe1af940d4abe41a01019f54b9b634f3797422"
+      },
+      "locator": {
+        "path": "theme.css",
+        "symbol": ":root",
+        "line": 6
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "app"
+        ]
+      },
+      "observation": {
+        "name": "--overlay",
+        "raw": "#1238",
+        "selector": ":root",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.t1fdb908f5b3ccbb0d82e",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "eee481d57de79861f418005936fe1af940d4abe41a01019f54b9b634f3797422"
+      },
+      "locator": {
+        "path": "theme.css",
+        "symbol": "[data-theme=\"dark\"]",
+        "line": 9
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "app"
+        ]
+      },
+      "observation": {
+        "name": "--ink",
+        "raw": "#eeeeee",
+        "selector": "[data-theme=\"dark\"]",
+        "conditions": []
+      }
+    },
+    {
+      "id": "ev.t766fe300f5dbb8eade23",
+      "sourceKind": "repository",
+      "sourceRevision": {
+        "kind": "sha256",
+        "id": "eee481d57de79861f418005936fe1af940d4abe41a01019f54b9b634f3797422"
+      },
+      "locator": {
+        "path": "theme.css",
+        "symbol": ".form",
+        "line": 12
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "app"
+        ]
+      },
+      "observation": {
+        "name": "--columns",
+        "raw": "1",
+        "selector": ".form",
+        "conditions": [
+          "@media (max-width: 40rem)"
+        ]
+      }
+    },
+    {
+      "id": "human.token.t6f5e5076c811d7122de7",
+      "sourceKind": "discussion",
+      "sourceRevision": {
+        "kind": "fixture",
+        "id": "r1"
+      },
+      "locator": {
+        "thread": "fixture-thread",
+        "message": "fixture-message"
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "app"
+        ]
+      },
+      "observation": "Simulated approval for testing.",
+      "authorRole": "human",
+      "author": "Fixture reviewer",
+      "date": "2026-12-14",
+      "decisionText": "Approved for this fictional test only."
+    },
+    {
+      "id": "human.token.t03a9faca0b0eb5200c07",
+      "sourceKind": "discussion",
+      "sourceRevision": {
+        "kind": "fixture",
+        "id": "r1"
+      },
+      "locator": {
+        "thread": "fixture-thread",
+        "message": "fixture-message"
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "app"
+        ]
+      },
+      "observation": "Simulated approval for testing.",
+      "authorRole": "human",
+      "author": "Fixture reviewer",
+      "date": "2026-12-14",
+      "decisionText": "Approved for this fictional test only."
+    },
+    {
+      "id": "human.token.tf39a1c66ac6de2da928e",
+      "sourceKind": "discussion",
+      "sourceRevision": {
+        "kind": "fixture",
+        "id": "r1"
+      },
+      "locator": {
+        "thread": "fixture-thread",
+        "message": "fixture-message"
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "app"
+        ]
+      },
+      "observation": "Simulated approval for testing.",
+      "authorRole": "human",
+      "author": "Fixture reviewer",
+      "date": "2026-12-14",
+      "decisionText": "Approved for this fictional test only."
+    },
+    {
+      "id": "human.token.tcfc56c8f2fd150ecf296",
+      "sourceKind": "discussion",
+      "sourceRevision": {
+        "kind": "fixture",
+        "id": "r1"
+      },
+      "locator": {
+        "thread": "fixture-thread",
+        "message": "fixture-message"
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "app"
+        ]
+      },
+      "observation": "Simulated approval for testing.",
+      "authorRole": "human",
+      "author": "Fixture reviewer",
+      "date": "2026-12-14",
+      "decisionText": "Approved for this fictional test only."
+    },
+    {
+      "id": "human.token.t1fdb908f5b3ccbb0d82e",
+      "sourceKind": "discussion",
+      "sourceRevision": {
+        "kind": "fixture",
+        "id": "r1"
+      },
+      "locator": {
+        "thread": "fixture-thread",
+        "message": "fixture-message"
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "app"
+        ]
+      },
+      "observation": "Simulated approval for testing.",
+      "authorRole": "human",
+      "author": "Fixture reviewer",
+      "date": "2026-12-14",
+      "decisionText": "Approved for this fictional test only."
+    },
+    {
+      "id": "human.token.t766fe300f5dbb8eade23",
+      "sourceKind": "discussion",
+      "sourceRevision": {
+        "kind": "fixture",
+        "id": "r1"
+      },
+      "locator": {
+        "thread": "fixture-thread",
+        "message": "fixture-message"
+      },
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "app"
+        ]
+      },
+      "observation": "Simulated approval for testing.",
+      "authorRole": "human",
+      "author": "Fixture reviewer",
+      "date": "2026-12-14",
+      "decisionText": "Approved for this fictional test only."
+    }
+  ],
+  "decisions": [
+    {
+      "id": "decision.token.t6f5e5076c811d7122de7",
+      "status": "approved",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "app"
+        ]
+      },
+      "evidenceId": "human.token.t6f5e5076c811d7122de7",
+      "recordDigests": {
+        "token.t6f5e5076c811d7122de7": "b8b52f67b26ffbb51d71e45c9a0bbc238711d218e077ba555a9f4cca7a3697bf"
+      }
+    },
+    {
+      "id": "decision.token.t03a9faca0b0eb5200c07",
+      "status": "approved",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "app"
+        ]
+      },
+      "evidenceId": "human.token.t03a9faca0b0eb5200c07",
+      "recordDigests": {
+        "token.t03a9faca0b0eb5200c07": "dcaebd507db5841292bc1d787e88c3f919cf8f4e49b92142d03a3ab9b6897a75"
+      }
+    },
+    {
+      "id": "decision.token.tf39a1c66ac6de2da928e",
+      "status": "approved",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "app"
+        ]
+      },
+      "evidenceId": "human.token.tf39a1c66ac6de2da928e",
+      "recordDigests": {
+        "token.tf39a1c66ac6de2da928e": "e920fd09cba50f087418066d91d223c276cf17f0e998a94584ef721252a50ffb"
+      }
+    },
+    {
+      "id": "decision.token.tcfc56c8f2fd150ecf296",
+      "status": "approved",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "app"
+        ]
+      },
+      "evidenceId": "human.token.tcfc56c8f2fd150ecf296",
+      "recordDigests": {
+        "token.tcfc56c8f2fd150ecf296": "b60067233ee8c16705ecbed8cc41cafa1226936787a814d8167cc19a2f3dec8c"
+      }
+    },
+    {
+      "id": "decision.token.t1fdb908f5b3ccbb0d82e",
+      "status": "approved",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "app"
+        ]
+      },
+      "evidenceId": "human.token.t1fdb908f5b3ccbb0d82e",
+      "recordDigests": {
+        "token.t1fdb908f5b3ccbb0d82e": "ee9bf398a760da5aa08c62d03a42adaacb51ad2a18585c02358f48e4c18502bf"
+      }
+    },
+    {
+      "id": "decision.token.t766fe300f5dbb8eade23",
+      "status": "approved",
+      "scope": {
+        "platform": "web",
+        "packages": [
+          "app"
+        ]
+      },
+      "evidenceId": "human.token.t766fe300f5dbb8eade23",
+      "recordDigests": {
+        "token.t766fe300f5dbb8eade23": "4f7552cd3904b4240fa1cec82c9d30e71b6445dae3d5e2224e20935f40660df7"
+      }
+    }
+  ],
+  "conflicts": [],
+  "proposals": []
+}

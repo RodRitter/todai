@@ -5,7 +5,7 @@ Read `docs/design-records/system.json` from the target repository and select the
 Generate a compact record index when identifiers are unknown:
 
 ```sh
-python3 design-system/scripts/design_system.py index --repo /path/to/repository --store /path/to/repository/docs/design-records
+node design-system/scripts/design_system.mjs index --repo /path/to/repository --store /path/to/repository/docs/design-records
 ```
 
 The index includes candidate status for discovery. It does not grant authority to use candidates as rules.
@@ -13,7 +13,7 @@ The index includes candidate status for discovery. It does not grant authority t
 Request relevant records explicitly:
 
 ```sh
-python3 design-system/scripts/design_system.py context --repo /path/to/repository --store /path/to/repository/docs/design-records --scope app --id component.button
+node design-system/scripts/design_system.mjs context --repo /path/to/repository --store /path/to/repository/docs/design-records --scope app --id component.button
 ```
 
 The tool includes transitive dependencies and approved principles in the selected package. It rejects candidates, stale evidence, and unresolved conflicts.
@@ -33,7 +33,7 @@ If no rule covers a decision, prepare a candidate proposal. Continue independent
 Generate a readable view after approval and validation:
 
 ```sh
-python3 design-system/scripts/design_system.py summary --repo /path/to/repository --store /path/to/repository/docs/design-records > /tmp/DESIGN.md
+node design-system/scripts/design_system.mjs summary --repo /path/to/repository --store /path/to/repository/docs/design-records > /tmp/DESIGN.md
 ```
 
 Generate into a temporary file first. Replace the stored summary only when the command succeeds.
@@ -47,5 +47,5 @@ Keep `system.json` and the declared token owner authoritative. Regenerate the su
 Check a stored summary without rewriting it:
 
 ```sh
-python3 design-system/scripts/design_system.py summary --repo /path/to/repository --store /path/to/repository/docs/design-records --check /tmp/DESIGN.md
+node design-system/scripts/design_system.mjs summary --repo /path/to/repository --store /path/to/repository/docs/design-records --check /tmp/DESIGN.md
 ```

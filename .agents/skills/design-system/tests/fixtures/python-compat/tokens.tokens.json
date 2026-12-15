@@ -1,0 +1,53 @@
+{
+  "t6f5e5076c811d7122de7": {
+    "$type": "dimension",
+    "$value": {
+      "value": 0.5,
+      "unit": "rem"
+    }
+  },
+  "t03a9faca0b0eb5200c07": {
+    "$value": "{t6f5e5076c811d7122de7}",
+    "$type": "dimension"
+  },
+  "tf39a1c66ac6de2da928e": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.06666666666666667,
+        0.13333333333333333,
+        0.2
+      ],
+      "alpha": 1
+    }
+  },
+  "tcfc56c8f2fd150ecf296": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.06666666666666667,
+        0.13333333333333333,
+        0.2
+      ],
+      "alpha": 0.5333333333333333
+    }
+  },
+  "t1fdb908f5b3ccbb0d82e": {
+    "$type": "color",
+    "$value": {
+      "colorSpace": "srgb",
+      "components": [
+        0.9333333333333333,
+        0.9333333333333333,
+        0.9333333333333333
+      ],
+      "alpha": 1
+    }
+  },
+  "t766fe300f5dbb8eade23": {
+    "$type": "number",
+    "$value": 1.0
+  }
+}

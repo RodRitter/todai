@@ -17,10 +17,10 @@ Keep evidence separate from rules. An observation does not establish an approved
 - **Use:** Select approved records for implementation. Read [agent use](references/use.md).
 - **Reconcile:** Check source changes and prepare updates. Read [updates](references/updates.md).
 
-Run the local tools with Python 3.10 or later:
+Run the local tools with Node.js 24 or later. No package installation or build step is required:
 
 ```sh
-python3 design-system/scripts/design_system.py --help
+node design-system/scripts/design_system.mjs --help
 ```
 
 Use an explicit repository path and store path. Resolve the store path to `docs/design-records` under the target repository.

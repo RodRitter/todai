@@ -3,16 +3,20 @@
 Run local record validation:
 
 ```sh
-python3 design-system/scripts/design_system.py validate --repo /path/to/repository --store /path/to/repository/docs/design-records
+node design-system/scripts/design_system.mjs validate --repo /path/to/repository --store /path/to/repository/docs/design-records
 ```
 
 Run the package checks:
 
 ```sh
-python3 -m unittest discover -s design-system/tests -v
+node --test design-system/tests/*.test.mjs
 ```
 
+In the Todai repository, run `npm run test:design-system`. The full `npm test` command also includes these checks.
+
 The checks cover blank, established, and inconsistent fixtures. They also cover aliases, authority, dependencies, selective context, and source drift.
+
+Saved Python-generated fixtures check existing approval hashes, numeric values, record identifiers, and summary output. These checks run with Node.js only.
 
 Run the host skill validator when available. Structural skill validation does not establish useful agent behavior.
 
