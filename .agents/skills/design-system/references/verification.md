@@ -3,7 +3,7 @@
 Run local record validation:
 
 ```sh
-python3 design-system/scripts/design_system.py validate --repo /path/to/repository --store /tmp/design-store
+python3 design-system/scripts/design_system.py validate --repo /path/to/repository --store /path/to/repository/docs/design-records
 ```
 
 Run the package checks:

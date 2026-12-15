@@ -23,7 +23,15 @@ Run the local tools with Python 3.10 or later:
 python3 design-system/scripts/design_system.py --help
 ```
 
-Use an explicit repository path and store path. Keep generated project records separate from this skill package.
+Use an explicit repository path and store path. Resolve the store path to `docs/design-records` under the target repository.
+
+Read existing design records from this directory before creating or updating records. Save project design records in this directory.
+
+Pass this path to `--store` for record commands and `--out` for initial bootstrap or extraction.
+
+Use separate temporary directories for base snapshots and repeated extraction. Reconcile changes into `docs/design-records` without overwriting existing records.
+
+Keep generated project records separate from this skill package.
 
 ## Preserve authority
 

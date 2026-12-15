@@ -23,10 +23,12 @@ If the source lacks documentation, record the gap. Continue factual extraction w
 Read the CSS adapter reference before using the extractor. Select the relevant authored CSS files explicitly:
 
 ```sh
-python3 design-system/scripts/design_system.py extract --repo /path/to/repository --scope app --css src/theme.css --out /tmp/design-candidates
+python3 design-system/scripts/design_system.py extract --repo /path/to/repository --scope app --css src/theme.css --out /path/to/repository/docs/design-records
 ```
 
 Repeat `--css` for additional files. Use an empty output directory to protect existing records.
+
+If `docs/design-records` already contains records, extract into a temporary directory. Reconcile the results into `docs/design-records`.
 
 Retain the original source as the owner. Do not edit the token projection.
 

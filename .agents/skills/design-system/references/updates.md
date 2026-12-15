@@ -5,13 +5,13 @@ Preserve a base store, including its token projection, before editing records. U
 Check source freshness:
 
 ```sh
-python3 design-system/scripts/design_system.py check-drift --repo /path/to/repository --store /tmp/design-store
+python3 design-system/scripts/design_system.py check-drift --repo /path/to/repository --store /path/to/repository/docs/design-records
 ```
 
 Compare the base store with the edited store:
 
 ```sh
-python3 design-system/scripts/design_system.py reconcile --repo /path/to/repository --base /tmp/design-base --store /tmp/design-store
+python3 design-system/scripts/design_system.py reconcile --repo /path/to/repository --base /tmp/design-base --store /path/to/repository/docs/design-records
 ```
 
 The report lists changed records, dependent records, source drift, validation errors, and required decisions. It also lists metadata changes and unresolved conflicts.
